@@ -18,6 +18,8 @@ B.L({id:'l-xslt',title:'XSLT playground',desc:'19 examples plus 6 broken ones: f
 
 B.L({id:'l-xtree',title:'XML tree and XPath explorer',desc:'See objects inside objects. Click a line to get its XPath and what kind of thing it is.',tags:'xml tree xpath objects hierarchy related business object descriptor id wid reference nested repeating'});
 
+B.L({id:'l-xmljson',title:'XML and JSON basics: check and convert',desc:'Type or paste XML or JSON. Check it, get plain-English errors, and convert both ways. Seven examples including broken ones.',tags:'xml json basics convert validate well-formed attribute array repeating namespace error trailing comma'});
+
 var BUILD={};
 
 /* ---------- csv ---------- */
@@ -662,6 +664,71 @@ BUILD['l-xtree']=function(el){
     d.appendChild(h);box.appendChild(d);Array.prototype.forEach.call(c,function(x){draw(x,d,depth+1)})}
   function load(){doc=new DOMParser().parseFromString(({r:XML_RICH,e:XML_EVENT,s:XML_SIMPLE})[$('#xtD',el).value],'application/xml');tree.innerHTML='';draw(doc.documentElement,tree,0);info.innerHTML='<p>Click a line on the left.</p>'}
   $('#xtD',el).onchange=load;load();
+};
+
+/* ---------- XML and JSON basics lab ---------- */
+BUILD['l-xmljson']=function(el){
+  var PS=[
+   {n:'1. A worker, flat',x:'<Worker>\n  <Employee_ID>E9001</Employee_ID>\n  <Name>Priya Nair</Name>\n  <Active>true</Active>\n</Worker>',t:['XML: every value sits between a start tag and an end tag.','JSON: the same data is name and value pairs in { }.','JSON has no tags, so it is shorter. Both are a tree.','Everything becomes text in this converter. Real APIs may use true, false and numbers without quotes.']},
+   {n:'2. Repeating things (emails, jobs)',x:'<Worker>\n  <Employee_ID>E9002</Employee_ID>\n  <Email>arun@example.com</Email>\n  <Email>arun.m@example.org</Email>\n  <Job><Position>Payroll Analyst</Position></Job>\n  <Job><Position>Data Mentor</Position></Job>\n</Worker>',t:['In XML, a repeating thing is the same tag written again.','In JSON, a repeating thing is a list: [ ... ].','Click XML to JSON and look at Email and Job: they became lists.']},
+   {n:'3. Attributes (Descriptor and ID types)',x:'<Location Descriptor="Dallas">\n  <ID type="WID">9e27ab12</ID>\n  <ID type="Location_ID">DALLAS</ID>\n</Location>',t:['An attribute is a label inside the start tag: Descriptor="Dallas".','JSON has no attributes. This tool writes them with an @ in front: "@Descriptor".','The two ID elements repeat, so they become a list. The type attribute still tells them apart.']},
+   {n:'4. The one-versus-many trap',x:'<Report_Data>\n  <Report_Entry>\n    <Employee_ID>E9003</Employee_ID>\n    <Email>meera@example.com</Email>\n  </Report_Entry>\n</Report_Data>',t:['This worker has ONE email. In the result, Email is a plain value, not a list.','Add a second <Email> line, click XML to JSON again, and it becomes a list.','Code that expects a list breaks on the one-item day. This is a famous real-life defect, in XML to JSON conversion.']},
+   {n:'5. Workday-style with a namespace',x:'<wd:Report_Data xmlns:wd="urn:com.workday.report/Demo">\n  <wd:Report_Entry>\n    <wd:Employee_ID>E9001</wd:Employee_ID>\n    <wd:Supervisory_Organization wd:Descriptor="Data Team">\n      <wd:ID wd:type="Organization_Reference_ID">DATA_TEAM</wd:ID>\n    </wd:Supervisory_Organization>\n  </wd:Report_Entry>\n</wd:Report_Data>',t:['The wd: prefix is a short name for the long address in xmlns:wd.','JSON has no namespaces, so the prefix stays glued to the names and xmlns:wd appears as a key.','XML fans: prefix and address must match what your XSLT or reader expects.']},
+   {n:'B1. Broken XML',x:'<Worker>\n  <Name>Priya & Co</Name>\n  <Email>priya@example.com</Mail>\n</Worker>',t:['Two mistakes: a & that is not written as &amp;, and a tag closed with a different name.','The checker tells you in plain English. Fix one at a time: an XML parser stops at the first error.']},
+   {n:'B2. Broken JSON',j:"{\n  'name': 'Priya',\n  \"id\": \"E9001\",\n  \"emails\": [\"a@example.com\", \"b@example.com\",],\n}",t:["Three mistakes: single quotes, a comma after the last item, and one more after the last key.",'JSON allows only double quotes, and no comma after the last item.','JSON also allows no comments.']}
+  ];
+  el.innerHTML='<p class="muted">Dummy data only. Type or paste on either side. The rules used: attributes become keys with @, repeated tags become a list, a tag with only text becomes a plain value.</p>'+
+   '<div class="row"><label class="note">Example <select id="xjP"></select></label><a href="#l-xtree" class="note">XML tree explorer</a></div>'+
+   '<div class="row" style="align-items:stretch"><label class="note" style="flex:1 1 280px">XML<textarea id="xjX" rows="13" spellcheck="false" style="width:100%;font:13px var(--f-mono)"></textarea><span class="row"><button type="button" id="xjCX">Check XML</button><button type="button" id="xjX2J">XML to JSON &rarr;</button></span></label>'+
+   '<label class="note" style="flex:1 1 280px">JSON<textarea id="xjJ" rows="13" spellcheck="false" style="width:100%;font:13px var(--f-mono)"></textarea><span class="row"><button type="button" id="xjCJ">Check JSON</button><button type="button" id="xjJ2X">&larr; JSON to XML</button></span></label></div>'+
+   '<p id="xjM" class="note" style="min-height:1.4em"></p><h4>What to notice</h4><ul id="xjT" class="note"></ul>';
+  var sel=$('#xjP',el);sel.innerHTML=PS.map(function(p,i){return '<option value="'+i+'">'+esc(p.n)+'</option>'}).join('');
+  function msg(t,ok){var m=$('#xjM',el);m.textContent=t;m.style.color=ok?'var(--green,#0a7)':'var(--coral,#c33)'}
+  function lc(txt,pos){var l=1,c=1,i;for(i=0;i<pos&&i<txt.length;i++){if(txt.charAt(i)==='\n'){l++;c=1}else c++}return 'line '+l+', column '+c}
+  function xmlErr(t){var d=new DOMParser().parseFromString(t,'application/xml'),pe=d.getElementsByTagName('parsererror');if(!pe.length)return {doc:d};
+    var raw=(pe[0].textContent||'').replace(/\s+/g,' ').trim(),pos=(raw.match(/line (\d+)(?: at)? column (\d+)/i)||[]),w='';
+    if(/mismatch|expected '?<\/|expected end tag|ending tag/i.test(raw))w='A tag is not closed, or it is closed with a different name or in the wrong order.';
+    else if(/entity|EntityRef|xmlParseEntityRef|not well-formed.*&/i.test(raw))w='A & or < inside a value must be written as &amp; or &lt;.';
+    else if(/extra content|multiple|junk after/i.test(raw))w='There is more than one top-level element. XML needs exactly one root.';
+    else if(/prefix|namespace/i.test(raw))w='A prefix such as wd: is used without being declared with xmlns:wd="...".';
+    else if(/attribute|quote|equal/i.test(raw))w='An attribute value must be inside quotes, like type="WID".';
+    else if(/start tag expected|document is empty|premature end/i.test(raw))w=t.trim()?'The XML ends too early or does not start with a tag.':'Nothing to check: the XML box is empty.';
+    else w='The XML is not well-formed.';
+    return {err:w+(pos[1]?' Near line '+pos[1]+', column '+pos[2]+'.':'')}}
+  function x2j(n){var o={},i,a,k,kids=[],txt='';
+    if(n.attributes)for(i=0;i<n.attributes.length;i++){a=n.attributes[i];o['@'+a.name]=a.value}
+    for(i=0;i<n.childNodes.length;i++){var c=n.childNodes[i];if(c.nodeType===1)kids.push(c);else if(c.nodeType===3||c.nodeType===4)txt+=c.nodeValue}
+    txt=txt.trim();var has=Object.keys(o).length>0;
+    if(!kids.length&&!has)return txt;
+    var seen={};kids.forEach(function(c){k=c.nodeName;var v=x2j(c);if(k in o){if(!seen[k]){o[k]=[o[k]];seen[k]=1}o[k].push(v)}else o[k]=v});
+    if(txt)o['#text']=txt;return o}
+  function xesc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+  function qesc(s){return xesc(s).replace(/"/g,'&quot;')}
+  function j2x(name,v,ind){var pad=new Array(ind+1).join('  '),out='',a,k;
+    if(Array.isArray(v)){v.forEach(function(i){out+=j2x(name,i,ind)});return out}
+    if(v===null||typeof v!=='object')return pad+'<'+name+(v===null||v===''?'/>':'>'+xesc(v)+'</'+name+'>')+'\n';
+    var at='',kids='',tx='';
+    for(k in v){if(k.charAt(0)==='@')at+=' '+k.slice(1)+'="'+qesc(v[k])+'"';else if(k==='#text')tx=xesc(v[k]);else kids+=j2x(k,v[k],ind+1)}
+    if(!kids&&!tx)return pad+'<'+name+at+'/>\n';
+    if(!kids)return pad+'<'+name+at+'>'+tx+'</'+name+'>\n';
+    return pad+'<'+name+at+'>\n'+(tx?pad+'  '+tx+'\n':'')+kids+pad+'</'+name+'>\n'}
+  function jerr(t){try{return {val:JSON.parse(t)}}catch(e){
+    var w=[];if(/'/.test(t.replace(/"(?:[^"\\]|\\.)*"/g,'')))w.push('single quotes are not allowed, use double quotes');
+    if(/,\s*[}\]]/.test(t.replace(/"(?:[^"\\]|\\.)*"/g,'""')))w.push('a comma after the last item is not allowed');
+    if(/\/\/|\/\*/.test(t.replace(/"(?:[^"\\]|\\.)*"/g,'""')))w.push('comments are not allowed');
+    if(/Unexpected end|end of JSON|unterminated/i.test(e.message))w.push('the file ends early: a } or ] or a closing quote is missing');
+    if(!w.length)w.push('something is not valid JSON (check quotes, commas and brackets)');
+    var m=e.message.match(/position (\d+)/);return {err:'Not valid JSON: '+w.join('; ')+'.'+(m?' First problem near '+lc(t,+m[1])+'.':'')}}}
+  function load(){var p=PS[+sel.value];$('#xjX',el).value=p.x||'';$('#xjJ',el).value=p.j||'';$('#xjT',el).innerHTML=p.t.map(function(t){return '<li>'+esc(t)+'</li>'}).join('');
+    if(p.x&&p.n.charAt(0)!=='B')conv1();else if(p.x)chkX();else chkJ()}
+  function chkX(){var r=xmlErr($('#xjX',el).value);if(r.err){msg(r.err,0);return null}msg('XML is well-formed.',1);return r.doc}
+  function chkJ(){var r=jerr($('#xjJ',el).value);if(r.err){msg(r.err,0);return undefined}msg('JSON is valid.',1);return {v:r.val}}
+  function conv1(){var d=chkX();if(!d)return;var root=d.documentElement,o={};o[root.nodeName]=x2j(root);$('#xjJ',el).value=JSON.stringify(o,null,2);msg('XML is well-formed and converted to JSON.',1)}
+  $('#xjCX',el).onclick=chkX;$('#xjCJ',el).onclick=chkJ;$('#xjX2J',el).onclick=conv1;
+  $('#xjJ2X',el).onclick=function(){var r=chkJ();if(!r)return;var v=r.v,keys=v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v):[],x;
+    if(keys.length===1&&keys[0].charAt(0)!=='@'&&keys[0]!=='#text')x=j2x(keys[0],v[keys[0]],0);else x=j2x('root',v,0);
+    $('#xjX',el).value='<?xml version="1.0" encoding="UTF-8"?>\n'+x.trim();msg('JSON is valid and converted to XML.',1)};
+  sel.onchange=load;load();
 };
 
 /* ---------- shell ---------- */
