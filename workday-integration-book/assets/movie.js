@@ -416,17 +416,17 @@ function mount(host,key){
   var SC=FILMS[key||'integration'];function dur(i){return Math.max(12,words(SC[i].s)/2.35+2)}
   var SW=640,N=SC.length;
   host.innerHTML='<div class="mv"><div class="mv-top"><span class="mv-ch" aria-live="polite"></span><span class="mv-ctl"><button type="button" data-c="pp">Pause</button><button type="button" data-c="ls" aria-pressed="false">Listen</button><button type="button" data-c="rs">Restart</button></span></div>'+
-   '<svg class="mv-svg" viewBox="0 0 600 372" role="img" aria-label="Animated film"></svg>'+
+   '<svg class="mv-svg" viewBox="0 0 600 390" role="img" aria-label="Animated film"></svg>'+
    '<p class="mv-cap"></p><div class="mv-rem"><b>Remember</b><div class="mv-chips"></div></div><p class="note mv-hint">It plays by itself and loops. Sound is off. Press Listen to hear the voice.</p></div>';
   var svg=host.querySelector('svg'),cap=host.querySelector('.mv-cap'),chips=host.querySelector('.mv-chips'),chE=host.querySelector('.mv-ch'),ppB=host.querySelector('[data-c=pp]'),lsB=host.querySelector('[data-c=ls]'),rsB=host.querySelector('[data-c=rs]');
   var cam=S('g',{},svg),ctx=[];
   SC.forEach(function(s,i){var g=S('g',{transform:'translate('+(i*SW)+',0)'},cam),c=Ctx(g);s.build(c);ctx.push(c)});
   /* track */
-  var tx0=40,tx1=560,ty=336,TX=function(i){return tx0+i*(tx1-tx0)/(N-1)};
+  var tx0=56,tx1=544,ty=352,TX=function(i){return tx0+i*(tx1-tx0)/(N-1)};
   var tg=S('g',{},svg),tl=S('line',{x1:tx0,y1:ty,x2:tx1,y2:ty,'stroke-width':4,'stroke-linecap':'round'},tg);tl.style.stroke='var(--line)';
   var pl=S('line',{x1:tx0,y1:ty,x2:tx0,y2:ty,'stroke-width':4,'stroke-linecap':'round'},tg);pl.style.stroke='var(--accent)';
   var dots=[];for(var i=0;i<N;i++){var d=S('circle',{cx:TX(i),cy:ty,r:6},tg);d.style.fill='var(--surface)';d.style.stroke='var(--line)';d.style.strokeWidth=2;dots.push(d)}
-  var par=S('text',{'text-anchor':'middle','font-size':26,y:ty-12},tg,"📦"),ptx=S('text',{'text-anchor':'middle','font-size':14,y:ty+28},tg,'');ptx.style.fill='var(--muted)';
+  var par=S('text',{'text-anchor':'middle','font-size':24,y:ty-12},tg,"📦"),ptx=S('text',{'text-anchor':'middle','font-size':14,y:ty+26},tg,'');ptx.style.fill='var(--muted)';
   var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   var cur=0,el=0,paused=!!reduce,vis=true,listening=false,sdone=true,camX=0,camFrom=0,camTo=0,last=0,SS=window.speechSynthesis,tok=0,subI=-1,sub=[];
   if(!SS||!window.SpeechSynthesisUtterance){lsB.hidden=true}

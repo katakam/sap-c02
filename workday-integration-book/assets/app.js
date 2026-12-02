@@ -61,9 +61,9 @@ var PATH=[
  ['Days 4 to 7','How integrations work','Source and target, files, schedules, full and delta, errors.',['if'],['a-sftp','a-delta','a-reconcile'],'l-recon','Lab: reconcile two lists'],
  ['Week 2','Formats and the web','CSV, XML, XPath, XSLT, JSON, SOAP, REST, HTTP status codes.',['fm'],['a-xslt','a-api-types','a-http'],'l-xpath','Lab: XPath and XSLT playground'],
  ['Week 3','Workday HR from zero','Workers, organizations, jobs, positions, history, business processes.',['hr'],['a-org-tree','a-two-jobs','a-worker-history','a-bp'],'l-time','Lab: time travel'],
- ['Week 4','Reports and tools','Custom reports, RaaS, EIB, Core Connector, Studio, web services.',['rp','tl'],['a-core-connector','a-eib-out','a-eib-in','a-studio'],'l-map','Lab: mapping table builder'],
+ ['Week 4','Reports and tools','Custom reports, calculated fields, RaaS, EIB, Core Connector, Studio, web services.',['rp','tl'],['a-cf-hops','a-core-connector','a-eib-out','a-eib-in','a-doc-transform','a-studio'],'l-cf-picker','Lab: Which Calculated Field do I need?'],
  ['Week 5','Payroll','Business objects payroll needs, PECI, cut-off, retro, reconciliation.',['py'],['a-payroll-flow','a-payroll-objects','a-backdated'],'l-dates','Lab: dates and time zones'],
- ['Week 6','Security, delivery, support','Access, privacy, project stages, testing, incidents, root cause.',['sc','dl'],['a-security','a-lifecycle','a-environments','a-troubleshoot'],'','Then: Playbooks and Meetings']
+ ['Week 6','Security, delivery, support','Access, privacy, Object Transporter (OX), project stages, testing, incidents, root cause.',['sc','dl'],['a-security','a-ox-migration','a-int-events','a-lifecycle','a-environments','a-troubleshoot'],'','Then: Playbooks and Meetings']
 ];
 function renderStart(){
   var root=$('#v-start'),tot=B.entries.length,kn=S.known.size;
@@ -193,7 +193,7 @@ function bindLibrary(root){
       case 'hide':S.hide=!S.hide;libUpdate();break;
       case 'open':S.open=!S.open;libUpdate();break;
       case 'clear':S.q='';$('#q').value='';libUpdate();break;
-      case 'tag':ev.preventDefault();S.q=d.tag;$('#q').value=d.tag;libUpdate();window.scrollTo(0,0);break;
+      case 'tag':ev.preventDefault();S.part='';S.q=d.tag;$('#q').value=d.tag;libUpdate();window.scrollTo(0,0);break;
       case 'more':
         var a=t.closest('.e'),m=$('.more',a);m.hidden=!m.hidden;t.textContent=m.hidden?'More':'Less';break;
       case 'link':ev.preventDefault();copy(location.href.split('#')[0]+'#'+t.closest('.e').id,t);break;
@@ -352,7 +352,7 @@ function renderJobmap(){
     }).join('');
   }).join('');
   root.addEventListener('change',function(ev){var t=ev.target;if(t.dataset&&t.dataset.jd){jr[t.dataset.jd]=+t.value;store.set('jd',jr);sum()}});
-  root.addEventListener('click',function(ev){var b=ev.target.closest('button[data-q]');if(b){S.q=b.dataset.q;$('#q').value=S.q;location.hash='#library';if(cur==='library')libUpdate()}});
+  root.addEventListener('click',function(ev){var b=ev.target.closest('button[data-q]');if(b){S.part='';S.q=b.dataset.q;$('#q').value=S.q;location.hash='#library';if(cur==='library')libUpdate()}});
   sum();
 }
 
@@ -413,7 +413,7 @@ qEl.addEventListener('input',function(){
   clearTimeout(timer);
   var v=qEl.value.trim();
   timer=setTimeout(function(){
-    if(cur==='library'){S.q=v;sr.hidden=true;libUpdate()}
+    if(cur==='library'){if(v)S.part='';S.q=v;sr.hidden=true;libUpdate()}
     else if(v)dropdown(v);else sr.hidden=true;
   },90);
 });
@@ -423,12 +423,12 @@ qEl.addEventListener('keydown',function(ev){
     var v=qEl.value.trim();if(!v)return;
     var first=$('a.r',sr);
     if(cur!=='library'&&first){location.hash=first.getAttribute('href');sr.hidden=true}
-    else{S.q=v;location.hash='#library';if(cur==='library')libUpdate()}
+    else{S.part='';S.q=v;location.hash='#library';if(cur==='library')libUpdate()}
   }else if(ev.key==='ArrowDown'){var f=$('a.r',sr);if(f){ev.preventDefault();f.focus()}}
 });
 sr.addEventListener('click',function(ev){
   var b=ev.target.closest('[data-all]');
-  if(b){S.q=qEl.value.trim();sr.hidden=true;location.hash='#library';if(cur==='library')libUpdate();return}
+  if(b){S.part='';S.q=qEl.value.trim();sr.hidden=true;location.hash='#library';if(cur==='library')libUpdate();return}
   if(ev.target.closest('a.r'))sr.hidden=true;
 });
 sr.addEventListener('keydown',function(ev){

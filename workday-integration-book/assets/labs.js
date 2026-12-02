@@ -20,6 +20,8 @@ B.L({id:'l-xtree',title:'XML tree and XPath explorer',desc:'See objects inside o
 
 B.L({id:'l-xmljson',title:'XML and JSON basics: check and convert',desc:'Type or paste XML or JSON. Check it, get plain-English errors, and convert both ways. Seven examples including broken ones.',tags:'xml json basics convert validate well-formed attribute array repeating namespace error trailing comma'});
 
+B.L({id:'l-cf-picker',title:'Which Calculated Field do I need?',desc:'Answer 3 plain-English questions (no programming). Get the exact Workday Calculated Field, why it fits, and a step-by-step dummy-data recipe.',tags:'calculated field lrv emi esi ari evaluate expression true false format date concatenate substring pbo rbo case worker additional jobs'});
+
 var BUILD={};
 
 /* ---------- csv ---------- */
@@ -729,6 +731,103 @@ BUILD['l-xmljson']=function(el){
     if(keys.length===1&&keys[0].charAt(0)!=='@'&&keys[0]!=='#text')x=j2x(keys[0],v[keys[0]],0);else x=j2x('root',v,0);
     $('#xjX',el).value='<?xml version="1.0" encoding="UTF-8"?>\n'+x.trim();msg('JSON is valid and converted to XML.',1)};
   sel.onchange=load;load();
+};
+
+/* ---------- calculated field decision helper ---------- */
+BUILD['l-cf-picker']=function(el){
+  var GOALS={
+    same:[
+      ['tf','Check a Yes/No rule (True or False)','True/False Condition (T/F)','#t-true-false-condition',
+       'The value is already on your card—you just need a clean Yes/No test.',
+       'On Worker: Country = Singapore -> True (used to filter a report or feed Evaluate Expression).'],
+      ['ee','Pick different outputs based on If / Else rules','True/False Condition + Evaluate Expression (EE)','#t-evaluate-expression',
+       'True/False checks the condition; Evaluate Expression returns the matching value (or a default if false).',
+       'If Country = Singapore -> return NRIC, else -> return National ID for Priya (E1001).'],
+      ['fmt_d','Change how a date looks for a vendor (e.g. YYYYMMDD)','Format Date','#t-format-date-calculated-field',
+       'The date is already on your card; Format Date turns it into the text pattern the vendor expects.',
+       'Hire Date 2024-01-15 -> "20240115". Do this last because the output is text, not a date.'],
+      ['fmt_t','Join or slice text (prefix, combine, first 4 chars)','Concatenate Text / Substring Text','#t-concatenate-text-and-substring-text',
+       'Use Concatenate Text to glue fields together or Substring Text to cut out part of a code.',
+       'Concatenate "E1001" + "-" + "Priya" -> "E1001-Priya". Substring first 4 chars of Cost Center.'],
+      ['lvd','Read an effective-dated value on another date','Lookup Value as of Date (LVD)','#t-lookup-value-as-of-date',
+       'Lets one report column read a field as of a past or future date (such as 1 Jan).',
+       'Read Priya (E1001) Base Pay as of 2026-01-01 alongside today\'s Base Pay.']
+    ],
+    one:[
+      ['lrv','Grab one field from that linked card as-is','Lookup Related Value (LRV)','#t-lookup-related-value-lrv',
+       'Because the link is 1-to-1 (each Worker has 1 direct Manager), LRV steps onto the related card and returns one field.',
+       'PBO = Worker. Create LRV: Lookup Field = Manager, Return Value = Work Email -> returns Priya\'s manager\'s email.']
+    ],
+    many:[
+      ['emi','Filter the list and keep matching rows (still a list)','Extract Multi-Instance (EMI)','#t-extract-multi-instance-emi',
+       'A worker can have multiple rows (e.g. 2 Additional Jobs). EMI filters that list using a True/False rule.',
+       'Step 1: T/F Active Job = True. Step 2: EMI on Worker (Source = Additional Jobs, Condition = Active Job).'],
+      ['esi','Pick ONE single winner from the list (latest, earliest, first)','Extract Single Instance (ESI)','#t-extract-single-instance-esi',
+       'When your column only has room for 1 value, ESI filters, sorts, and picks the first or last occurrence.',
+       'On Worker: Source = Job History, Condition = Promotion, Sort = Effective Date descending, Occurrence = First.'],
+      ['ari','Turn the list into one number (Count, Sum, Min, Max)','Aggregate Related Instances (ARI)','#t-aggregate-related-instances-ari',
+       'ARI collapses many related rows into a single number.',
+       'On Worker: Source = Dependents, Condition = Active, Operation = Count -> returns number of active dependents.']
+    ],
+    twohop:[
+      ['case_aj','Hop 1-to-1 first, then pull a filtered 1-to-many list (e.g. Case -> Worker -> Additional Jobs)','Build inside-out: EMI (on Worker) + LRV (on Case)','#t-calculated-field-3-question-method',
+       'LRV cannot filter a 1-to-many list by itself. Always build on the target card (Worker) first, then hop back to your PBO (Case) with LRV.',
+       '1) On Job/Position: T/F Active = True.\n2) On Worker: EMI (or ESI for 1 winner) on Additional Jobs using that T/F.\n3) On Case (#C-401): LRV with Lookup Field = Worker, Return Value = your Worker EMI/ESI field.']
+    ]
+  };
+  var PRESETS=[
+    ['Manager\'s Email on a Worker report','Worker','one','lrv'],
+    ['Only active Additional Jobs for a Worker','Worker','many','emi'],
+    ['Most recent promotion date from Job History','Worker','many','esi'],
+    ['Count how many active Dependents a Worker has','Worker','many','ari'],
+    ['If Country = Singapore show NRIC, else National ID','Worker','same','ee'],
+    ['Format Hire Date as YYYYMMDD for a vendor','Worker','same','fmt_d'],
+    ['Multi-hop: Case -> Worker -> active Additional Jobs','Case','twohop','case_aj']
+  ];
+  el.innerHTML=
+    '<p class="muted">Ignore technical jargon first. Pick a real-world example or answer the 3 questions below.</p>'+
+    '<div class="row"><label class="note">Try a real-world scenario <select id="cfPre">'+PRESETS.map(function(p,i){return '<option value="'+i+'">'+esc(p[0])+'</option>'}).join('')+'</select></label></div>'+
+    '<div class="card" style="display:grid;gap:10px">'+
+      '<div><b>1. Where am I standing right now? (Primary Business Object)</b><div class="row" style="margin-top:6px"><select id="cfPbo"><option>Worker</option><option>Case</option><option>Job Requisition</option><option>Other PBO</option></select></div></div>'+
+      '<div><b>2. Where does the answer live, and how many answers could exist?</b><div class="row" style="margin-top:6px"><select id="cfShape">'+
+        '<option value="same">Right here on the same card (no hop needed)</option>'+
+        '<option value="one">1 hop away — exactly 1 matching record (1-to-1)</option>'+
+        '<option value="many">1 hop away — a list of many records (1-to-many)</option>'+
+        '<option value="twohop">2 hops away (e.g. Case -> Worker -> Additional Jobs)</option>'+
+      '</select></div></div>'+
+      '<div><b>3. What do I need to do with it?</b><div class="row" style="margin-top:6px"><select id="cfGoal"></select></div></div>'+
+    '</div>'+
+    '<div id="cfAns" class="card"></div>'+
+    '<div class="card wide"><h4>Quick cheat sheet: why choose which Calculated Field?</h4><table class="tbl">'+
+      '<tr><th>Question</th><th>Relationship</th><th>Pick</th></tr>'+
+      '<tr><td>Manager\'s Email on Worker report</td><td>1-to-1</td><td><b>LRV</b></td></tr>'+
+      '<tr><td>Only active Additional Jobs</td><td>1-to-many (keep list)</td><td><b>EMI</b></td></tr>'+
+      '<tr><td>Most recent promotion date</td><td>1-to-many (1 winner)</td><td><b>ESI</b></td></tr>'+
+      '<tr><td>Count active dependents</td><td>1-to-many (number)</td><td><b>ARI</b></td></tr>'+
+      '<tr><td>If Singapore NRIC else National ID</td><td>Same card (If/Else)</td><td><b>T/F + EE</b></td></tr>'+
+      '<tr><td>Vendor needs YYYYMMDD</td><td>Same card (format)</td><td><b>Format Date</b></td></tr>'+
+      '<tr><td>Case -> Worker -> Additional Jobs</td><td>2 hops (inside-out)</td><td><b>EMI/ESI on Worker + LRV on Case</b></td></tr>'+
+    '</table><p class="note" style="margin-top:8px">Watch it move: <a href="#a-cf-hops">Calculated Fields hop-by-hop animation</a>.</p></div>';
+  var pre=$('#cfPre',el),pbo=$('#cfPbo',el),shp=$('#cfShape',el),gol=$('#cfGoal',el),ans=$('#cfAns',el);
+  function fillGoals(keep){
+    var list=GOALS[shp.value]||GOALS.same;
+    gol.innerHTML=list.map(function(g){return '<option value="'+g[0]+'">'+esc(g[1])+'</option>'}).join('');
+    if(keep&&list.some(function(g){return g[0]===keep}))gol.value=keep;
+  }
+  function paint(){
+    var list=GOALS[shp.value]||GOALS.same;
+    var g=list.filter(function(x){return x[0]===gol.value})[0]||list[0];
+    ans.innerHTML='<p class="note">Recommended for PBO: <b>'+esc(pbo.value)+'</b></p>'+
+      '<h3 style="margin-top:4px">'+esc(g[2])+'</h3>'+
+      '<p style="margin-top:6px"><b>Why:</b> '+esc(g[4])+'</p>'+
+      '<p style="margin-top:6px"><b>Dummy-data recipe (E1001, Priya):</b></p>'+
+      '<pre style="white-space:pre-wrap;margin:4px 0 8px">'+esc(g[5])+'</pre>'+
+      '<div class="row"><a class="b lv1" href="'+g[3]+'">Read Library card</a><a class="b lv3" href="#a-cf-hops">Watch multi-hop animation</a></div>';
+  }
+  pre.onchange=function(){var p=PRESETS[+pre.value];pbo.value=p[1];shp.value=p[2];fillGoals(p[3]);paint()};
+  shp.onchange=function(){fillGoals();paint()};
+  pbo.onchange=paint;gol.onchange=paint;
+  pre.value='0';pre.onchange();
 };
 
 /* ---------- shell ---------- */

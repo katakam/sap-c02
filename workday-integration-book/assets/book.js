@@ -30,7 +30,15 @@ B.tokens=function(q){
 };
 function lc(s){return String(s||'').toLowerCase()}
 function mk(type,ref,title,aka,tags,body,sn,tab){
-  return {type:type,id:ref.id,ref:ref,title:title,tl:lc(title),al:lc(aka),aw:lc(aka).split(/[^a-z0-9]+/).filter(Boolean),tg:lc(tags),bd:lc(body),sn:sn||'',tab:tab};
+  var tl=lc(title),al=lc(aka),tg=lc(tags),bd=lc(body);
+  return {
+    type:type,id:ref.id,ref:ref,title:title,tl:tl,al:al,tg:tg,bd:bd,
+    tw:tl.split(/[^a-z0-9]+/).filter(Boolean),
+    aw:al.split(/[^a-z0-9]+/).filter(Boolean),
+    tgw:tg.split(/[^a-z0-9]+/).filter(Boolean),
+    bw:bd.split(/[^a-z0-9]+/).filter(Boolean),
+    sn:sn||'',tab:tab
+  };
 }
 B.buildIndex=function(){
   var D=[];
@@ -44,17 +52,19 @@ B.buildIndex=function(){
   B.jd.forEach(function(j){D.push(mk('jd',j,j.item,'',j.tags||'',j.plain,j.plain,'jobmap'))});
   B.docs=D;
 };
+function hasPrefix(arr,t){for(var i=0;i<arr.length;i++){if(arr[i].indexOf(t)===0)return true}return false}
 function sc(d,t){
-  if(d.tl===t)return 60;
-  if(d.aw.indexOf(t)>-1)return 50;
-  var tw=d.tl.split(/[^a-z0-9]+/);
-  if(tw.indexOf(t)>-1)return 40;
-  if(d.tl.indexOf(t)===0)return 34;
-  for(var i=0;i<tw.length;i++){if(tw[i].indexOf(t)===0)return 28}
-  if(t.length>4&&d.tl.indexOf(t)>-1)return 20;
-  if(d.al.indexOf(t)>-1)return 18;
-  if(d.tg.indexOf(t)>-1)return 12;
-  if(d.bd.indexOf(t)>-1)return 3;
+  if(d.tl===t)return 80;
+  if(d.aw.indexOf(t)>-1)return 65;
+  if(d.tw.indexOf(t)>-1)return 55;
+  if(d.tl.indexOf(t)===0)return 42;
+  if(hasPrefix(d.tw,t))return 34;
+  if(d.tgw.indexOf(t)>-1)return 26;
+  if(hasPrefix(d.aw,t)||hasPrefix(d.tgw,t))return 20;
+  if(d.bw.indexOf(t)>-1)return 14;
+  if(t.length>=3&&hasPrefix(d.bw,t))return 8;
+  if(t.length>=6&&d.tl.indexOf(t)>-1)return 12;
+  if(t.length>=6&&d.bd.indexOf(t)>-1)return 2;
   return 0;
 }
 B.search=function(q,type){

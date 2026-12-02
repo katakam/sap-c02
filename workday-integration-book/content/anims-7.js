@@ -1,0 +1,147 @@
+/* Beginner Workday Integration Animations: Calculated Fields Hops, OX & Refresh, Document Transformation, Effective vs Entry Date, Integration Events, Change Detection. */
+(function(){
+var A=BOOK.A;
+
+A({id:"a-cf-hops",title:"Calculated Fields hop-by-hop: Case to Worker to Additional Jobs",sum:"How to build a multi-hop calculated field inside-out without coding: answer 3 questions, build on Worker first, then hop from Case.",part:"rp",tags:"calculated fields lrv emi esi ari pbo rbo case worker additional jobs multi-hop inside out non programmer",
+nodes:[
+  ["cs","Case (PBO)","Case #C-401","teal",15,16,150,52],
+  ["wk","Worker (1-to-1)","Priya (E1001)","indigo",195,16,150,52],
+  ["aj","Additional Jobs","1-to-many list (2 jobs)","amber",195,112,150,56],
+  ["tf","Step 1: T/F Filter","Active job = True","gray",15,112,150,52],
+  ["em","Step 2: EMI / ESI","Built on Worker","amber",195,204,150,56],
+  ["lv","Step 3: LRV","Built on Case","teal",15,204,150,56],
+  ["rp","Report Column","Case #C-401 -> 2 active jobs","indigo",95,296,170,50]
+],
+edges:[
+  ["e1","cs","wk",{from:"r",to:"l"}],
+  ["e2","wk","aj",{from:"b",to:"t"}],
+  ["e3","tf","em",{from:"r",to:"l"}],
+  ["e4","aj","em",{from:"b",to:"t"}],
+  ["e5","em","lv",{from:"l",to:"r"}],
+  ["e6","cs","lv",{from:"b",to:"t",dash:1}],
+  ["e7","lv","rp",{from:"b",to:"t"}]
+],
+steps:[
+  {t:"Question 1: Where am I standing?",p:"Your report's Primary Business Object (PBO) is Case. Each row is one Case, such as Case #C-401.",k:"Primary Business Object (PBO) = Case.",d:"Case: #C-401\nSubject: Tuition reimbursement\nLinked Worker: Priya (E1001)",on:["cs"]},
+  {t:"Question 2: Where does the answer live?",p:"Additional Jobs do not live on the Case card. They live two hops away: Case -> Worker (1-to-1) -> Additional Jobs (1-to-many).",k:"1-to-1 link (Case to Worker), then 1-to-many list (Worker to Additional Jobs).",on:["cs","wk","aj"],ed:["e1","e2"]},
+  {t:"Why one LRV cannot do it alone",p:"Lookup Related Value (LRV) can only cross a 1-to-1 link. It cannot filter a 1-to-many list on its own.",k:"Rule: build multi-hop calculated fields inside-out (target card first).",on:["wk","aj"],ed:["e2"]},
+  {t:"Step 1: Build a True/False filter (optional)",p:"If you only want active additional jobs, create a True/False Condition on the job/position card: Status = Active.",k:"True/False Condition (T/F).",d:"CF_TF_Active_Job:\nJob Status = Active -> True",on:["tf"]},
+  {t:"Step 2: Build EMI (or ESI) on Worker",p:"On the Worker card, use Extract Multi-Instance (EMI) to filter Priya's Additional Jobs list—or Extract Single Instance (ESI) if you want just 1 winner (like newest).",k:"EMI = filtered list; ESI = 1 single winner.",d:"CF_EMI_Active_Addl_Jobs (on Worker):\nSource: Additional Jobs\nCondition: CF_TF_Active_Job",on:["aj","tf","em"],ed:["e3","e4"]},
+  {t:"Step 3: Hop from Case to Worker with LRV",p:"Now step back to Case and build a Lookup Related Value (LRV): Lookup Field = Worker, Return Value = CF_EMI_Active_Addl_Jobs.",k:"Lookup Related Value (LRV) bridges Case -> Worker.",d:"CF_LRV_Case_Addl_Jobs (on Case):\nLookup Field: Worker\nReturn Value: CF_EMI_Active_Addl_Jobs",on:["cs","em","lv"],ed:["e5","e6"]},
+  {t:"Add to your Case report and test",p:"Drop the LRV field onto your Case report. Test with 3 dummy cases: a worker with 0, 1, and 2 additional jobs.",k:"Always test 0 rows, 1 row, and 2+ rows.",d:"Case #C-401 | Priya (E1001) | 2 active additional jobs",on:["lv","rp"],ed:["e7"]}
+]});
+
+A({id:"a-ox-migration",title:"Tenants, Refresh and Object Transporter (OX)",sum:"Refresh flows DOWN and overwrites Sandbox. Object Transporter (OX) moves chosen packages UP through Customer Central's 4 gates.",part:"dl",tags:"object transporter ox customer central tenant refresh migration sandbox production gates diff reference id",
+nodes:[
+  ["pr","Production","live data & payroll","coral",95,16,170,48],
+  ["sb","Sandbox","test & stage","teal",15,104,150,48],
+  ["im","Implementation","build projects","gray",195,104,150,48],
+  ["cc","Customer Central","runs Object Transporter","indigo",15,192,150,52],
+  ["g1","Gates 1 & 2","Error + Prerequisites","amber",195,192,150,52],
+  ["g3","Gate 3: Diff","New / Modified / Same","amber",195,274,150,52],
+  ["g4","Gate 4: Migrate","Validate + Post Report","teal",15,274,150,52]
+],
+edges:[
+  ["e1","pr","sb",{from:"b",to:"t"}],
+  ["e2","im","sb",{from:"l",to:"r"}],
+  ["e3","sb","cc",{from:"b",to:"t"}],
+  ["e4","cc","g1",{from:"r",to:"l"}],
+  ["e5","g1","g3",{from:"b",to:"t"}],
+  ["e6","g3","g4",{from:"l",to:"r"}],
+  ["e7","g4","pr",{from:"l",to:"l",dash:1}]
+],
+steps:[
+  {t:"Refresh flows DOWN",p:"During a tenant refresh, Workday copies Production down onto Sandbox. Any unsaved work sitting only in Sandbox is overwritten.",k:"Save in-progress Sandbox work as a Configuration Extract (.dat) before refresh.",d:"After refresh: check endpoints, Edit Environment Restrictions, and email redirects!",on:["pr","sb"],ed:["e1"]},
+  {t:"Supported migration paths flow UP",p:"Implementation moves to Sandbox, and Sandbox moves to Production. You can NEVER migrate Implementation directly to Production.",k:"Impl -> Sandbox -> Production.",on:["im","sb","pr"],ed:["e2"]},
+  {t:"Open Customer Central and build a package",p:"Log in to Customer Central (with matching username) and create a configuration package of up to 300 instances plus dependencies.",k:"Add Custom Reports & BP Definitions separately. Create ISU/ISSG & PGP keys in target first.",d:"Package: PKG_Payroll_Feed\nItems: Integration, Custom Report, 4 Calc Fields",on:["sb","cc"],ed:["e3"]},
+  {t:"Gates 1 & 2: Error Check & Prerequisites",p:"OX checks for blocking errors first, then flags missing target instances or mismatched Reference IDs on Pre-Check Migration.",k:"Align Reference IDs beforehand with Integration IDs + Maintain Reference IDs.",on:["cc","g1"],ed:["e4"]},
+  {t:"Gate 3: Pre-Migration Diff",p:"OX labels every item: New (blue), Modified (orange), or No Change (gray). Inspect orange items with View Attribute Diff so you do not wipe out a Production hotfix.",k:"Use Manage Modified Instances to exclude unwanted overwrites.",d:"Report_Workers: MODIFIED (orange)\nCheck View Attribute Diff before continuing!",on:["g1","g3"],ed:["e5"]},
+  {t:"Gate 4: Migrate and Validate",p:"OX copies current versions to Production. Modified objects overwrite target—except security policies, which merge by default. Run Post Migration / Tenant Compare.",k:"Production migration requires a 30-day Production Tenant Session (My Tenant Session).",on:["g3","g4","pr"],ed:["e6","e7"]}
+]});
+
+A({id:"a-doc-transform",title:"Document Transformation (DT) and XSLT: XML to Vendor CSV",sum:"How a Core Connector's Workday XML passes through Document Transformation (XSLT + ETV/XTT) to become a vendor-ready flat file.",part:"tl",tags:"document transformation dt xslt etv xtt xml csv fixed width core connector sftp",
+nodes:[
+  ["cc","Core Connector","extracts worker XML","teal",85,16,190,48],
+  ["xm","Workday XML","nested wd: tags","gray",85,92,190,52],
+  ["dt","Document Transform","applies attached XSLT","indigo",85,172,190,52],
+  ["et","ETV & XTT","dates, padding, layout","amber",85,252,190,48],
+  ["cv","Vendor CSV / Fixed","delivered via SFTP","teal",85,328,190,48]
+],
+edges:[
+  ["e1","cc","xm"],["e2","xm","dt"],["e3","dt","et"],["e4","et","cv"]
+],
+steps:[
+  {t:"Core Connector creates Workday XML",p:"Core Connector: Worker detects changes and outputs Workday's standard XML document.",k:"Document Transformation pairs with Connectors (not EIBs in the same way).",on:["cc","xm"],ed:["e1"]},
+  {t:"Inspect the XML structure",p:"Workday XML uses nested elements and namespaces (like ws:Worker and ws:Personal). Vendors rarely accept raw Workday XML.",k:"Raw connector XML is the input to DT.",d:"<ws:Worker>\n  <ws:ID>E1001</ws:ID>\n  <ws:Name>Priya</ws:Name>\n</ws:Worker>",on:["xm"]},
+  {t:"Document Transformation runs your XSLT",p:"The DT integration reads the XML using a Document Tag and applies your uploaded XSLT stylesheet attachment.",k:"Workday does NOT validate your XSLT logic—always test with messy dummy data.",on:["dt"],ed:["e2"]},
+  {t:"ETV and XTT shape vendor rules",p:"Element Transformation and Validation (ETV) checks or defaults values; XML Transformation to Text (XTT) formats CSV, pipe-delimited, or fixed-width columns.",k:"Large XML files can use up to 10x their size in memory during transformation.",on:["et"],ed:["e3"]},
+  {t:"Deliver the final vendor file",p:"The transformed CSV or flat file is named by a Sequence Generator and sent via Document Delivery (such as SFTP).",k:"Check both Transformation status and Delivery status.",d:"EmployeeID,Name,HireDate\nE1001,PRIYA,20240115",on:["cv"],ed:["e4"]}
+]});
+
+A({id:"a-eff-vs-entry",title:"Effective Date vs. Entry Moment in integrations",sum:"Why a retroactive or future-dated HR change looks completely different to a point-in-time report versus a Core Connector.",part:"hr",tags:"effective date entry moment retroactive future dated core connector transaction log report as of",
+nodes:[
+  ["ev","HR Change Entered","Entered on 10 Nov","amber",85,16,190,48],
+  ["bk","Retroactive Change","Effective 01 Oct (past)","coral",15,100,150,56],
+  ["ft","Future-Dated Change","Effective 01 Dec (future)","indigo",195,100,150,56],
+  ["rp","Point-in-Time Report","Runs as of 10 Nov","gray",15,196,150,56],
+  ["cc","Core Connector","Watches Entry Moment","teal",195,196,150,56],
+  ["rs","What Each Sends","Compare both outputs","amber",85,290,190,50]
+],
+edges:[
+  ["e1","ev","bk",{from:"b",to:"t"}],
+  ["e2","ev","ft",{from:"b",to:"t"}],
+  ["e3","bk","rp",{from:"b",to:"t"}],
+  ["e4","bk","cc",{from:"r",to:"l",dash:1}],
+  ["e5","ft","cc",{from:"b",to:"t"}],
+  ["e6","rp","rs",{from:"b",to:"t"}],
+  ["e7","cc","rs",{from:"b",to:"t"}]
+],
+steps:[
+  {t:"Two dates on every HR change",p:"Effective Date is when the change takes effect in real life. Entry Moment is the timestamp when HR actually typed and approved it.",k:"Never confuse Effective Date with Entry Moment.",on:["ev"]},
+  {t:"Case A: Retroactive (back-dated) change",p:"On 10 Nov, HR enters a pay raise for Priya (E1001) back-dated to 01 Oct. Effective Date is in the past; Entry Moment is today.",k:"Payroll needs retro pay for October.",d:"Worker: Priya (E1001)\nEffective Date: 2026-10-01\nEntry Moment: 2026-11-10 09:15",on:["ev","bk"],ed:["e1"]},
+  {t:"Case B: Future-dated change",p:"On 10 Nov, HR approves Priya's transfer starting 01 Dec. Effective Date is in the future; Entry Moment is today.",k:"Approved future change is real, just not active yet.",d:"Worker: Priya (E1001)\nEffective Date: 2026-12-01\nEntry Moment: 2026-11-10 09:20",on:["ev","ft"],ed:["e2"]},
+  {t:"What a point-in-time report sees on 10 Nov",p:"A standard report run as of 10 Nov shows the retro pay raise (01 Oct <= 10 Nov), but does NOT show the 01 Dec transfer yet.",k:"Point-in-time reports filter by Effective Date.",on:["bk","rp"],ed:["e3"]},
+  {t:"What a Core Connector sees on 10 Nov",p:"Core Connector uses the Transaction Log and Entry Moment window (since Last Successful Run), so it spots BOTH changes entered today—unless its launch parameters exclude future dates.",k:"Entry Moment catches late-entered back-dated changes that Effective Date filters would miss.",on:["bk","ft","cc"],ed:["e4","e5"]},
+  {t:"Takeaway for debugging missing changes",p:"When a vendor says 'Priya's change was missing', always check BOTH the Effective Date and the Entry Moment against the integration's launch parameters.",k:"Check Effective Date, Entry Moment, and Last Successful Run.",on:["rp","cc","rs"],ed:["e6","e7"]}
+]});
+
+A({id:"a-int-events",title:"Integration Events: Process Monitor to Audit Trail",sum:"Where to click when an integration runs: check Process Monitor, read the status, inspect Messages, Output Files, and Delivery.",part:"tl",tags:"integration events process monitor completed with errors failed audit trail output files delivery troubleshooting",
+nodes:[
+  ["pm","1 Process Monitor","See active & past runs","teal",85,16,190,46],
+  ["st","2 Event Status","Completed vs Errors vs Failed","amber",85,86,190,50],
+  ["ms","3 Messages Tab","INFO / WARN / ERROR / CRIT","coral",15,164,150,52],
+  ["of","4 Output Files","XML / CSV / Log files","indigo",195,164,150,52],
+  ["dl","5 Delivery Step","Did SFTP actually succeed?","amber",15,244,150,52],
+  ["at","6 Audit Trail","Who launched & when","gray",195,244,150,52]
+],
+edges:[
+  ["e1","pm","st"],["e2","st","ms",{from:"b",to:"t"}],["e3","st","of",{from:"b",to:"t"}],["e4","ms","dl"],["e5","of","at"]
+],
+steps:[
+  {t:"Start at Process Monitor or Integration Events",p:"Open Process Monitor (or View Integration Events on the integration system) to find your exact run.",k:"Always note the Integration Event ID and timestamp.",on:["pm"]},
+  {t:"Read the Event Status carefully",p:"Completed = ran cleanly. Completed with Errors = some rows failed. Failed = stopped with a CRITICAL error. Processing = still running.",k:"'Completed' does NOT prove the vendor received the file.",d:"Event #44891\nStatus: Completed with Errors\nRun time: 02:10 UTC",on:["st"],ed:["e1"]},
+  {t:"Open the Messages tab",p:"Filter by ERROR or CRITICAL first. Inbound EIBs often skip bad rows and log each row number here.",k:"CRITICAL fails the whole run; WARNING is informational.",d:"ERROR: Row 14 (E1004) - Invalid Cost Center Reference ID",on:["ms"],ed:["e2"]},
+  {t:"Check Output Files",p:"Verify that an output file was actually generated and check its size (0 KB usually means empty filter or missing ISU security).",k:"Never download and share real employee files in chat.",on:["of"],ed:["e3"]},
+  {t:"Verify the Delivery step separately",p:"Open the Document Delivery child event to confirm SFTP/HTTPS transfer succeeded—an integration can show Completed while delivery failed.",k:"Delivery can be retried for a limited retention window.",on:["dl"],ed:["e4"]},
+  {t:"Check Audit Trail for evidence",p:"The Audit Trail shows who launched the run, which launch parameters were used, and every step's start/end time.",k:"Collect Event ID, status, error text, and timestamp before escalating.",on:["at"],ed:["e5"]}
+]});
+
+A({id:"a-change-detection",title:"Core Connector Change Detection and Field Overrides",sum:"How Core Connector: Worker uses Transaction Log, Last Successful Run, Eligibility, and Field Overrides to build a clean delta file.",part:"tl",tags:"core connector change detection transaction log last successful run eligibility field override delta full file",
+nodes:[
+  ["tl","Transaction Log","Hire, Change Job, Term","gray",85,16,190,48],
+  ["el","Eligibility (T/F)","Is worker in scope?","amber",85,92,190,48],
+  ["cd","Change Detection","Compare vs Last Good Run","indigo",85,168,190,52],
+  ["fo","Field Overrides","Swap in Calculated Fields","teal",85,248,190,50],
+  ["out","Delta XML Output","Only changed workers","teal",85,326,190,48]
+],
+edges:[
+  ["e1","tl","el"],["e2","el","cd"],["e3","cd","fo"],["e4","fo","out"]
+],
+steps:[
+  {t:"Step 1: Subscribe to Transaction Log events",p:"The connector watches selected business process events (like Hire, Change Job, Terminate) in the Transaction Log to spot who changed.",k:"If the Transaction Log service is off, the connector may have to scan everyone.",on:["tl"]},
+  {t:"Step 2: Check Eligibility (True/False)",p:"An Eligibility calculated field decides if a worker belongs in this vendor's scope (e.g., Country = Singapore and Employee Type = Regular).",k:"A wrong Eligibility rule is a top cause of 'missing worker' tickets.",d:"Priya (E1001): Country = SG -> Eligible = True",on:["el"],ed:["e1"]},
+  {t:"Step 3: Compare against Last Successful Run",p:"Change Detection compares Priya's data now against the Last Successful Run timestamp and emits only fields that changed (unless Full File is checked).",k:"Never casually re-run with wrong dates—it shifts the Last Successful Run marker.",on:["cd"],ed:["e2"]},
+  {t:"Step 4: Apply Integration Field Overrides",p:"Need a custom value that the standard connector does not deliver? Attach a report field or Calculated Field as an Integration Field Override.",k:"Document every Field Override in your mapping spec.",d:"Override: Department_Code -> CF_LRV_Dept_Code",on:["fo"],ed:["e3"]},
+  {t:"Step 5: Output clean delta XML",p:"The connector writes a compact XML file containing only eligible workers with changes, ready for Document Transformation or delivery.",k:"Check Include Multiple Positions if workers can hold Additional Jobs.",on:["out"],ed:["e4"]}
+]});
+})();
