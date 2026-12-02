@@ -142,6 +142,10 @@ function entryHTML(e,toks){
    '<div class="more"'+(S.open?'':' hidden')+'>'+
     (e.x?'<p><b>Example</b> '+hl(e.x,toks)+'</p>':'')+
     (e.f?'<p><b>For me</b> '+hl(e.f,toks)+'</p>':'')+
+    (e.why?'<p><b>Why use this</b> '+hl(e.why,toks)+'</p>':'')+
+    (e.alt?'<p><b>Why not another option</b> '+hl(e.alt,toks)+'</p>':'')+
+    (e.risk?'<p><b>What if we don\'t</b> '+hl(e.risk,toks)+'</p>':'')+
+    (e.scn?'<p><b>Real-world scenario</b> '+hl(e.scn,toks)+'</p>':'')+
     (e.d?'<ul>'+e.d.map(function(x){return '<li>'+hl(x,toks)+'</li>'}).join('')+'</ul>':'')+
     (e.aka?'<p class="note">Also called: '+esc(e.aka)+'</p>':'')+
     (rel.length?'<p class="note">See also: '+rel.map(function(r){return '<a href="#'+r.id+'">'+esc(r.term)+'</a>'}).join(', ')+'</p>':'')+

@@ -274,8 +274,10 @@ B.part=function(id,name,blurb){B.parts.push({id:id,name:name,blurb:blurb})};
 B.E=function(part,term,m,x,f,lv,k,tags,aka){
   var o={id:uid('t-',term),part:part,term:term,m:m,x:x||'',f:f||'',lv:lv||2,k:k||'g',t:String(tags||'').split(/\s+/).filter(Boolean),aka:aka||''};
   B.entries.push(o);
-  return {D:function(a){o.d=a;return this}};
+  return {D:function(a){o.d=a;return this},R:function(r){if(r){o.why=r.why||'';o.alt=r.alt||'';o.risk=r.risk||'';o.scn=r.scn||''}return this}};
 };
+B._rmap={};
+B.R=function(idOrTerm,r){B._rmap[idOrTerm]=r};
 B.PB=function(o){o.id=uid('p-',o.title);B.playbooks.push(o)};
 B.PH=function(o){o.id=uid('m-',o.say.slice(0,44));B.phrases.push(o)};
 B.TP=function(o){o.id=uid('m-t-',o.title);B.templates.push(o)};
@@ -300,9 +302,97 @@ function mk(type,ref,title,aka,tags,body,sn,tab){
     sn:sn||'',tab:tab
   };
 }
+function enrichEntry(e){
+  var r=B._rmap[e.id]||B._rmap[e.term];
+  if(r){
+    if(r.why)e.why=r.why;
+    if(r.alt)e.alt=r.alt;
+    if(r.risk)e.risk=r.risk;
+    if(r.scn)e.scn=r.scn;
+  }
+  if(e.why&&e.alt&&e.risk&&e.scn)return;
+  var tg=' '+e.t.join(' ')+' ';
+  var p=e.part,ex=e.x?('For example: '+e.x):'';
+  var P={
+    pc:{
+      why:'Gives you safe, repeatable computer habits before you ever touch employee or payroll files.',
+      alt:'Relying on guesswork or Excel auto-formatting often silently corrupts IDs, dates, or file encodings.',
+      risk:'Files break on upload, leading zeros vanish (00123 becomes 123), or sensitive data gets saved in the wrong place.',
+      scn:'On Day 1, you receive a vendor CSV for Priya (E1001). Knowing '+e.term+' keeps you from accidentally corrupting or leaking the file.'
+    },
+    ac:{
+      why:'Office and IT teams use this shorthand in almost every email and chat to move fast without writing full sentences.',
+      alt:'Writing out long explanations works too, but recognizing '+e.term+' stops you from pausing or guessing what your lead meant.',
+      risk:'Misreading a deadline, attachment, or action request—or staying silent in a meeting when an action was assigned to you.',
+      scn:'Your lead sends a Teams message using "'+e.term+'". Knowing it lets you reply clearly and confirm exact dates or next steps.'
+    },
+    em:{
+      why:'Work teams use this phrase to signal expectations, deadlines, or handoffs in meetings and email.',
+      alt:'Plain, direct wording is even clearer—when you reply, confirm the exact action, owner, and date/time zone.',
+      risk:'Everyone leaves the call thinking someone else owns the next step, causing silent delays before go-live.',
+      scn:'In a status call about Priya\'s payroll feed, a stakeholder says "'+e.term+'". You know immediately what they expect next.'
+    },
+    if:{
+      why:'Every integration—whether EIB, Core Connector, or Studio—relies on this core building block to move data reliably.',
+      alt:'Manual copy-paste or ad-hoc spreadsheets do not scale, cannot run overnight, and leave no reliable audit trail.',
+      risk:'Missing workers, duplicate rows, failed overnight runs, or files silently never reaching the vendor.',
+      scn:'During a nightly worker feed from Workday to a vendor, '+e.term+' decides whether Priya (E1001) arrives cleanly and on time.'
+    },
+    fm:{
+      why:'Computers cannot read human paragraphs—they require strict, agreed data shapes so both Workday and the vendor read the exact same value.',
+      alt:'Sending an unagreed format (like raw Excel or ambiguous dates) forces manual rework or causes the receiver to reject the entire file.',
+      risk:'Parser errors, shifted columns, garbled accented names, or off-by-one dates that break payroll or benefits.',
+      scn:'When exporting Priya (E1001) out of Workday, '+e.term+' ensures the receiving system reads every field without rejecting the file.'
+    },
+    hr:{
+      why:'Workday stores HR truth as linked cards and dated events—understanding '+e.term+' ensures your reports and integrations pull the real HR answer.',
+      alt:'Treating Workday like a flat spreadsheet hides multiple jobs, org trees, and effective-dated history.',
+      risk:'Pulling the wrong job, wrong manager, or an unapproved pending change instead of the real HR record.',
+      scn:'HR asks why Priya (E1001) showed the wrong team on 1 October. Checking '+e.term+' reveals the exact HR record behind the report.'
+    },
+    rp:{
+      why:'Reports and calculated fields turn raw Workday business objects into the exact rows and columns a business user or integration needs.',
+      alt:'Downloading raw dumps and fixing them manually in Excel every week is slow, error-prone, and breaks automated schedules.',
+      risk:'Blank columns, missing workers, slow timeouts, or wrong numbers sent downstream to payroll and vendors.',
+      scn:'You are building a report for Priya (E1001) and her team; configuring '+e.term+' correctly ensures the right rows appear every run.'
+    },
+    tl:{
+      why:'Workday provides '+e.term+' so integration teams can configure, run, monitor, or migrate integrations safely inside the Workday cloud.',
+      alt:'Writing custom code from scratch (or using the wrong Workday tool) costs far more time to build, test, and maintain across releases.',
+      risk:'Over-engineered builds, broken runs after Workday updates, or missed changes when troubleshooting an integration event.',
+      scn:'On a real Workday project (such as INT_001_Worker_Export), you use '+e.term+' to keep the feed clean, auditable, and easy to support.'
+    },
+    py:{
+      why:'Payroll has zero tolerance for wrong pay, missed cut-offs, or lost retroactive changes—'+e.term+' keeps employee pay accurate and auditable.',
+      alt:'Sending a basic HR snapshot without payroll rules misses retro pay, mid-period changes, or pay-group cut-offs.',
+      risk:'Employees get underpaid or overpaid, triggering urgent manual off-cycle checks and high-priority payroll incidents.',
+      scn:'Priya (E1001) gets a back-dated pay raise right before payroll cut-off; '+e.term+' governs how payroll receives and reconciles it.'
+    },
+    sc:{
+      why:'Employee data (salaries, bank accounts, national IDs) is strictly confidential—'+e.term+' enforces least-privilege access and safe transport.',
+      alt:'Sharing human passwords, using wide admin access, or sending unencrypted files violates privacy laws and fails security audits.',
+      risk:'401/403 integration failures, blank report columns for an ISU, expired keys breaking overnight runs, or a serious data breach.',
+      scn:'Before going live with a vendor feed carrying Priya (E1001), security asks how '+e.term+' is set up so only authorized systems can read it.'
+    },
+    dl:{
+      why:'Structured delivery and support practices keep changes tested in Sandbox, approved before Production, and calmly resolved when something breaks.',
+      alt:'Making untracked fixes directly in Production or guessing during an incident creates repeat outages and audit findings.',
+      risk:'Broken Production feeds, lost Sandbox work during a refresh, missed SLAs, or unresolved root causes that break again next week.',
+      scn:'Right before a Friday release or during a morning support ticket, following '+e.term+' keeps the team aligned and Production safe.'
+    }
+  };
+  var d=P[p]||P.if;
+  if(!e.why)e.why=e.f?e.f+' '+d.why:d.why;
+  if(!e.alt)e.alt=d.alt;
+  if(!e.risk)e.risk=d.risk;
+  if(!e.scn)e.scn=ex?(d.scn+' '+ex):d.scn;
+}
 B.buildIndex=function(){
   var D=[];
-  B.entries.forEach(function(e){D.push(mk('term',e,e.term,e.aka,e.t.join(' '),[e.m,e.x,e.f].concat(e.d||[]).join(' '),e.m,'library'))});
+  B.entries.forEach(function(e){
+    enrichEntry(e);
+    D.push(mk('term',e,e.term,e.aka,e.t.join(' '),[e.m,e.x,e.f,e.why,e.alt,e.risk,e.scn].concat(e.d||[]).join(' '),e.m,'library'));
+  });
   B.playbooks.forEach(function(p){D.push(mk('pb',p,p.title,p.area,p.tags||'',[p.sym].concat(p.may||[],p.check||[],p.evid||[],[p.who,p.dont]).join(' '),p.sym,'playbooks'))});
   B.phrases.forEach(function(p){D.push(mk('phrase',p,p.say,p.theme,'',[p.means,p.fits,p.expect,p.ask,p.reply].join(' '),p.means,'meetings'))});
   B.templates.forEach(function(t){D.push(mk('tpl',t,t.title,'','',t.when+' '+t.body,t.when,'meetings'))});
@@ -2349,6 +2439,387 @@ CK({title:"First 15 minutes on any new Workday integration ticket",
     "If a worker is missing, check Eligibility (T/F), Effective Date vs. Entry Moment, and Transaction Log subscriptions.",
     "Collect facts and dummy examples (never real PII or passwords) before escalating or re-running."
   ]});
+})();
+
+/* ---- content/wd-terms-deep.js ---- */
+/* Deep Workday Technical Terms (15 previously missing terms) — each with plain-English meaning, Why use this, Why not another option, What if we don't, and Real-world scenario. */
+(function(){
+var E=BOOK.E;
+
+E("tl","Workday Orchestrate",
+  "Workday's visual, cloud-native workflow builder (inside Workday Extend / Integrations) that connects multiple APIs, approvals, and steps using drag-and-drop blocks instead of Eclipse-based Studio code.",
+  "When Priya (E1001) is hired, call a background-check REST API, wait for the result, and update a Workday custom object automatically.",
+  "Know it as Workday's modern visual alternative to heavy Workday Studio code for multi-step cloud automations.",
+  2,"w","tools orchestrate studio api extend","Orchestration, Workday Orchestration").R({
+  why:"Lets teams build multi-step API automations visually inside Workday without installing Eclipse or maintaining heavy Studio CLAR files.",
+  alt:"Why not EIB or Core Connector? They cannot chain multiple REST API calls with branching logic. Why not Workday Studio? Studio is still needed for huge batch file processing or legacy SOAP assemblies, whereas Orchestrate shines for lightweight API-driven workflows (requires Extend/Orchestrate licensing).",
+  risk:"If you build a simple multi-API workflow in Studio when Orchestrate is licensed, it takes longer to build and is harder for admins to read.",
+  scn:"HR wants a real-time Slack notification plus an IT ticket created whenever a new hire completes onboarding. Orchestrate chains both REST calls cleanly."
+});
+
+E("hr","Custom Object",
+  "An extra mini-card your company adds onto a Workday Business Object (like Worker or Position) to store fields that Workday does not provide out of the box.",
+  "Add a 'T-Shirt Size' or 'Parking Pass Number' Custom Object onto Priya's (E1001) Worker card.",
+  "Always check if a delivered Workday field exists first; only create a Custom Object when no standard field fits.",
+  2,"w","objects custom object hcm reports","Custom Objects").R({
+  why:"Lets you store company-specific data cleanly inside Workday so reports, Calculated Fields, and integrations can read it like any normal field.",
+  alt:"Why not reuse an unrelated delivered field (like stuffing Parking Pass into 'Comment')? Reusing random fields breaks standard reports, confuses HR, and fails audits.",
+  risk:"Without a Custom Object, teams track extra data in rogue Excel sheets outside Workday, causing out-of-sync integrations.",
+  scn:"A facilities vendor needs every employee's Building Access Tier. You create a Custom Object on Worker, grant the ISSG access, and expose it on your Core Connector."
+});
+
+E("hr","Condition Rule",
+  "A reusable Yes/No (True/False) rule attached to a Business Process step to decide whether that step should run or be skipped.",
+  "On Compensation Change, run the CFO Approval step ONLY if Salary Increase >= 10%.",
+  "When someone asks 'Why did Priya's transfer skip HR approval?', check the Condition Rule on that Business Process step.",
+  2,"w","bp condition rule hcm","Entry Condition, Validation Rule").R({
+  why:"Keeps one clean Business Process definition that automatically routes approvals differently for different countries, job levels, or amounts.",
+  alt:"Why not build 10 separate Business Processes? Maintaining separate copies causes drift whenever policy changes.",
+  risk:"A wrong Condition Rule either skips required approvals (audit violation) or sends approvals to the wrong person and stalls hires.",
+  scn:"Priya (E1001) gets a 3% merit raise. The Condition Rule checks 'Increase >= 10% -> False', so it skips CFO approval and completes on time for payroll."
+});
+
+E("sc","Business Process Security Policy",
+  "The security rulebook that decides which Security Groups can start, approve, view, cancel, or rescind a specific Business Process (like Hire or Change Job).",
+  "Allow HR Partner to initiate Hire Employee, and allow ISSG_Onboarding to run it via an Inbound EIB.",
+  "Remember the split: Domain Security Policy controls data & reports; Business Process Security Policy controls actions & workflows.",
+  2,"w","security bp policy issg","BP Security Policy").R({
+  why:"Separates 'who can see a field' from 'who can actually hire, terminate, or change pay' so integrations only trigger approved processes.",
+  alt:"Why not just grant Domain Security? Even with Domain access, an Inbound EIB will fail if its ISSG is not allowed to initiate the Business Process.",
+  risk:"Inbound EIBs fail with permission errors, or worse, an over-privileged account can accidentally trigger or rescind live HR events.",
+  scn:"Your Inbound EIB for Change Cost Center fails in Sandbox with 'Not authorized to initiate'. Adding the ISSG to the Business Process Security Policy (and activating pending changes) fixes it."
+});
+
+E("sc","Role-Based Security Group",
+  "A security group where permissions automatically follow a person's job role on an organization (like Manager or HR Partner) instead of being tied to their name.",
+  "When Priya (E1001) is promoted to Manager of Data Team, she automatically gets Manager permissions for Data Team—and loses them if she leaves the role.",
+  "Great for humans (Managers, HR Partners); NEVER used for integrations (integrations use ISSG).",
+  2,"w","security group role based","RBSG").R({
+  why:"Zero manual cleanup—when someone changes jobs or leaves the company, their access updates automatically.",
+  alt:"Why not User-Based Security Group? User-Based groups must be updated manually every time someone changes teams, which creates security leaks.",
+  risk:"Using User-Based groups for managers leaves former managers able to view their old team's salaries.",
+  scn:"Priya moves from Finance to Technology. Because her Manager access is Role-Based, she immediately sees Technology workers and loses access to Finance."
+});
+
+E("sc","User-Based Security Group",
+  "A security group where an admin manually adds specific named human accounts (such as Workday System Administrators or Security Admins).",
+  "Add two named IT admins to the 'Security Administrator' User-Based Security Group.",
+  "Used only for small, named admin teams—never assign an Integration System User (ISU) to a User-Based group; use an ISSG instead.",
+  2,"w","security group user based","UBSG").R({
+  why:"Simple and explicit for a tiny handful of tenant-wide administrators whose access does not depend on an org tree.",
+  alt:"Why not Role-Based? Tenant-wide admins do not sit on a single supervisory org. Why not ISSG? ISSGs are strictly for robot ISU accounts, not humans.",
+  risk:"Putting regular employees in User-Based groups creates permission creep because access stays even after they switch departments.",
+  scn:"During an audit, security reviews the 3 named people in the Tenant Admin User-Based group—easy to verify because it is kept tiny."
+});
+
+E("tl","Sequence Generator",
+  "A Workday naming tool that automatically builds a unique file name on every integration run using a fixed prefix, the date, and a counter (001, 002, 003).",
+  "HCM_Workers_20261202_001.csv, then _002.csv on the next run.",
+  "Once a Sequence Generator is attached to an integration, Workday ignores the plain static output filename.",
+  2,"w","tools delivery filename sequence","file name sequence").R({
+  why:"Prevents today's file from overwriting yesterday's file on the vendor's SFTP server and makes every run easy to trace.",
+  alt:"Why not a static file name like workers.csv? If the vendor is 5 minutes late picking up yesterday's file, today's run overwrites it and data is lost forever.",
+  risk:"Overwritten vendor files, duplicate file rejections, or inability to tell which run produced a bad file.",
+  scn:"After a Sandbox refresh, you check the Sequence Generator counter so Sandbox test files don't collide with Production numbering."
+});
+
+E("tl","Document Tag",
+  "A label stamped onto an integration's output file (such as 'Deliverable') that tells Document Transformation or Document Delivery which exact file to pick up.",
+  "Core Connector outputs 5 files (XML + 4 audit files); only the XML file has the tag picked up by Document Transformation.",
+  "If a Delivery step says 'No document found to deliver', check whether the Document Tag matches.",
+  2,"w","tools delivery dt xslt tag","Document Tags").R({
+  why:"An integration creates multiple files (XML, logs, audit files)—the Document Tag guarantees only the intended vendor file gets transformed and sent.",
+  alt:"Why not deliver every output file? You would accidentally send internal DIAGNOSTIC AUDIT and SCHEMA XSD files to the vendor's SFTP server.",
+  risk:"Either nothing gets delivered (wrong tag) or internal diagnostic files leak to the external vendor.",
+  scn:"You attach a new XSLT in Document Transformation, but SFTP sends nothing. Checking the Document Tag reveals a typo between the DT output tag and the Delivery tag."
+});
+
+E("rp","Data Source Filter",
+  "A built-in pre-filter you pick on a Custom Report's Data Source (such as 'Active Workers') that trims the population BEFORE your report's own filter runs.",
+  "Use Data Source 'All Active and Terminated Workers' with Data Source Filter 'Active Workers on Effective Date'.",
+  "Always pick the narrowest Data Source Filter that fits—it makes reports and Outbound EIBs dramatically faster.",
+  2,"w","reports filter performance data source","DSF").R({
+  why:"Workday's Data Source Filters are indexed and optimized—filtering 50,000 terminated workers out early prevents report timeouts.",
+  alt:"Why not leave the Data Source wide open and filter everything on the Filter tab? Filtering on the Filter tab forces Workday to load every row into memory first, causing slow runs or RaaS timeouts.",
+  risk:"Slow reports, RaaS timeouts, or hitting the 2 GB RaaS response limit on large tenants.",
+  scn:"An Outbound EIB times out every morning. Switching from an unfiltered Data Source to a targeted Data Source Filter cuts runtime from 18 minutes to 40 seconds."
+});
+
+E("sc","Contextual Security",
+  "Security that changes what you can see based on your relationship to the record—for example, a manager sees only their own direct reports, not the whole company.",
+  "Priya (Manager) runs a Worker report and sees only her 8 team members, while HR Admin runs the exact same report and sees 5,000 workers.",
+  "Important for integrations: use an Unconstrained ISSG when an integration must see the whole company, and note that Core Connector's Worker Data Initialization Service does not use contextual security.",
+  3,"w","security contextual issg","constrained vs unconstrained").R({
+  why:"Lets one single report serve hundreds of managers safely—each person only sees the workers they are authorized to manage.",
+  alt:"Why not build a separate report per department? Maintaining 50 copies of the same report is impossible.",
+  risk:"Giving an integration a Constrained group by mistake causes it to silently output only a tiny slice of workers (or 0 rows).",
+  scn:"An outbound feed suddenly outputs only 12 workers instead of 4,000. Checking the ISSG shows it was created as Constrained to one org instead of Unconstrained."
+});
+
+E("hr","Custom Organization",
+  "A company-defined grouping (like Division, Line of Business, Brand, or Project) created when Workday's standard organizations (Supervisory, Cost Center, Company, Location) don't match your business structure.",
+  "Group workers under Custom Organization 'Digital Banking Division' across multiple Cost Centers.",
+  "When someone says 'Send the employee's Division', always ask whether Division is a Supervisory Org level or a Custom Organization.",
+  2,"w","organization custom org division hcm","Custom Organizations").R({
+  why:"Lets you slice reports, security, and integrations by your company's real business units without distorting the manager reporting tree.",
+  alt:"Why not force Division into the Supervisory Org tree? Reorgs change managers constantly—a Custom Organization stays stable even when managers move.",
+  risk:"Assuming 'Division' means Supervisory Org Level 2 when it is actually a Custom Organization sends wrong values to every vendor.",
+  scn:"Payroll asks for Division Code on Priya (E1001). Checking Business Object Details reveals it lives on a Custom Organization type called 'Division'."
+});
+
+E("hr","Position Management",
+  "A staffing model (set per Supervisory Org) where every job is a specific, pre-approved seat (Position) that must exist before you can hire someone into it.",
+  "Create and approve Position P-402 ('Senior Data Analyst') first, then hire Priya (E1001) into P-402.",
+  "When making dummy test data in Sandbox, check if the org uses Position Management—if yes, you must create an open Position before running Hire Employee.",
+  2,"w","staffing position management hcm","Position Management staffing model").R({
+  why:"Gives Finance strict headcount control—nobody can be hired unless an approved budget seat exists, and vacant seats stay tracked when someone leaves.",
+  alt:"Why not Job Management? Job Management lets you hire without creating seats first, which is faster for high-volume retail/hourly hiring but offers less seat-by-seat headcount tracking.",
+  risk:"Trying to hire a dummy test worker in Sandbox fails because no open approved Position exists in that Supervisory Org.",
+  scn:"Your Inbound EIB Hire load fails on row 5 with 'No open position'. The target org uses Position Management, so positions must be created first."
+});
+
+E("hr","Job Management",
+  "A staffing model (set per Supervisory Org) where you hire workers directly into the team without creating individual pre-approved Position seats first.",
+  "Hire 20 seasonal store associates directly into 'Retail Store 104' without creating 20 separate Position IDs.",
+  "Simpler than Position Management, and remember: staffing models are set per Supervisory Org, so one company can use both.",
+  2,"w","staffing job management hcm","Job Management staffing model").R({
+  why:"Fast and lightweight for high-volume or flexible teams where tracking individual vacant seats is unnecessary overhead.",
+  alt:"Why not Position Management? Creating and closing hundreds of individual seats for seasonal or flexible roles slows HR down.",
+  risk:"Assuming every worker has a unique Position ID in a report or integration can return blanks or unexpected values for Job Management orgs.",
+  scn:"Your integration maps Position ID, and half the retail workers come out blank—because Retail stores use Job Management rather than Position Management."
+});
+
+E("hr","Worklet",
+  "A clickable tile/app on the Workday home page (such as Integrations, Object Transporter (OX), or Personal Information) that groups related reports and tasks.",
+  "Open Customer Central and click the Object Transporter (OX) worklet to launch a migration.",
+  "If a colleague says 'Click the Integrations worklet' and you don't see it, you can still search the task name directly—or ask if your security group needs worklet access.",
+  1,"w","ui navigation worklet","Worklets").R({
+  why:"Gives users a clean dashboard of their most frequent tasks and reports without memorizing exact task names.",
+  alt:"Why not always use the top search bar? The search bar (especially with prefixes like intsys:) is faster for power users, while Worklets help beginners discover related reports.",
+  risk:"Assuming you lack permission just because a Worklet is hidden on your home page—sometimes the task is still accessible via search or just needs to be added to your menu.",
+  scn:"In Customer Central, you open the Object Transporter (OX) worklet to view your recent migration history and launch Migrate with Object Transporter."
+});
+
+E("fm","External ID",
+  "An identifier owned by an OUTSIDE system (such as a vendor's badge ID, Active Directory username, or legacy payroll number) stored in Workday so both systems recognize the same person.",
+  "Workday Employee ID = E1001; Vendor Payroll External ID = PAY-99812.",
+  "Never confuse the 3 IDs: Workday ID (WID) is Workday's internal database key; Reference ID travels across tenants; External ID belongs to another system.",
+  2,"w","id external id mapping integration","External System ID").R({
+  why:"Lets Workday and a third-party system match records reliably even when each system uses a completely different numbering scheme.",
+  alt:"Why not match by employee name or email? Names repeat (two Priya Sharmas) and emails change after marriage or rebranding—IDs stay unique.",
+  risk:"Matching by name causes updates for one Priya to overwrite the wrong Priya's payroll or benefits record.",
+  scn:"A legacy benefits vendor refuses to change their 8-digit member numbers, so you store their ID as an External ID in Workday and output it on every feed."
+});
+})();
+
+/* ---- content/reasoning.js ---- */
+/* Hand-crafted deep reasoning (Why use this, Why not another option, What if we don't, Real-world scenario) for core Workday & Integration terms. */
+(function(){
+var R=BOOK.R;
+
+/* ---------- Integration Tools ---------- */
+R("EIB",{
+  why:"Fastest no-code way to handle a simple 1-source outbound export or a bulk Excel upload into Workday.",
+  alt:"Why not Core Connector? EIB has no built-in Transaction Log change detection. Why not Workday Studio? Studio takes 5x longer to build and maintain for a simple single-source job.",
+  risk:"Using an EIB for a complex multi-source or delta-heavy feed leads to brittle workarounds; using Studio for a simple Excel load wastes weeks.",
+  scn:"HR needs to update Cost Centers for 120 workers before month-end. You generate the Inbound EIB spreadsheet template, test with Validate Only in Sandbox, and load cleanly."
+});
+R("Outbound EIB",{
+  why:"Exports a web-service-enabled Custom Report straight to SFTP/HTTPS/email with minimal setup and zero code.",
+  alt:"Why not Core Connector? Pick Outbound EIB when you want a simple full-file report export and don't need built-in Transaction Log deltas. Why not RaaS alone? RaaS waits for the vendor to pull; Outbound EIB pushes on a schedule.",
+  risk:"Forgetting to enable the Custom Report as a Web Service or forgetting ISSG field access causes empty files or blank columns.",
+  scn:"An office badge vendor wants a nightly full CSV of active employees. You build an Advanced Custom Report, enable RaaS, attach it to an Outbound EIB, and schedule SFTP delivery at 02:10."
+});
+R("Inbound EIB",{
+  why:"Safely bulk-loads hundreds or thousands of HR/Finance updates from Workday's official Excel template instead of clicking one worker at a time.",
+  alt:"Why not manual data entry? Typing 500 salary changes by hand causes typos and takes days. Why not Studio? Studio is overkill when Workday already provides a Web Service Spreadsheet Template.",
+  risk:"Skipping Sandbox Validate Only or using wrong Reference IDs can half-load bad data into Production, requiring Mass Cancel / Mass Rescind.",
+  scn:"Finance hands you 250 bonus payouts for Priya (E1001) and peers. You test in Sandbox with Load Error Limit = 10, fix 3 bad Reference IDs from the Messages tab, then get approval for Production."
+});
+R("Core Connector",{
+  why:"Workday-maintained, prebuilt bridge with built-in Change Detection, Eligibility, Integration Maps, and Field Overrides—configured with clicks, not code.",
+  alt:"Why not Outbound EIB? EIB cannot track Transaction Log deltas out of the box. Why not Studio? Workday maintains Core Connector templates across twice-yearly releases for you.",
+  risk:"Reinventing a standard worker feed in Studio creates heavy maintenance every March and September release.",
+  scn:"A learning vendor wants nightly updates whenever Priya (E1001) is hired, changes job, or leaves. Core Connector: Worker handles it with zero custom code."
+});
+R("Core Connector: Worker",{
+  why:"The standard Workday connector for sending worker hires, job changes, and terminations to downstream systems (IT/AD, learning, time, benefits).",
+  alt:"Why not an Outbound EIB on Worker? Outbound EIB sends everyone every night; Core Connector: Worker watches the Transaction Log and sends only who changed.",
+  risk:"Leaving Include Multiple Positions unchecked drops Priya's Additional Jobs; misconfiguring Eligibility silently omits whole countries.",
+  scn:"IT provisioning needs new hires and terminations every 4 hours so laptops and emails are created/revoked automatically. Core Connector: Worker + Transaction Log delivers only changes."
+});
+R("Document Transformation",{
+  why:"Turns a Core Connector's standard Workday XML into the exact CSV, pipe-delimited, or fixed-width file a vendor demands using XSLT + ETV/XTT.",
+  alt:"Why not ask the vendor to read raw Workday XML? Most payroll and benefits vendors only accept strict flat files. Why not Studio? DT pairs directly with Core Connectors with far less overhead.",
+  risk:"Workday does NOT validate your XSLT logic—an untested XSLT can output empty columns or crash on large files (memory can reach 10x input size).",
+  scn:"Core Connector: Worker outputs nested XML, but the benefits vendor demands pipe-delimited text with YYYYMMDD dates. Document Transformation reshapes it cleanly before SFTP."
+});
+R("Workday Studio",{
+  why:"Handles complex, multi-source, multi-step integrations (combining several web services, custom branching, error recovery) inside the Workday cloud.",
+  alt:"Why not EIB or Core Connector? Choose Studio ONLY when EIB, Core Connector + DT, and Workday Orchestrate cannot meet the requirement—Studio requires Eclipse development and specialized support.",
+  risk:"Building everything in Studio slows delivery, increases support cost, and risks hitting runtime limits (2 hours / 12 GB) if poorly designed.",
+  scn:"A bank reconciliation requires calling 3 SOAP services, merging 2 vendor files, and posting conditional journal entries. Studio is the right tool."
+});
+R("RaaS (Report as a Service)",{
+  why:"Turns any Advanced or Search Custom Report into a live web URL so an Outbound EIB or external app can pull fresh Workday data on demand (up to 2 GB).",
+  alt:"Why not manually export Excel every morning? Manual downloads break automation and risk human error. Why not SOAP Get_Workers? RaaS lets you pick exact custom columns and Calculated Fields easily.",
+  risk:"Forgetting clean XML Aliases breaks downstream parsers; missing ISSG access on a Calculated Field causes silent blank values.",
+  scn:"Your analytics warehouse pulls active headcount every night at 01:10 via a RaaS JSON/XML URL using an OAuth 2.0 API client."
+});
+
+/* ---------- Calculated Fields ---------- */
+R("Calculated field",{
+  why:"Lets you compute, filter, hop across linked objects, or reformat values right inside Workday reports and integrations without writing code.",
+  alt:"Why not fix values in Excel after downloading? Manual Excel edits break automated schedules. Why not put all logic in XSLT? Doing lookups in Calculated Fields keeps XSLT simple and reusable across reports.",
+  risk:"Missing ISSG domain security on a Calculated Field returns silent blanks (not an error!), and overly nested CFs slow down large reports.",
+  scn:"A vendor requires Priya's (E1001) Manager Email and YYYYMMDD Hire Date. Two Calculated Fields (LRV + Format Date) deliver both automatically."
+});
+R("Lookup Related Value (LRV)",{
+  why:"Steps across a 1-to-1 link from your Primary Business Object onto a related card and grabs one field from it.",
+  alt:"Why not EMI or ESI? EMI/ESI are for 1-to-many lists; LRV is the simplest, fastest choice when each record has exactly ONE related match (like Worker -> Manager).",
+  risk:"Trying to use LRV across a 1-to-many list fails because Workday does not know which row to pick—you must use EMI/ESI/ARI on the list first.",
+  scn:"Your report stands on Case (#C-401). You use LRV (Lookup Field = Worker) to pull Priya's Work Email onto every Case row."
+});
+R("Extract Multi-Instance (EMI)",{
+  why:"Filters a 1-to-many list (like Additional Jobs or Dependents) down to only the rows matching your True/False rule, keeping it as a list.",
+  alt:"Why not ESI? Use ESI when you want ONE single winner; use EMI when a worker can have 2+ matching rows and you want to show all of them. Why not ARI? ARI returns a number (count/sum), not the rows.",
+  risk:"Skipping EMI sends terminated or inactive rows (like old Additional Jobs) to the vendor.",
+  scn:"Priya (E1001) holds 2 active Additional Jobs and 1 ended job. EMI with 'Status = Active' returns only her 2 active additional jobs."
+});
+R("Extract Single Instance (ESI)",{
+  why:"Picks ONE single winner (latest, earliest, first, or last) from a 1-to-many list after filtering and sorting.",
+  alt:"Why not EMI? A vendor CSV column or an LRV hop only accepts ONE single record, not a multi-row list. Why not ARI? ARI only returns numbers, not an actual job or promotion record.",
+  risk:"Without ESI, a worker with 5 Job History rows either duplicates rows in your report or cannot be hopped further with LRV.",
+  scn:"Payroll wants Priya's single most recent promotion date. ESI filters Job History for Promotions, sorts newest-first, and picks the 1st occurrence."
+});
+R("Aggregate Related Instances (ARI)",{
+  why:"Collapses a 1-to-many list into a single number: Count, Sum, Average, Minimum, or Maximum.",
+  alt:"Why not EMI? EMI outputs a list of rows, not a number. Why not export to Excel and use =COUNTIF()? Automated integrations need the number calculated inside Workday.",
+  risk:"Forgetting a True/False filter inside ARI counts inactive or removed dependents along with active ones.",
+  scn:"A benefits vendor needs a single integer column 'Active_Dependent_Count'. ARI counts Priya's active Dependents and returns 2."
+});
+R("Evaluate Expression",{
+  why:"Implements If / Else-If / Else branching logic right inside a Calculated Field using True/False Conditions.",
+  alt:"Why not hardcode If/Else rules inside XSLT? Keeping business logic in Evaluate Expression makes it visible and reusable in both Workday reports and Core Connectors.",
+  risk:"Leaving the Default Value blank causes unexpected empty cells whenever none of the True/False conditions match.",
+  scn:"If Priya's Country = Singapore return NRIC, else return National ID. A True/False Condition + Evaluate Expression handles every country cleanly."
+});
+R("True/False Condition",{
+  why:"Creates a reusable Yes/No test that powers report filters, Core Connector Eligibility, EMI/ESI filters, and Evaluate Expression.",
+  alt:"Why not repeat the same filter criteria manually on 6 different reports? One shared True/False Condition guarantees every report uses the exact same rule.",
+  risk:"A tiny logic mistake (AND instead of OR) silently drops valid workers from Eligibility or includes contractors by accident.",
+  scn:"You build CF_TF_Singapore_Employee (Country = SG AND Worker Type = Employee) and plug it straight into Core Connector Eligibility."
+});
+
+/* ---------- Object Transporter (OX) & Tenants ---------- */
+R("Object Transporter",{
+  why:"Moves only your chosen configuration objects (and their automatic dependencies) safely UP from Sandbox to Production through 4 read-only safety gates.",
+  alt:"Why not rebuild changes manually in Production? Manual re-typing causes human typos and breaks audit trails. Why not load a .dat Configuration Extract into Production? Workday forbids loading .dat extracts directly into Production.",
+  risk:"Blindly clicking past orange Modified items on View Diff Report overwrites Production hotfixes; forgetting ISU/ISSG or PGP keys in Production breaks go-live.",
+  scn:"You test INT_001_Worker_Export and CR_Active_Workers in Sandbox, open a 30-day My Tenant Session in Customer Central, check View Diff Report, and click Start Migration."
+});
+R("Customer Central",{
+  why:"Workday's dedicated central management tenant that hosts Object Transporter (OX) so you can safely compare and migrate across Sandbox, Implementation, and Production.",
+  alt:"Why not migrate directly from inside Sandbox? Workday separates migration control into Customer Central so cross-tenant security, 30-day Production sessions, and audit logs stay tightly governed.",
+  risk:"If your Customer Central username doesn't match your Source/Target tenant username, or lacks OX domains, migrations cannot start.",
+  scn:"Before Friday's release, you log in to Customer Central, open My Tenant Session for Production, and launch Migrate with Object Transporter."
+});
+R("Tenant refresh",{
+  why:"Copies live Production data and configuration DOWN into Sandbox so you can test new integrations against realistic, up-to-date setup.",
+  alt:"Why not keep Sandbox untouched forever? Over months Sandbox drifts away from Production, so tests pass in Sandbox and fail in Production.",
+  risk:"Refresh overwrites unsaved Sandbox work AND copies Production endpoints/schedules down—if you don't check endpoints, Edit Environment Restrictions, and email redirects, Sandbox can email real employees or send test files to real vendors!",
+  scn:"Monday morning after a Sandbox refresh, you immediately verify test SFTP endpoints, email redirects, and reload your saved .dat Configuration Extract."
+});
+R("Configuration Extract",{
+  why:"Saves your in-progress Sandbox work as an offline .dat backup file so it survives a Sandbox refresh.",
+  alt:"Why not migrate unfinished work to Production with OX? Never push half-tested work into Production just to save it from a refresh.",
+  risk:"Forgetting to save a Configuration Extract before Friday's refresh permanently wipes out weeks of unmigrated Sandbox build.",
+  scn:"Your new report isn't ready for Production before Friday's refresh. You export a .dat extract Thursday evening and reload it into Sandbox Monday morning."
+});
+
+/* ---------- Security ---------- */
+R("Integration System User (ISU)",{
+  why:"A dedicated robot account used strictly by an integration—never tied to a human employee who could change roles, go on leave, or leave the company.",
+  alt:"Why not run an integration under your own Workday login? The day you change teams or leave, every overnight payroll and benefits feed crashes at 02:00 AM.",
+  risk:"Sharing one ISU across 10 integrations makes auditing impossible and gives every vendor far more data access than needed.",
+  scn:"You create ISU_Payroll_Feed (no UI sign-in, password expiry exemption) and attach it to ISSG_Payroll_Feed with access only to payroll fields."
+});
+R("Integration System Security Group (ISSG)",{
+  why:"Holds the exact, least-privilege Domain and Business Process permissions for an ISU—in Workday, permissions go on the group, never directly on the user.",
+  alt:"Why not put an ISU in a human Role-Based or Admin User-Based group? Human groups have way too much access and fail security audits.",
+  risk:"Forgetting to run Activate Pending Security Policy Changes leaves the ISSG with old permissions, causing 403 errors or silent blank columns.",
+  scn:"Priya's Base Pay column comes out blank in the outbound file. You grant Get access on the Compensation domain to ISSG_Payroll_Feed and activate pending changes."
+});
+R("Activate Pending Security Policy Changes",{
+  why:"Makes your security edits actually take effect—until you run this task, every Domain and Business Process permission change sits in draft mode.",
+  alt:"There is no automatic activation—Workday intentionally batches edits so admins can review them with a comment before going live.",
+  risk:"You spend 2 hours debugging why an ISU still gets 403 or blank fields, only to realize the security change was never activated.",
+  scn:"After adding ISSG_Workers to the Worker Data domain in Sandbox, you run Activate Pending Security Policy Changes with your ticket number in the comment."
+});
+R("PGP / GPG",{
+  why:"Encrypts sensitive employee/payroll files with the receiver's Public Key so only the receiver's Private Key can unlock them—even if someone steals the file off SFTP.",
+  alt:"Why isn't SFTP alone enough? SFTP encrypts the file *while moving*, not while sitting at rest on a shared server. PGP protects the file itself end-to-end.",
+  risk:"An expired PGP key breaks overnight runs; trying to migrate a PGP private key via OX fails (always create PGP keys in Production and refresh down).",
+  scn:"Payroll sends Priya's salary and bank details to a bank SFTP. Workday encrypts the CSV with the bank's PGP public key so nobody else can read it."
+});
+
+/* ---------- HR, Dates & Payroll ---------- */
+R("Effective date",{
+  why:"Records the exact calendar date when an HR change (hire, transfer, pay raise) takes effect in real life—past, today, or future.",
+  alt:"Why not just overwrite the worker's current record with no date? Overwriting destroys history, making retroactive pay and 'as-of 1 October' audits impossible.",
+  risk:"Running a report with the wrong as-of Effective Date hides approved future-dated moves or shows the wrong division for last quarter.",
+  scn:"Priya's transfer is approved on 10 Nov with Effective Date 01 Dec. Today's report still shows Data Team; an as-of 02 Dec report shows Payroll Team."
+});
+R("Entry moment",{
+  why:"Records the exact timestamp when HR actually typed and completed a change—critical for catching back-dated (retro) changes entered late.",
+  alt:"Why not filter delta integrations by Effective Date alone? If HR enters an October pay raise on 10 November, an Effective Date filter for November misses it completely!",
+  risk:"Payroll misses late-entered back-dated raises or terminations, causing underpayments or paying people who already left.",
+  scn:"On 10 Nov, HR enters Priya's raise effective 01 Oct. Core Connector's Entry Moment window spots it immediately because it was entered today."
+});
+R("PECI",{
+  why:"Workday's full-stack Payroll Effective Change Interface—sends every effective-dated change in exact chronological order, including retroactive edits and rescinds.",
+  alt:"Why not Payroll Interface (PI / PICOF)? PI is top-of-stack (sends only the final snapshot, losing mid-period history). Why not PECI for contractors? Contingent workers cannot join pay groups—use WECI instead.",
+  risk:"Choosing PECI when the payroll vendor cannot process full-stack sequential changes breaks payroll loads.",
+  scn:"Priya gets promoted on the 5th and changes bank account on the 12th. PECI sends both effective-dated events in sequence to the payroll vendor."
+});
+R("PICOF",{
+  why:"The standard XML output file format produced by Workday Payroll Interface (PI)—not a separate product or 'the old PECI'.",
+  alt:"Use PI (which outputs PICOF) when the payroll vendor only wants top-of-stack snapshots; use PECI when the vendor supports full-stack effective-dated history.",
+  risk:"Confusing PICOF as a standalone tool in a vendor call causes misunderstanding over whether the integration is PI or PECI.",
+  scn:"A regional payroll vendor says 'Send us PICOF'. You know they are asking for Workday Payroll Interface's standard output format."
+});
+R("WECI",{
+  why:"Worker Effective Change Interface—sends effective-dated changes for Contingent Workers (contractors), who are excluded from PECI and PI.",
+  alt:"Why not include contractors in PECI? Contingent workers do not belong to pay groups, so PECI/PI cannot extract them.",
+  risk:"Assuming PECI covers contractors leaves all agency/contingent staff completely missing from downstream vendor feeds.",
+  scn:"A company has 300 contractors paid through an external agency. You configure WECI for contractors while PECI handles regular employees."
+});
+
+/* ---------- Formats, Web & Delivery ---------- */
+R("Reference ID",{
+  why:"A human-readable Type + Value identifier (e.g. Employee_ID = E1001) that stays the same across Implementation, Sandbox, and Production.",
+  alt:"Why not use Workday ID (WID)? A WID is a random 32-character database key that differs between Implementation and Production, breaking migrations and Inbound EIBs.",
+  risk:"Mismatched Reference IDs between Sandbox and Production cause Object Transporter (OX) to fail Prerequisites Check or create duplicate objects.",
+  scn:"Before your first OX migration, you run the Integration IDs report and align Reference IDs with Maintain Reference IDs so OX recognizes both tenants' objects as one."
+});
+R("SFTP",{
+  why:"Secure File Transfer Protocol—the standard encrypted mailbox used by almost every Workday batch integration to drop off or pick up files.",
+  alt:"Why not plain FTP or email attachments? Plain FTP sends passwords and salaries in cleartext; email is insecure, size-limited, and hard to automate reliably.",
+  risk:"Forgetting to repoint SFTP endpoints after a Sandbox refresh sends fake test files straight to a live Production vendor!",
+  scn:"Every night at 02:10, Workday delivers HCM_Workers_20261202_001.csv.pgp to the vendor's SFTP /inbound folder using SSH key authentication."
+});
+R("Process Monitor",{
+  why:"Your first-stop live dashboard in Workday to see what integrations and background processes are running, stuck, completed, or failed.",
+  alt:"Why not wait for the vendor to email you that the file is missing? Checking Process Monitor catches failures hours earlier.",
+  risk:"Assuming 'Completed' means the vendor got the file—always click into the event and verify the Document Delivery child step too.",
+  scn:"At 08:30 AM, payroll asks where the file is. You open Process Monitor, find Event #44891 ('Completed with Errors'), and check the Messages tab in 30 seconds."
+});
+R("Integration event",{
+  why:"The complete audit record of one single integration run—holding its Status, Messages, Output Files, Audit Trail, and Delivery result.",
+  alt:"Never rely on guesswork or verbal reports—the Integration Event is the single source of truth for every run.",
+  risk:"Re-running a failed integration without reading its Integration Event first can duplicate vendor data or shift Last Successful Run.",
+  scn:"You include Event ID #44891, its exact ERROR message, and DATA CHANGES AUDIT findings in your triage update—zero guesswork."
+});
 })();
 
 /* ---- content/xslt.js ---- */
@@ -4458,6 +4929,10 @@ function entryHTML(e,toks){
    '<div class="more"'+(S.open?'':' hidden')+'>'+
     (e.x?'<p><b>Example</b> '+hl(e.x,toks)+'</p>':'')+
     (e.f?'<p><b>For me</b> '+hl(e.f,toks)+'</p>':'')+
+    (e.why?'<p><b>Why use this</b> '+hl(e.why,toks)+'</p>':'')+
+    (e.alt?'<p><b>Why not another option</b> '+hl(e.alt,toks)+'</p>':'')+
+    (e.risk?'<p><b>What if we don\'t</b> '+hl(e.risk,toks)+'</p>':'')+
+    (e.scn?'<p><b>Real-world scenario</b> '+hl(e.scn,toks)+'</p>':'')+
     (e.d?'<ul>'+e.d.map(function(x){return '<li>'+hl(x,toks)+'</li>'}).join('')+'</ul>':'')+
     (e.aka?'<p class="note">Also called: '+esc(e.aka)+'</p>':'')+
     (rel.length?'<p class="note">See also: '+rel.map(function(r){return '<a href="#'+r.id+'">'+esc(r.term)+'</a>'}).join(', ')+'</p>':'')+
