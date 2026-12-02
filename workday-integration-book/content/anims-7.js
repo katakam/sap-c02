@@ -4,13 +4,13 @@ var A=BOOK.A;
 
 A({id:"a-cf-hops",title:"Calculated Fields hop-by-hop: Case to Worker to Additional Jobs",sum:"How to build a multi-hop calculated field inside-out without coding: answer 3 questions, build on Worker first, then hop from Case.",part:"rp",tags:"calculated fields lrv emi esi ari pbo rbo case worker additional jobs multi-hop inside out non programmer",
 nodes:[
-  ["cs","Case (PBO)","Case #C-401","teal",15,16,150,52],
-  ["wk","Worker (1-to-1)","Priya (E1001)","indigo",195,16,150,52],
-  ["aj","Additional Jobs","1-to-many list (2 jobs)","amber",195,112,150,56],
-  ["tf","Step 1: T/F Filter","Active job = True","gray",15,112,150,52],
-  ["em","Step 2: EMI / ESI","Built on Worker","amber",195,204,150,56],
-  ["lv","Step 3: LRV","Built on Case","teal",15,204,150,56],
-  ["rp","Report Column","Case #C-401 -> 2 active jobs","indigo",95,296,170,50]
+  ["cs","Case (PBO)","Case #C-401","teal",15,16,155,50],
+  ["wk","Worker (1-to-1)","Priya (E1001)","indigo",190,16,155,50],
+  ["aj","Additional Jobs","1-to-many (2 jobs)","amber",190,104,155,50],
+  ["tf","1. T/F Filter","Active job = True","gray",15,104,155,50],
+  ["em","2. EMI / ESI","Built on Worker","amber",190,192,155,50],
+  ["lv","3. LRV","Built on Case","teal",15,192,155,50],
+  ["rp","Report Column","Case #C-401: 2 jobs","indigo",90,280,180,50]
 ],
 edges:[
   ["e1","cs","wk",{from:"r",to:"l"}],
@@ -33,13 +33,13 @@ steps:[
 
 A({id:"a-ox-migration",title:"Tenants, Refresh and Object Transporter (OX)",sum:"Refresh flows DOWN and overwrites Sandbox. Object Transporter (OX) moves chosen packages UP through Customer Central's 4 gates.",part:"dl",tags:"object transporter ox customer central tenant refresh migration sandbox production gates diff reference id",
 nodes:[
-  ["pr","Production","live data & payroll","coral",95,16,170,48],
-  ["sb","Sandbox","test & stage","teal",15,104,150,48],
-  ["im","Implementation","build projects","gray",195,104,150,48],
-  ["cc","Customer Central","runs Object Transporter","indigo",15,192,150,52],
-  ["g1","Gates 1 & 2","Error + Prerequisites","amber",195,192,150,52],
-  ["g3","Gate 3: Diff","New / Modified / Same","amber",195,274,150,52],
-  ["g4","Gate 4: Migrate","Validate + Post Report","teal",15,274,150,52]
+  ["pr","Production","live data & payroll","coral",90,16,180,50],
+  ["sb","Sandbox","test & stage","teal",15,102,155,50],
+  ["im","Implementation","build projects","gray",190,102,155,50],
+  ["cc","Customer Central","runs OX tool","indigo",15,188,155,50],
+  ["g1","Gates 1 & 2","Error + Prereqs","amber",190,188,155,50],
+  ["g3","Gate 3: Diff","New / Mod / Same","amber",190,274,155,50],
+  ["g4","Gate 4: Migrate","Post Report check","teal",15,274,155,50]
 ],
 edges:[
   ["e1","pr","sb",{from:"b",to:"t"}],
@@ -80,12 +80,12 @@ steps:[
 
 A({id:"a-eff-vs-entry",title:"Effective Date vs. Entry Moment in integrations",sum:"Why a retroactive or future-dated HR change looks completely different to a point-in-time report versus a Core Connector.",part:"hr",tags:"effective date entry moment retroactive future dated core connector transaction log report as of",
 nodes:[
-  ["ev","HR Change Entered","Entered on 10 Nov","amber",85,16,190,48],
-  ["bk","Retroactive Change","Effective 01 Oct (past)","coral",15,100,150,56],
-  ["ft","Future-Dated Change","Effective 01 Dec (future)","indigo",195,100,150,56],
-  ["rp","Point-in-Time Report","Runs as of 10 Nov","gray",15,196,150,56],
-  ["cc","Core Connector","Watches Entry Moment","teal",195,196,150,56],
-  ["rs","What Each Sends","Compare both outputs","amber",85,290,190,50]
+  ["ev","HR Change Entered","Entered on 10 Nov","amber",85,16,190,50],
+  ["bk","Retroactive","Eff 01 Oct (past)","coral",15,100,155,50],
+  ["ft","Future-Dated","Eff 01 Dec (future)","indigo",190,100,155,50],
+  ["rp","As-of Report","Runs as of 10 Nov","gray",15,188,155,50],
+  ["cc","Core Connector","Watches Entry Date","teal",190,188,155,50],
+  ["rs","What Each Sends","Compare both outputs","amber",85,276,190,50]
 ],
 edges:[
   ["e1","ev","bk",{from:"b",to:"t"}],
@@ -107,12 +107,12 @@ steps:[
 
 A({id:"a-int-events",title:"Integration Events: Process Monitor to Audit Trail",sum:"Where to click when an integration runs: check Process Monitor, read the status, inspect Messages, Output Files, and Delivery.",part:"tl",tags:"integration events process monitor completed with errors failed audit trail output files delivery troubleshooting",
 nodes:[
-  ["pm","1 Process Monitor","See active & past runs","teal",85,16,190,46],
-  ["st","2 Event Status","Completed vs Errors vs Failed","amber",85,86,190,50],
-  ["ms","3 Messages Tab","INFO / WARN / ERROR / CRIT","coral",15,164,150,52],
-  ["of","4 Output Files","XML / CSV / Log files","indigo",195,164,150,52],
-  ["dl","5 Delivery Step","Did SFTP actually succeed?","amber",15,244,150,52],
-  ["at","6 Audit Trail","Who launched & when","gray",195,244,150,52]
+  ["pm","1 Process Monitor","See active & past runs","teal",85,16,190,50],
+  ["st","2 Event Status","OK / Errors / Failed","amber",85,90,190,50],
+  ["ms","3 Messages Tab","WARN / ERROR / CRIT","coral",15,166,155,50],
+  ["of","4 Output Files","XML / CSV / Audits","indigo",190,166,155,50],
+  ["dl","5 Delivery Step","Did SFTP succeed?","amber",15,244,155,50],
+  ["at","6 Audit Trail","Who launched & when","gray",190,244,155,50]
 ],
 edges:[
   ["e1","pm","st"],["e2","st","ms",{from:"b",to:"t"}],["e3","st","of",{from:"b",to:"t"}],["e4","ms","dl"],["e5","of","at"]
@@ -147,13 +147,13 @@ steps:[
 
 A({id:"a-ox-ui-walkthrough",title:"Object Transporter (OX) click-by-click UI walkthrough",sum:"Eight screens from Create Configuration Package to Start Migration and Post Migration Report—nothing changes in Target until the final button.",part:"tl",tags:"object transporter ox ui click by click customer central create configuration package my tenant session tailored loading map instance view diff report manage modified instances start migration post migration report",
 nodes:[
-  ["dir","1 Two Directions","Refresh DOWN vs OX UP","gray",15,16,155,50],
-  ["pkg","2 Pack in Sandbox","Create Config Package","teal",190,16,155,50],
-  ["cc","3 Customer Central","My Tenant Session (30d)","indigo",190,94,155,50],
-  ["g1","4 Gate 1: Errors","View Errors (read-only)","teal",15,94,155,50],
-  ["g2","5 Gate 2: Prereqs","Map Instance + Rescan","amber",15,172,155,50],
+  ["dir","1 Two Directions","Refresh DOWN, OX UP","gray",15,16,155,50],
+  ["pkg","2 Pack Source","Create Config Package","teal",190,16,155,50],
+  ["cc","3 Cust. Central","My Tenant Session","indigo",190,94,155,50],
+  ["g1","4 Gate 1: Errors","View Errors (RO)","teal",15,94,155,50],
+  ["g2","5 Gate 2: Prereq","Map Instance + Rescan","amber",15,172,155,50],
   ["g3","6 Gate 3: Diff","Blue / Orange / Gray","amber",190,172,155,50],
-  ["go","7 Start Migration","Target updates now","coral",190,250,155,50],
+  ["go","7 Start Migrate","Target updates now","coral",190,250,155,50],
   ["ok","8 Verify (2 yrs)","Post Migration Report","teal",15,250,155,50]
 ],
 edges:[
@@ -178,13 +178,13 @@ steps:[
 
 A({id:"a-cc-setup-ui",title:"Core Connector: Worker click-by-click setup (no coding)",sum:"See how a Core Connector is built purely with clicks: Template -> Services -> Field Attributes -> Overrides & Eligibility -> Maps -> Transaction Log -> Audit Files.",part:"tl",tags:"core connector worker click by click setup create integration system services field attributes overrides eligibility maps transaction log audit files intsys no code",
 nodes:[
-  ["cr","1 Create System","Core Connector: Worker","teal",15,16,155,50],
-  ["sv","2 Services","Personal, Position, Log","teal",190,16,155,50],
-  ["fa","3 Field Attributes","Pick exact fields","indigo",190,94,155,50],
-  ["ov","4 Overrides & Elig","Calc fields + T/F rule","amber",15,94,155,50],
-  ["mp","5 Integration Maps","Male -> M, Female -> F","amber",15,172,155,50],
-  ["tl","6 Transaction Log","Which events trigger delta","indigo",190,172,155,50],
-  ["au","7 Run & 4 Audits","Data Changes + Diagnostic","teal",95,250,170,50]
+  ["cr","1 Create System","CC: Worker template","teal",15,16,155,50],
+  ["sv","2 Services","Data sections + Log","teal",190,16,155,50],
+  ["fa","3 Field Attrs","Pick exact fields","indigo",190,94,155,50],
+  ["ov","4 Overrides","Calc fields + Elig","amber",15,94,155,50],
+  ["mp","5 Maps","Workday -> Vendor","amber",15,172,155,50],
+  ["tl","6 Trans. Log","Events for delta","indigo",190,172,155,50],
+  ["au","7 Run & Audits","4 built-in audit files","teal",90,250,180,50]
 ],
 edges:[
   ["e1","cr","sv",{from:"r",to:"l"}],

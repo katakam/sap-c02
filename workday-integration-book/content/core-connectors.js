@@ -1,6 +1,6 @@
-/* Core Connectors from zero (plain English) + "Sound Confident in Meetings" phrases, playbooks, and quiz. */
+/* Core Connectors from zero (plain English) + "Sound Confident in Meetings" phrases, EIB/RaaS playbooks, Live Call scripts, and quiz. */
 (function(){
-var E=BOOK.E,P=BOOK.PB,PH=BOOK.PH,Q=BOOK.Q;
+var E=BOOK.E,P=BOOK.PB,PH=BOOK.PH,TP=BOOK.TP,CK=BOOK.CK,Q=BOOK.Q;
 
 /* ---------- Plain-English Core Connector Terms (tl) ---------- */
 E("tl","Core Connector 5 Building Blocks",
@@ -170,4 +170,68 @@ Q({part:"tl",q:"What are the 5 main building blocks you configure on a Core Conn
 Q({part:"tl",q:"On a Core Connector: Worker, what does the Eligibility field override do?",o:["Sets the SFTP password","Acts as a True/False bouncer deciding which workers are included in the output","Renames the CSV file","Deletes terminated workers"],a:1,w:"Eligibility is a Boolean True/False field on Worker: True includes the worker, False excludes them."});
 Q({part:"tl",q:"Why might Core Connector Change Detection miss a Job Classification or Manager assignable role change?",o:["Core Connectors never run on Mondays","They are indirect changes on another object, which the Transaction Log does not pick up","They require Excel","The file is too small"],a:1,w:"Transaction Log tracks direct worker transactions; indirect changes require disabling the Transaction Log for a full diff extract."});
 Q({part:"tl",q:"Which built-in Core Connector audit file gives you a human-readable version of the integration output?",o:["DATA CHANGES AUDIT","SCHEMA XSD","MESSAGES AUDIT","index.html"],a:0,w:"DATA CHANGES AUDIT is the human-readable output; DIAGNOSTIC AUDIT helps troubleshoot errors."});
+
+/* ---------- Click-by-Click EIB & RaaS/ISU Playbooks ---------- */
+P({area:"How do I...",
+  title:"How do I build an Outbound EIB + RaaS from scratch (click-by-click)?",
+  sym:"You need to export a simple list of workers from Workday to a vendor on a schedule without writing code.",
+  may:["The report is not enabled as a Web Service yet","Column XML aliases are messy or missing","The ISU's security group (ISSG) lacks access to the report or a calculated field","Delivery endpoint is still pointing to a test or wrong SFTP server"],
+  check:[
+    "Step 1 — Build Custom Report: Create an Advanced Custom Report (never use a Standard Report directly) with only the columns the vendor asked for.",
+    "Step 2 — Enable RaaS: Check Enable as Web Service on the report and give every column a clean XML Alias (like Employee_ID, Hire_Date).",
+    "Step 3 — Security (ISU + ISSG): Share the report with the integration's ISSG (not just yourself!) and verify the ISSG has domain access to every field and calculated field on the report. Activate Pending Security Policy Changes.",
+    "Step 4 — Create EIB: Run Create EIB -> Outbound -> pick your Custom Report as Get Data -> choose Transform (CSV or Custom XSLT) -> configure Deliver (SFTP + Sequence Generator file name).",
+    "Step 5 — Test in Sandbox: Run Launch/Schedule Integration, inspect the Output File (check for blank columns, leading zeros, and YYYY-MM-DD dates), and confirm the Document Delivery step succeeded."
+  ],
+  evid:["Custom Report name & RaaS URL (no credentials)","EIB Integration System name (intsys:)","Sample Sandbox CSV output & Delivery status"],
+  who:"Your security admin (if ISSG needs domain permissions) and vendor contact (for SFTP host/key).",
+  dont:"Do not point a Sandbox EIB at a real Production SFTP server—always use the vendor's test SFTP.",
+  tags:"outbound eib raas custom report enable as web service isu issg sftp click by click"
+});
+
+P({area:"How do I...",
+  title:"How do I run an Inbound EIB spreadsheet load safely (click-by-click)?",
+  sym:"Someone hands you an Excel list of changes (e.g. 100 salary or cost center updates) to bulk-load into Workday.",
+  may:["Dates in Excel are not YYYY-MM-DD or leading zeros were stripped","Reference IDs in the spreadsheet do not match Workday","Auto-complete options could skip approvals if set carelessly","A large load with a high error limit could half-load bad data"],
+  check:[
+    "Step 1 — Generate Template: On your Inbound EIB, generate the official Web Service Spreadsheet Template (never invent your own Excel columns).",
+    "Step 2 — Fill with Clean Data: Use YYYY-MM-DD for dates, keep Reference IDs exact (check Integration IDs report), and use {empty} only when you intentionally want to clear a value.",
+    "Step 3 — Sandbox Dry Run First: Always test in Sandbox first with Validate Only checked and a low Load Error Limit (e.g. 10).",
+    "Step 4 — Check Messages Tab: Open the Integration Event -> Messages tab to fix any row-level ERRORs. Remember Validate Only checks documented validations, not every business rule.",
+    "Step 5 — Real Load & Rollback Plan: Get written approval before using Auto-Complete options or running in Production. Know Mass Cancel / Mass Rescind Business Processes before you press OK."
+  ],
+  evid:["Sandbox Event ID with 0 errors","Approved change ticket (especially for Auto-Complete)","Row count loaded vs. row count in spreadsheet"],
+  who:"Your lead (for Production approval) and HR/Finance data owner (to sign off the spreadsheet).",
+  dont:"Never run an untested Inbound EIB straight in Production, and never skip Sandbox verification.",
+  tags:"inbound eib spreadsheet template validate only load error limit auto complete mass cancel rescind"
+});
+
+/* ---------- 5-Second Live Call Survival Scripts & Ticket Checklist ---------- */
+TP({title:"Live call script: 15-second Daily Standup update",
+  when:"Use this when it is your turn on a daily standup call so you sound structured and calm.",
+  body:"Yesterday: I reviewed [integration / report name] in Sandbox and verified [dummy test / field mapping / audit file].\nToday: I am [testing the delta run / checking the Field Override & Integration Map / validating Pre-Migration Diff in Customer Central].\nBlockers: [None right now / Waiting on vendor test SFTP details or ISSG domain permission for one blank field]."});
+
+TP({title:"Live call script: 'I don't know yet' (sound like a senior)",
+  when:"Use this whenever someone asks a technical question on a live call and you need time to look it up in this book or check the tenant.",
+  body:"Good question—I want to check the exact configuration in [Sandbox / Business Object Details / Process Monitor] rather than guess on the call. I'll verify [the field / security group / transaction log] right after this meeting and post the exact answer in chat by [time + time zone]."});
+
+TP({title:"Live call script: 6 smart questions on any new integration request",
+  when:"Ask these 6 questions in any kickoff or requirement call—they cover 90% of what senior Workday integration leads check.",
+  body:"Before we pick the tool and estimate, can we confirm 6 quick things?\n1. Direction & tool fit: Is this Outbound (Workday -> Vendor) or Inbound (into Workday), and does it need delta change detection or a full file?\n2. Population & eligibility: Which workers are in scope (employees only, or contingent workers / additional jobs too)?\n3. File shape & schedule: What format does the vendor need (CSV, XML, fixed-width), how often, and in which time zone?\n4. Dates: How should we handle future-dated and back-dated (retro) changes?\n5. Delivery & security: How will the file move (SFTP + PGP?), and do we have a dedicated ISU/ISSG?\n6. Ownership: Who will sign off UAT in Sandbox with dummy/test cases before we migrate with OX?"});
+
+TP({title:"Live call script: Calm incident / failure update",
+  when:"Send this in chat or say it on an incident bridge call when an integration fails—facts first, zero panic.",
+  body:"Quick status on [Integration Name] (Event ID: [123456]):\n- Status: [Completed with Errors / Failed / Delivery Failed] at [HH:MM TZ].\n- Impact: [File did not reach vendor / X rows errored; Production data unchanged].\n- What I checked: Reviewed Messages tab, [DATA CHANGES AUDIT / DIAGNOSTIC AUDIT], and Document Delivery step. Error points to [exact error text, no PII].\n- Next step: Confirming fix with [security admin / vendor / lead] before any re-run. Next update at [HH:MM TZ]."});
+
+CK({title:"First 15 minutes on any new Workday integration ticket",
+  items:[
+    "Find the Integration System quickly using intsys: in Workday's top search bar.",
+    "Check which tool it uses (Outbound EIB, Inbound EIB, Core Connector + DT, RaaS, or Studio).",
+    "Open the latest Integration Event: note the Event ID, Status, timestamp, and launch parameters.",
+    "Check the Messages tab (filter ERROR / CRITICAL first) and Output Files (including DATA CHANGES AUDIT & DIAGNOSTIC AUDIT if Core Connector).",
+    "Check the Document Delivery step separately ('Completed' does not prove the vendor received the file).",
+    "If a column is blank or 403 appears, check the ISU's security group (ISSG) domain permissions and Activate Pending Security Policy Changes.",
+    "If a worker is missing, check Eligibility (T/F), Effective Date vs. Entry Moment, and Transaction Log subscriptions.",
+    "Collect facts and dummy examples (never real PII or passwords) before escalating or re-running."
+  ]});
 })();

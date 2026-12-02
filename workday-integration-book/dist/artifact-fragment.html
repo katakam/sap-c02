@@ -644,7 +644,7 @@ I("Specification (spec)","A document that says exactly what the integration does
 I("Interface agreement","A short document both teams agree on: contact, schedule, format, error plan.","Names, times, folder, file name rule.","Saves arguments later.",2,"c","delivery");
 I("Endpoint","The address you call or send to.","https://vendor.example/api/workers","Test and production endpoints differ. Check which one is set.",1,"g","api","URL");
 I("Webhook","A call a system makes to yours when something happens.","Vendor tells Workday 'job done'.","Rare in beginner work. Good to recognise.",3,"g","api");
-I("Payload","The data part of a message.","The XML body of a SOAP call.","Look at the payload when you debug.",2,"g","api","body");
+I("Payload","The actual data cargo inside a message (like the lunch inside a lunchbox, separate from the address label and headers).","The XML body carrying Priya's (E1001) details inside a SOAP or REST call.","When someone says 'check the payload', they mean look at the actual worker data being sent, not just the status code.",2,"g","api","body");
 I("Idempotency key","A unique ID so a repeated call is not processed twice.","request-8f2c","Helps stop duplicates when you retry.",3,"g","api safety");
 
 /* ---------- Part 5: formats and web ---------- */
@@ -653,18 +653,18 @@ F("CSV","Comma-separated values. Plain text, one record per line, fields split b
 F("Quoted field","A value wrapped in double quotes so special characters are safe.","\"Sharma, Priya\"","Check quotes if a row has too many columns.",2,"g","csv");
 F("Fixed width","Each field takes an exact number of characters.","Name 20 chars, then date 8 chars.","Old systems use it. One extra space moves every later field.",2,"g","format");
 F("Pipe delimited","A text file using | between fields.","E1001|Priya|2026-01-05","Safer than comma when names have commas.",1,"g","format csv");
-F("XML","Extensible Markup Language. Data inside named tags in a tree.","<worker><name>Priya</name></worker>","Workday web services and many connectors use XML. Learn to read it.",1,"g","format xml").D(["Every opening tag needs a closing tag.","Tags can sit inside tags. That is the tree.","Case matters: <Name> and <name> are different.","Special characters need escapes: & becomes &amp;, < becomes &lt;."]);
+F("XML","Extensible Markup Language. Plain text wrapped in named labels (tags) stacked like folders inside folders.","<worker><id>E1001</id><name>Priya</name></worker>","Workday web services and Core Connectors speak XML. You do not need to memorize code—just learn to read the opening and closing tags.",1,"g","format xml").D(["Every opening tag needs a matching closing tag (<name>...</name>).","Tags sit inside tags like nested boxes—that is why people call it an XML tree.","Case matters: <Name> and <name> are treated as completely different.","Special characters must be escaped: & becomes &amp;, < becomes &lt;."]);
 F("Tag, element, attribute","Tag is the name in angle brackets. Element is the tag with its content. Attribute is extra info inside the opening tag.","<name type=\"legal\">Priya</name>","You will use these words every day with XPath.",1,"g","xml");
 F("Root element","The one outer element that holds everything in an XML document.","<Workers> ... </Workers>","A valid XML file has exactly one root.",2,"g","xml");
 F("Well-formed XML","XML that follows the basic rules: matching tags, one root, escaped symbols.","Closed tags, quoted attributes.","The first check when a file is rejected.",2,"g","xml");
 F("Schema (XSD)","A file that describes which elements an XML document may have, in which order and type.","PICommonOutput.xsd","If the output fails 'schema validation', it does not match the agreed shape.",2,"g","xml validation","XML Schema");
 F("Namespace","A label that stops two XML words with the same name from clashing.","xmlns:wd=\"urn:com.workday.report/MyReport\"","XPath on namespaced XML needs the prefix. A missing prefix is the most common XPath mistake.",2,"g","xml");
-F("XPath","A way to point at one part of an XML document.","/Workers/Worker/Name","Use it to find a value in XML and in XSLT.",1,"g","xml xpath").D(["//Name finds every Name element anywhere.","Worker[@id='E1001'] picks one by an attribute.","text() gets the words inside an element.","Try the XPath lab in this book."]);
-F("XSLT","A language that turns one XML into another XML or text, using rules.","Turn Workday XML into a pipe-delimited file.","Used in Workday Document Transformation. You write templates that match parts of the XML.",2,"g","xml xslt transform").D(["xsl:template match says which part of the input to handle.","xsl:value-of select writes a value.","xsl:for-each loops over repeated elements.","Workday guides recommend XSLT 3.0 for EIB attachments, while their own sample declares 2.0. Ask which version your tenant uses."]);
+F("XPath","A GPS address that points to one exact value inside an XML tree.","/Workers/Worker/Name points straight to Priya.","Used inside XSLT to grab the exact field you want out of Workday XML. Try the XML tree explorer in Labs to see it live.",1,"g","xml xpath").D(["//Name finds every Name element anywhere in the file.","Worker[@id='E1001'] picks one worker by an attribute.","text() gets the words inside an element.","Try the XPath and XML tree labs in this book."]);
+F("XSLT","A translation recipe that reshapes Workday's XML into the exact CSV, pipe, or XML file a vendor wants.","Turn Workday's nested XML into a clean CSV row: E1001,Priya,2024-01-15.","Used inside Workday Document Transformation (DT). Workday does NOT validate your XSLT logic—always test it with messy dummy data.",2,"g","xml xslt transform").D(["xsl:template match says which part of the input to handle.","xsl:value-of select writes a value.","xsl:for-each loops over repeated elements (like 2 jobs).","Workday guides recommend XSLT 3.0 for EIB attachments, while their own sample declares 2.0. Ask which version your tenant uses."]);
 F("XSLT template","A block that says what to do when a given XML part is found.","<xsl:template match=\"Worker\">","Read an XSLT as a list of these blocks.",2,"g","xslt");
 F("XQuery","A query language for XML. Different from XPath and XSLT.","Rare in Workday work.","Know the name. You will mostly use XPath and XSLT.",3,"g","xml");
 F("XML to text conversion","Turning XML into CSV or fixed-width text.","Workday offers XTT for this in Document Transformation.","The vendor often wants text, not XML.",2,"w","xslt transform","XTT");
-F("JSON","JavaScript Object Notation. Data as name and value pairs in braces.","{\"name\":\"Priya\",\"id\":\"E1001\"}","REST APIs usually use JSON.",1,"g","format json").D(["Objects use { }, lists use [ ].","Strings are in double quotes.","No comments allowed.","No trailing commas."]);
+F("JSON","JavaScript Object Notation. A lightweight way to write data as label:value pairs inside curly braces—easier for humans to read than XML.","{\"name\":\"Priya\",\"id\":\"E1001\"}","Modern REST APIs usually speak JSON. One missing comma or single quote breaks the whole file.",1,"g","format json").D(["Objects (cards) use { }, lists use [ ].","Text values must use double quotes (never single quotes).","No comments allowed.","No trailing comma after the last item."]);
 F("Array (list)","An ordered list of items.","[\"E1001\",\"E1002\"]","A worker with two jobs is a list of two jobs.",2,"g","json");
 F("Key and value","A name and what it holds.","\"city\": \"Singapore\"","Same idea in JSON, config files and mapping.",1,"g","json");
 F("YAML","A readable data format that uses indentation.","name: Priya","Used in config files. Seen in DevOps.",3,"g","format");
@@ -676,19 +676,19 @@ F("UTC","The world reference time. No daylight saving.","03:00 UTC is 11:00 in S
 F("Epoch time","Seconds since 1 Jan 1970 UTC.","1793000000","You may see it in logs.",3,"g","date time","unix time");
 F("Null versus empty","Null means no value. Empty means a value that has nothing in it.","\"\" vs null","Different systems treat them differently. Ask what an empty field should do.",2,"g","data");
 F("Escape character","A symbol that says the next character is plain text.","\\\" inside a JSON string.","If a value with a quote breaks the file, escaping is the fix.",2,"g","data");
-F("HTTP","The language browsers and APIs use to talk over the web.","GET /workers","Almost every web API sits on top of HTTP.",1,"g","web http");
-F("HTTPS","HTTP with encryption.","https://example.com","Always use it for employee data.",1,"g","web http");
+F("HTTP","The postal rules web browsers and APIs use to send requests and receive answers over the internet.","GET /workers asks the server to send the worker list.","Almost every web API sits on top of HTTP. In work, always use HTTPS (the encrypted version).",1,"g","web http");
+F("HTTPS","HTTP inside a locked, encrypted tunnel so nobody on the network can spy on the data.","https://example.com (the padlock icon in your browser).","Mandatory for any employee or payroll data—never send HR data over plain HTTP.",1,"g","web http");
 F("HTTP methods","Verbs that say what you want.","GET read, POST create, PUT replace, PATCH change, DELETE remove.","In REST, GET needs View permission. POST, PUT, PATCH and DELETE need Modify in Workday.",2,"g","web http");
 F("HTTP status codes","A number the server replies with.","200 OK, 400 bad request, 401 not signed in, 403 not allowed, 404 not found, 429 too many, 500 server error, 503 busy.","The first digit tells you who to chase: 4xx you, 5xx them.",1,"g","web http").D(["200 to 299 worked.","401: login failed or token expired.","403: logged in but no permission.","404: wrong address or ID.","429 and 503: slow down and retry later."]);
 F("Request and response","The question you send and the answer you get back.","GET /workers returns a list.","Save both when you report a problem (remove real personal data).",1,"g","web api");
 F("Header","Extra info sent with a request or response.","Authorization: Bearer abc, Content-Type: application/json","Missing or wrong headers are a frequent cause of 401 and 415.",2,"g","web api");
 F("Query string","The part of a URL after the question mark.","?format=json&from=2026-11-01","Prompts to Workday reports are passed this way.",2,"g","web url");
-F("API","Application programming interface. A defined way for programs to talk.","Workday web services and REST API.","Learn what the API can and cannot do before promising features.",1,"g","api","application programming interface");
-F("SOAP","An older style of web service that sends XML envelopes and uses a WSDL.","Workday Web Services.","Workday SOAP supports several thousand operations. Get/Put permissions apply to SOAP only.",2,"w","api soap").D(["The message is an XML envelope with header and body.","The WSDL file describes the operations.","Always give the version in the request. An unversioned call is treated as v15 per Workday guides."]);
-F("WSDL","The description file of a SOAP service: operations, inputs and outputs.","A .wsdl file or a link ending ?wsdl","Download it to see what a service offers.",2,"g","api soap");
-F("REST","A style of web API that uses URLs, HTTP verbs and usually JSON.","GET /workers/12","Workday REST has fewer operations than SOAP and suits smaller transactions.",2,"g","api rest");
-F("OAuth 2.0","A way for a program to get a token to call an API without sharing a password.","Authorization code grant with PKCE.","Workday REST uses it. The only RaaS recipe in the guides we checked also uses it.",2,"g","api security oauth");
-F("Access token","A temporary key a program shows with each API call.","Bearer eyJ...","Tokens expire. A 401 after an hour often means an expired token.",2,"g","api security oauth","bearer token");
+F("API","Application Programming Interface. Think of a waiter between two computer systems: one system orders from a fixed menu, and the API brings back the exact answer.","Workday Web Services (SOAP) and Workday REST API.","You never reach directly into another system's database—you ask its API. Always check what the API supports before promising a feature.",1,"g","api","application programming interface");
+F("SOAP","A formal, older API style that sends XML inside a structured envelope and follows a strict rulebook called a WSDL.","Workday Web Services (Get_Workers, Put_Applicant).","Workday SOAP covers thousands of operations—far more than REST. Remember: Workday Get/Put security permissions apply to SOAP only.",2,"w","api soap").D(["The message is an XML envelope with a Header (login/settings) and Body (the actual payload).","The WSDL file is the official menu of allowed operations.","Always specify the Workday API version in the request; an unversioned call defaults to v15."]);
+F("WSDL","The official menu and rulebook file for a SOAP API, listing every allowed action, input, and output.","A .wsdl file or a URL ending in ?wsdl.","Developers import the WSDL into tools like Postman or SoapUI so they don't have to guess XML tag names.",2,"g","api soap");
+F("REST","A simpler, modern web API style that uses normal web addresses (URLs), simple verbs (GET, POST, PUT), and usually JSON.","GET /workers/E1001 asks for Priya's card.","Workday REST has fewer operations than SOAP and works best for smaller, lighter transactions. Uses View/Modify permissions (not Get/Put).",2,"g","api rest");
+F("OAuth 2.0","A modern login method that hands an app a temporary hotel keycard (token) instead of your master password.","Register an API Client in Workday and grant only the scopes it needs.","Workday REST and RaaS integrations use OAuth 2.0 so passwords are not shared directly.",2,"g","api security oauth");
+F("Access token","The temporary digital keycard an app shows on every API call to prove it is allowed in.","Header: Authorization: Bearer eyJ...","Tokens expire automatically (often after an hour). A sudden 401 error usually means the token expired and needs refreshing.",2,"g","api security oauth","bearer token");
 F("Basic authentication","Sending user name and password with each call.","Authorization: Basic ...","Simple, less safe. Allowed only where the system supports it.",2,"g","api security");
 F("API client","A registered application that is allowed to call an API.","An OAuth client with a scope.","In Workday you register API clients and choose scopes (functional areas).",2,"w","api oauth","Register API Client");
 F("Scope","Which parts of the system a token may reach.","Staffing, Integration.","Wrong scope gives 403 even with a valid token.",2,"g","api security");
@@ -864,8 +864,8 @@ T("Include Multiple Positions","A Core Connector: Worker option that includes ad
 T("Field override","A change to which field supplies a connector value.","Use a calculated field for Department Code.","Keep a list of overrides in your spec.",2,"w","tools connector");
 T("Eligibility","A true/false field that decides if a worker is included.","Is in scope for vendor.","A frequent reason for 'missing worker'.",2,"w","tools connector");
 T("Document Transformation","A step that changes a connector's output file using an XSLT.","Convert XML to a pipe file.","Works with connector integrations only, not with EIB output in the same way.",2,"w","tools xslt","DT").D(["Take the connector's XML.","Apply your XSLT.","Output text, CSV or reshaped XML.","Large inputs can use up to ten times their size in memory."]);
-T("ETV","Element Transformation and Validation. A Workday add-on to adjust and check elements.","Rename or default a value.","Know it exists.",3,"w","tools xslt");
-T("XTT","XML Transformation to Text. Converts XML to CSV or fixed width.","Make a vendor flat file.","Common for payroll vendors.",3,"w","tools xslt");
+T("ETV","Element Transformation and Validation. Workday's built-in helper inside Document Transformation that cleans, renames, defaults, or checks XML values before turning them into a vendor file.","Default a blank Country field to 'SG' or flag a missing National ID.","You hear ETV and XTT together whenever people discuss Document Transformation (DT) XSLT.",3,"w","tools xslt");
+T("XTT","XML Transformation to Text. Workday's built-in helper inside Document Transformation that converts XML into vendor-ready CSV, pipe-delimited, or fixed-width text with padding and truncation.","Pad an Employee ID with leading zeros to 10 characters for a payroll flat file.","Very common for payroll and benefits vendors that refuse raw XML.",3,"w","tools xslt");
 T("Workday Studio","A development tool, built on Eclipse, for complex integrations that run in the Workday cloud.","Combine many web service calls and logic.","Used when EIB or connectors cannot do it. Our PDFs say little about its parts.",2,"w","tools studio").D(["Build assemblies from components on your computer.","Deploy a CLAR (Cloud Archive) file to the tenant.","Limits from the guides: 2 hours and 12 GB runtime for Studio.","Needs training. Slower to build than EIB or connectors.","Assemblies and components are not explained in the guides we checked."]);
 T("Assembly","A Studio building block that holds the flow of an integration.","A workflow of steps.","Learn it from Studio training. Guides we checked do not explain it.",3,"w","tools studio");
 T("CLAR file","The package you deploy to a tenant from Studio.","myintegration.clar","Keep versions.",3,"w","tools studio","Cloud Archive");
@@ -1657,13 +1657,13 @@ var A=BOOK.A;
 
 A({id:"a-cf-hops",title:"Calculated Fields hop-by-hop: Case to Worker to Additional Jobs",sum:"How to build a multi-hop calculated field inside-out without coding: answer 3 questions, build on Worker first, then hop from Case.",part:"rp",tags:"calculated fields lrv emi esi ari pbo rbo case worker additional jobs multi-hop inside out non programmer",
 nodes:[
-  ["cs","Case (PBO)","Case #C-401","teal",15,16,150,52],
-  ["wk","Worker (1-to-1)","Priya (E1001)","indigo",195,16,150,52],
-  ["aj","Additional Jobs","1-to-many list (2 jobs)","amber",195,112,150,56],
-  ["tf","Step 1: T/F Filter","Active job = True","gray",15,112,150,52],
-  ["em","Step 2: EMI / ESI","Built on Worker","amber",195,204,150,56],
-  ["lv","Step 3: LRV","Built on Case","teal",15,204,150,56],
-  ["rp","Report Column","Case #C-401 -> 2 active jobs","indigo",95,296,170,50]
+  ["cs","Case (PBO)","Case #C-401","teal",15,16,155,50],
+  ["wk","Worker (1-to-1)","Priya (E1001)","indigo",190,16,155,50],
+  ["aj","Additional Jobs","1-to-many (2 jobs)","amber",190,104,155,50],
+  ["tf","1. T/F Filter","Active job = True","gray",15,104,155,50],
+  ["em","2. EMI / ESI","Built on Worker","amber",190,192,155,50],
+  ["lv","3. LRV","Built on Case","teal",15,192,155,50],
+  ["rp","Report Column","Case #C-401: 2 jobs","indigo",90,280,180,50]
 ],
 edges:[
   ["e1","cs","wk",{from:"r",to:"l"}],
@@ -1686,13 +1686,13 @@ steps:[
 
 A({id:"a-ox-migration",title:"Tenants, Refresh and Object Transporter (OX)",sum:"Refresh flows DOWN and overwrites Sandbox. Object Transporter (OX) moves chosen packages UP through Customer Central's 4 gates.",part:"dl",tags:"object transporter ox customer central tenant refresh migration sandbox production gates diff reference id",
 nodes:[
-  ["pr","Production","live data & payroll","coral",95,16,170,48],
-  ["sb","Sandbox","test & stage","teal",15,104,150,48],
-  ["im","Implementation","build projects","gray",195,104,150,48],
-  ["cc","Customer Central","runs Object Transporter","indigo",15,192,150,52],
-  ["g1","Gates 1 & 2","Error + Prerequisites","amber",195,192,150,52],
-  ["g3","Gate 3: Diff","New / Modified / Same","amber",195,274,150,52],
-  ["g4","Gate 4: Migrate","Validate + Post Report","teal",15,274,150,52]
+  ["pr","Production","live data & payroll","coral",90,16,180,50],
+  ["sb","Sandbox","test & stage","teal",15,102,155,50],
+  ["im","Implementation","build projects","gray",190,102,155,50],
+  ["cc","Customer Central","runs OX tool","indigo",15,188,155,50],
+  ["g1","Gates 1 & 2","Error + Prereqs","amber",190,188,155,50],
+  ["g3","Gate 3: Diff","New / Mod / Same","amber",190,274,155,50],
+  ["g4","Gate 4: Migrate","Post Report check","teal",15,274,155,50]
 ],
 edges:[
   ["e1","pr","sb",{from:"b",to:"t"}],
@@ -1733,12 +1733,12 @@ steps:[
 
 A({id:"a-eff-vs-entry",title:"Effective Date vs. Entry Moment in integrations",sum:"Why a retroactive or future-dated HR change looks completely different to a point-in-time report versus a Core Connector.",part:"hr",tags:"effective date entry moment retroactive future dated core connector transaction log report as of",
 nodes:[
-  ["ev","HR Change Entered","Entered on 10 Nov","amber",85,16,190,48],
-  ["bk","Retroactive Change","Effective 01 Oct (past)","coral",15,100,150,56],
-  ["ft","Future-Dated Change","Effective 01 Dec (future)","indigo",195,100,150,56],
-  ["rp","Point-in-Time Report","Runs as of 10 Nov","gray",15,196,150,56],
-  ["cc","Core Connector","Watches Entry Moment","teal",195,196,150,56],
-  ["rs","What Each Sends","Compare both outputs","amber",85,290,190,50]
+  ["ev","HR Change Entered","Entered on 10 Nov","amber",85,16,190,50],
+  ["bk","Retroactive","Eff 01 Oct (past)","coral",15,100,155,50],
+  ["ft","Future-Dated","Eff 01 Dec (future)","indigo",190,100,155,50],
+  ["rp","As-of Report","Runs as of 10 Nov","gray",15,188,155,50],
+  ["cc","Core Connector","Watches Entry Date","teal",190,188,155,50],
+  ["rs","What Each Sends","Compare both outputs","amber",85,276,190,50]
 ],
 edges:[
   ["e1","ev","bk",{from:"b",to:"t"}],
@@ -1760,12 +1760,12 @@ steps:[
 
 A({id:"a-int-events",title:"Integration Events: Process Monitor to Audit Trail",sum:"Where to click when an integration runs: check Process Monitor, read the status, inspect Messages, Output Files, and Delivery.",part:"tl",tags:"integration events process monitor completed with errors failed audit trail output files delivery troubleshooting",
 nodes:[
-  ["pm","1 Process Monitor","See active & past runs","teal",85,16,190,46],
-  ["st","2 Event Status","Completed vs Errors vs Failed","amber",85,86,190,50],
-  ["ms","3 Messages Tab","INFO / WARN / ERROR / CRIT","coral",15,164,150,52],
-  ["of","4 Output Files","XML / CSV / Log files","indigo",195,164,150,52],
-  ["dl","5 Delivery Step","Did SFTP actually succeed?","amber",15,244,150,52],
-  ["at","6 Audit Trail","Who launched & when","gray",195,244,150,52]
+  ["pm","1 Process Monitor","See active & past runs","teal",85,16,190,50],
+  ["st","2 Event Status","OK / Errors / Failed","amber",85,90,190,50],
+  ["ms","3 Messages Tab","WARN / ERROR / CRIT","coral",15,166,155,50],
+  ["of","4 Output Files","XML / CSV / Audits","indigo",190,166,155,50],
+  ["dl","5 Delivery Step","Did SFTP succeed?","amber",15,244,155,50],
+  ["at","6 Audit Trail","Who launched & when","gray",190,244,155,50]
 ],
 edges:[
   ["e1","pm","st"],["e2","st","ms",{from:"b",to:"t"}],["e3","st","of",{from:"b",to:"t"}],["e4","ms","dl"],["e5","of","at"]
@@ -1800,13 +1800,13 @@ steps:[
 
 A({id:"a-ox-ui-walkthrough",title:"Object Transporter (OX) click-by-click UI walkthrough",sum:"Eight screens from Create Configuration Package to Start Migration and Post Migration Report—nothing changes in Target until the final button.",part:"tl",tags:"object transporter ox ui click by click customer central create configuration package my tenant session tailored loading map instance view diff report manage modified instances start migration post migration report",
 nodes:[
-  ["dir","1 Two Directions","Refresh DOWN vs OX UP","gray",15,16,155,50],
-  ["pkg","2 Pack in Sandbox","Create Config Package","teal",190,16,155,50],
-  ["cc","3 Customer Central","My Tenant Session (30d)","indigo",190,94,155,50],
-  ["g1","4 Gate 1: Errors","View Errors (read-only)","teal",15,94,155,50],
-  ["g2","5 Gate 2: Prereqs","Map Instance + Rescan","amber",15,172,155,50],
+  ["dir","1 Two Directions","Refresh DOWN, OX UP","gray",15,16,155,50],
+  ["pkg","2 Pack Source","Create Config Package","teal",190,16,155,50],
+  ["cc","3 Cust. Central","My Tenant Session","indigo",190,94,155,50],
+  ["g1","4 Gate 1: Errors","View Errors (RO)","teal",15,94,155,50],
+  ["g2","5 Gate 2: Prereq","Map Instance + Rescan","amber",15,172,155,50],
   ["g3","6 Gate 3: Diff","Blue / Orange / Gray","amber",190,172,155,50],
-  ["go","7 Start Migration","Target updates now","coral",190,250,155,50],
+  ["go","7 Start Migrate","Target updates now","coral",190,250,155,50],
   ["ok","8 Verify (2 yrs)","Post Migration Report","teal",15,250,155,50]
 ],
 edges:[
@@ -1831,13 +1831,13 @@ steps:[
 
 A({id:"a-cc-setup-ui",title:"Core Connector: Worker click-by-click setup (no coding)",sum:"See how a Core Connector is built purely with clicks: Template -> Services -> Field Attributes -> Overrides & Eligibility -> Maps -> Transaction Log -> Audit Files.",part:"tl",tags:"core connector worker click by click setup create integration system services field attributes overrides eligibility maps transaction log audit files intsys no code",
 nodes:[
-  ["cr","1 Create System","Core Connector: Worker","teal",15,16,155,50],
-  ["sv","2 Services","Personal, Position, Log","teal",190,16,155,50],
-  ["fa","3 Field Attributes","Pick exact fields","indigo",190,94,155,50],
-  ["ov","4 Overrides & Elig","Calc fields + T/F rule","amber",15,94,155,50],
-  ["mp","5 Integration Maps","Male -> M, Female -> F","amber",15,172,155,50],
-  ["tl","6 Transaction Log","Which events trigger delta","indigo",190,172,155,50],
-  ["au","7 Run & 4 Audits","Data Changes + Diagnostic","teal",95,250,170,50]
+  ["cr","1 Create System","CC: Worker template","teal",15,16,155,50],
+  ["sv","2 Services","Data sections + Log","teal",190,16,155,50],
+  ["fa","3 Field Attrs","Pick exact fields","indigo",190,94,155,50],
+  ["ov","4 Overrides","Calc fields + Elig","amber",15,94,155,50],
+  ["mp","5 Maps","Workday -> Vendor","amber",15,172,155,50],
+  ["tl","6 Trans. Log","Events for delta","indigo",190,172,155,50],
+  ["au","7 Run & Audits","4 built-in audit files","teal",90,250,180,50]
 ],
 edges:[
   ["e1","cr","sv",{from:"r",to:"l"}],
@@ -2113,9 +2113,9 @@ Q({part:"tl",q:"On the Pre-Migration Check Report, what does clicking Map Instan
 })();
 
 /* ---- content/core-connectors.js ---- */
-/* Core Connectors from zero (plain English) + "Sound Confident in Meetings" phrases, playbooks, and quiz. */
+/* Core Connectors from zero (plain English) + "Sound Confident in Meetings" phrases, EIB/RaaS playbooks, Live Call scripts, and quiz. */
 (function(){
-var E=BOOK.E,P=BOOK.PB,PH=BOOK.PH,Q=BOOK.Q;
+var E=BOOK.E,P=BOOK.PB,PH=BOOK.PH,TP=BOOK.TP,CK=BOOK.CK,Q=BOOK.Q;
 
 /* ---------- Plain-English Core Connector Terms (tl) ---------- */
 E("tl","Core Connector 5 Building Blocks",
@@ -2285,6 +2285,70 @@ Q({part:"tl",q:"What are the 5 main building blocks you configure on a Core Conn
 Q({part:"tl",q:"On a Core Connector: Worker, what does the Eligibility field override do?",o:["Sets the SFTP password","Acts as a True/False bouncer deciding which workers are included in the output","Renames the CSV file","Deletes terminated workers"],a:1,w:"Eligibility is a Boolean True/False field on Worker: True includes the worker, False excludes them."});
 Q({part:"tl",q:"Why might Core Connector Change Detection miss a Job Classification or Manager assignable role change?",o:["Core Connectors never run on Mondays","They are indirect changes on another object, which the Transaction Log does not pick up","They require Excel","The file is too small"],a:1,w:"Transaction Log tracks direct worker transactions; indirect changes require disabling the Transaction Log for a full diff extract."});
 Q({part:"tl",q:"Which built-in Core Connector audit file gives you a human-readable version of the integration output?",o:["DATA CHANGES AUDIT","SCHEMA XSD","MESSAGES AUDIT","index.html"],a:0,w:"DATA CHANGES AUDIT is the human-readable output; DIAGNOSTIC AUDIT helps troubleshoot errors."});
+
+/* ---------- Click-by-Click EIB & RaaS/ISU Playbooks ---------- */
+P({area:"How do I...",
+  title:"How do I build an Outbound EIB + RaaS from scratch (click-by-click)?",
+  sym:"You need to export a simple list of workers from Workday to a vendor on a schedule without writing code.",
+  may:["The report is not enabled as a Web Service yet","Column XML aliases are messy or missing","The ISU's security group (ISSG) lacks access to the report or a calculated field","Delivery endpoint is still pointing to a test or wrong SFTP server"],
+  check:[
+    "Step 1 — Build Custom Report: Create an Advanced Custom Report (never use a Standard Report directly) with only the columns the vendor asked for.",
+    "Step 2 — Enable RaaS: Check Enable as Web Service on the report and give every column a clean XML Alias (like Employee_ID, Hire_Date).",
+    "Step 3 — Security (ISU + ISSG): Share the report with the integration's ISSG (not just yourself!) and verify the ISSG has domain access to every field and calculated field on the report. Activate Pending Security Policy Changes.",
+    "Step 4 — Create EIB: Run Create EIB -> Outbound -> pick your Custom Report as Get Data -> choose Transform (CSV or Custom XSLT) -> configure Deliver (SFTP + Sequence Generator file name).",
+    "Step 5 — Test in Sandbox: Run Launch/Schedule Integration, inspect the Output File (check for blank columns, leading zeros, and YYYY-MM-DD dates), and confirm the Document Delivery step succeeded."
+  ],
+  evid:["Custom Report name & RaaS URL (no credentials)","EIB Integration System name (intsys:)","Sample Sandbox CSV output & Delivery status"],
+  who:"Your security admin (if ISSG needs domain permissions) and vendor contact (for SFTP host/key).",
+  dont:"Do not point a Sandbox EIB at a real Production SFTP server—always use the vendor's test SFTP.",
+  tags:"outbound eib raas custom report enable as web service isu issg sftp click by click"
+});
+
+P({area:"How do I...",
+  title:"How do I run an Inbound EIB spreadsheet load safely (click-by-click)?",
+  sym:"Someone hands you an Excel list of changes (e.g. 100 salary or cost center updates) to bulk-load into Workday.",
+  may:["Dates in Excel are not YYYY-MM-DD or leading zeros were stripped","Reference IDs in the spreadsheet do not match Workday","Auto-complete options could skip approvals if set carelessly","A large load with a high error limit could half-load bad data"],
+  check:[
+    "Step 1 — Generate Template: On your Inbound EIB, generate the official Web Service Spreadsheet Template (never invent your own Excel columns).",
+    "Step 2 — Fill with Clean Data: Use YYYY-MM-DD for dates, keep Reference IDs exact (check Integration IDs report), and use {empty} only when you intentionally want to clear a value.",
+    "Step 3 — Sandbox Dry Run First: Always test in Sandbox first with Validate Only checked and a low Load Error Limit (e.g. 10).",
+    "Step 4 — Check Messages Tab: Open the Integration Event -> Messages tab to fix any row-level ERRORs. Remember Validate Only checks documented validations, not every business rule.",
+    "Step 5 — Real Load & Rollback Plan: Get written approval before using Auto-Complete options or running in Production. Know Mass Cancel / Mass Rescind Business Processes before you press OK."
+  ],
+  evid:["Sandbox Event ID with 0 errors","Approved change ticket (especially for Auto-Complete)","Row count loaded vs. row count in spreadsheet"],
+  who:"Your lead (for Production approval) and HR/Finance data owner (to sign off the spreadsheet).",
+  dont:"Never run an untested Inbound EIB straight in Production, and never skip Sandbox verification.",
+  tags:"inbound eib spreadsheet template validate only load error limit auto complete mass cancel rescind"
+});
+
+/* ---------- 5-Second Live Call Survival Scripts & Ticket Checklist ---------- */
+TP({title:"Live call script: 15-second Daily Standup update",
+  when:"Use this when it is your turn on a daily standup call so you sound structured and calm.",
+  body:"Yesterday: I reviewed [integration / report name] in Sandbox and verified [dummy test / field mapping / audit file].\nToday: I am [testing the delta run / checking the Field Override & Integration Map / validating Pre-Migration Diff in Customer Central].\nBlockers: [None right now / Waiting on vendor test SFTP details or ISSG domain permission for one blank field]."});
+
+TP({title:"Live call script: 'I don't know yet' (sound like a senior)",
+  when:"Use this whenever someone asks a technical question on a live call and you need time to look it up in this book or check the tenant.",
+  body:"Good question—I want to check the exact configuration in [Sandbox / Business Object Details / Process Monitor] rather than guess on the call. I'll verify [the field / security group / transaction log] right after this meeting and post the exact answer in chat by [time + time zone]."});
+
+TP({title:"Live call script: 6 smart questions on any new integration request",
+  when:"Ask these 6 questions in any kickoff or requirement call—they cover 90% of what senior Workday integration leads check.",
+  body:"Before we pick the tool and estimate, can we confirm 6 quick things?\n1. Direction & tool fit: Is this Outbound (Workday -> Vendor) or Inbound (into Workday), and does it need delta change detection or a full file?\n2. Population & eligibility: Which workers are in scope (employees only, or contingent workers / additional jobs too)?\n3. File shape & schedule: What format does the vendor need (CSV, XML, fixed-width), how often, and in which time zone?\n4. Dates: How should we handle future-dated and back-dated (retro) changes?\n5. Delivery & security: How will the file move (SFTP + PGP?), and do we have a dedicated ISU/ISSG?\n6. Ownership: Who will sign off UAT in Sandbox with dummy/test cases before we migrate with OX?"});
+
+TP({title:"Live call script: Calm incident / failure update",
+  when:"Send this in chat or say it on an incident bridge call when an integration fails—facts first, zero panic.",
+  body:"Quick status on [Integration Name] (Event ID: [123456]):\n- Status: [Completed with Errors / Failed / Delivery Failed] at [HH:MM TZ].\n- Impact: [File did not reach vendor / X rows errored; Production data unchanged].\n- What I checked: Reviewed Messages tab, [DATA CHANGES AUDIT / DIAGNOSTIC AUDIT], and Document Delivery step. Error points to [exact error text, no PII].\n- Next step: Confirming fix with [security admin / vendor / lead] before any re-run. Next update at [HH:MM TZ]."});
+
+CK({title:"First 15 minutes on any new Workday integration ticket",
+  items:[
+    "Find the Integration System quickly using intsys: in Workday's top search bar.",
+    "Check which tool it uses (Outbound EIB, Inbound EIB, Core Connector + DT, RaaS, or Studio).",
+    "Open the latest Integration Event: note the Event ID, Status, timestamp, and launch parameters.",
+    "Check the Messages tab (filter ERROR / CRITICAL first) and Output Files (including DATA CHANGES AUDIT & DIAGNOSTIC AUDIT if Core Connector).",
+    "Check the Document Delivery step separately ('Completed' does not prove the vendor received the file).",
+    "If a column is blank or 403 appears, check the ISU's security group (ISSG) domain permissions and Activate Pending Security Policy Changes.",
+    "If a worker is missing, check Eligibility (T/F), Effective Date vs. Entry Moment, and Transaction Log subscriptions.",
+    "Collect facts and dummy examples (never real PII or passwords) before escalating or re-running."
+  ]});
 })();
 
 /* ---- content/xslt.js ---- */
