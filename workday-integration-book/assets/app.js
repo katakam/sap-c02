@@ -63,7 +63,7 @@ var PATH=[
  ['Week 3','Workday HR from zero','Workers, organizations, jobs, positions, history, business processes.',['hr'],['a-org-tree','a-two-jobs','a-worker-history','a-bp'],'l-time','Lab: time travel'],
  ['Week 4','Reports and tools','Custom reports, calculated fields, RaaS, EIB, Core Connector, Studio, web services.',['rp','tl'],['a-cf-hops','a-core-connector','a-eib-out','a-eib-in','a-doc-transform','a-studio'],'l-cf-picker','Lab: Which Calculated Field do I need?'],
  ['Week 5','Payroll','Business objects payroll needs, PECI, cut-off, retro, reconciliation.',['py'],['a-payroll-flow','a-payroll-objects','a-backdated'],'l-dates','Lab: dates and time zones'],
- ['Week 6','Security, delivery, support','Access, privacy, Object Transporter (OX), project stages, testing, incidents, root cause.',['sc','dl'],['a-security','a-ox-migration','a-int-events','a-lifecycle','a-environments','a-troubleshoot'],'','Then: Playbooks and Meetings']
+ ['Week 6','Security, delivery, support','Access, privacy, Object Transporter (OX), project stages, testing, incidents, root cause.',['sc','dl'],['a-security','a-ox-migration','a-ox-ui-walkthrough','a-int-events','a-lifecycle','a-environments','a-troubleshoot'],'','Then: Playbooks and Meetings']
 ];
 function renderStart(){
   var root=$('#v-start'),tot=B.entries.length,kn=S.known.size;

@@ -96,36 +96,49 @@ E("tl","Customer Central",
 ]);
 
 E("tl","OX Configuration Package",
-  "A bundle of chosen configuration objects (and their dependencies) that Object Transporter moves together.",
-  "A package holding 1 custom report, 4 calculated fields, and 1 outbound EIB (all well under the 300-instance limit).",
-  "Check the Object Transporter Supported Objects (OX) report to confirm a type is supported. Add Custom Reports and Business Process Definitions as separate types when migrating integrations.",
-  2,"w","tools migration ox package","configuration package").D([
-  "Limit: up to 300 instances per package (plus their automatically pulled dependencies).",
-  "Effective dates: OX prompts for effective dates on effective-dated instances; their dependencies inherit that date.",
+  "A bundle of chosen configuration objects (and their dependencies) created in the Source Tenant with Create Configuration Package so Object Transporter can move them together.",
+  "A package bundling INT_001_Worker_Export, CR_Active_Workers, and its calculated fields (well under the 300-instance limit).",
+  "For 1 item, use Related Actions -> Instance -> Migrate with Object Transporter. For multiple items, use Create Configuration Package (or Instance -> Add Instance to Configuration Package, reviewed with View Configuration Package).",
+  2,"w","tools migration ox package","configuration package, Create Configuration Package").D([
+  "Limit: up to 300 instances per package (plus automatically pulled dependencies) for types in the Object Transporter Supported Objects (OX) report.",
+  "When migrating integrations, click Add Implementation Type(s) to include Custom Reports and Business Process Definitions as separate types.",
+  "Effective dates: if prompted, click Set Effective Date Strategy (default 01/01/1900). Future effective dates cannot be migrated.",
   "Moves configuration only—never workers, payroll results, or missing reference data like Locations."
 ]);
 
 E("tl","OX 4-Stage Migration Workflow",
-  "The four safety gates Object Transporter runs before and during a move: Error Check, Prerequisites Check, Pre-Migration Diff, and Migration & Validation.",
-  "At Pre-Migration Diff, Report R shows orange (Modified) because Production had a hotfix—you stop and inspect before overwriting.",
-  "Think of the gates like a ticket inspector: blocking errors and missing prerequisites stop the train before anything changes in Production.",
-  2,"w","tools migration ox diff","Pre-Check Migration, Pre-Migration Diff").D([
-  "Stage 1 (Error Check): Blocking errors stop the run on View Errors until fixed.",
-  "Stage 2 (Prerequisites Check): Flags missing target instances or mismatched Reference IDs on Pre-Check Migration.",
-  "Stage 3 (Pre-Migration Diff): Groups objects into New (blue), Modified (orange), and No Change (gray).",
-  "Stage 4 (Migration & Validation): Modified objects overwrite target—except security policies, which merge by default unless switched to overwrite."
+  "The four read-only safety gates and final execution in Object Transporter: Error Check, Prerequisites Check, Pre-Migration Diff, and Start Migration & Validation.",
+  "At View Diff Report, CR_Active_Workers shows orange (Modified) because Production had a hotfix—you inspect View Attribute Diff before deciding.",
+  "Nothing changes in your Target Tenant until the very last button (Start Migration). Every screen before that is purely a read-only safety check.",
+  2,"w","tools migration ox diff","Pre-Check Migration, Pre-Migration Diff, View Diff Report").D([
+  "Gate 1 (Error Check): Read-only scan; blocking errors stop on View Errors until fixed in Source.",
+  "Gate 2 (Prerequisites Check): Click View Pre-Migration Check Report to fix missing target instances or mismatched Reference IDs (or map them with Map Instance -> Rescan Target).",
+  "Gate 3 (Pre-Migration Diff): View Diff Report groups objects into New (blue), Modified (orange), No Change (gray), and Excluded.",
+  "Gate 4 (Start Migration & Validation): Click Proceed with Migration -> Start Migration. Modified objects overwrite target—except security policies, which Merge by default (vs Override or Manual Selection)."
 ]);
 
+E("tl","Tailored Loading (Map Instance)",
+  "An Object Transporter feature on the Pre-Migration Check Report that maps a missing prerequisite in Source to a compatible existing instance in Target without leaving OX.",
+  "Location: Singapore-HQ is missing a Reference ID match in Production -> click Map Instance -> enter target Reference ID -> Search -> Apply Mapping -> Rescan Target.",
+  "Use Tailored Loading when the target already has a compatible instance (same implementation type) under a different Reference ID.",
+  3,"w","tools migration ox prerequisites reference id","Map Instance, Tailored Loading");
+
+E("tl","External Change Request ID",
+  "An optional field on an OX migration or configuration package where you enter your ticket or change request number (such as a ServiceNow or Jira ID).",
+  "Enter CHG004218 when running Create Configuration Package so Customer Central logs link directly to your approved change ticket.",
+  "Always fill this in for Production migrations so auditors can trace every OX run back to an approved ticket.",
+  3,"w","tools migration ox audit ticket","Change Request ID");
+
 E("tl","Manage Modified Instances & View Attribute Diff",
-  "OX tools in the Pre-Migration Diff gate that let you compare exact field differences between source and target and exclude objects you do not want to overwrite.",
-  "Developer changed Report R in Sandbox, while an admin fixed a filter on Report R in Production. Open View Attribute Diff, reconcile one filter, re-test, then migrate.",
-  "Never blindly click through orange 'Modified' items—last migration wins and will silently wipe out a Production hotfix unless you check.",
+  "OX tools on the Modified (orange) tab of View Diff Report that show exact field-by-field differences (Change, Addition, Removal) and let you exclude items you do not want to overwrite.",
+  "Developer changed CR_Active_Workers in Sandbox while an admin hotfixed a filter in Production. Click View Dependencies and View Attribute Diff, then exclude via Manage Modified Instances or reconcile first.",
+  "Once you uncheck an item in Manage Modified Instances and click Save Changes, you cannot re-check it in the same run—start a new migration if you change your mind.",
   3,"w","tools migration ox diff","View Attribute Diff, Manage Modified Instances");
 
 E("tl","Production Tenant Session",
-  "A time-limited (30-day) security session managed via the My Tenant Session task, required before you can migrate packages into Production.",
-  "Activate your 30-day Production Tenant Session in Customer Central before go-live weekend.",
-  "If Production does not appear as a valid migration target, check whether your Production Tenant Session has expired or needs approval.",
+  "A time-limited (30-day) authorization opened via the My Tenant Session task in Customer Central, required before you can migrate packages into Production.",
+  "In Customer Central, run My Tenant Session -> select Production -> click Open Session -> sign in to Production -> click Allow.",
+  "The session stays active for 30 days and closes automatically if the Production account is locked or disabled.",
   3,"w","tools migration ox security","My Tenant Session");
 
 E("tl","Maintain Reference IDs & Integration IDs Report",
@@ -151,10 +164,10 @@ E("dl","OX vs. Change Tracker vs. Configuration Extract",
 ]);
 
 E("dl","Tenant Compare & Post Migration Report",
-  "Workday validation reports run after an Object Transporter migration to verify what landed and spot any remaining drift between tenants.",
-  "Run the Post Migration report right after go-live, then validate custom reports, alerts, and business processes.",
-  "Always save the Post Migration report output in your change ticket as deployment evidence.",
-  3,"w","migration ox validation","Post Migration report, Tenant Compare");
+  "Workday validation reports run right after Start Migration finishes: View Post Migration Report (retained by Workday for 2 years) and optional Run Tenant Compare.",
+  "Click View Post Migration Report right after Production go-live, then spot-check CR_Active_Workers and INT_001_Worker_Export in Production.",
+  "Always save the Post Migration Report output in your change ticket as deployment evidence.",
+  3,"w","migration ox validation","Post Migration report, Tenant Compare, View Post Migration Report");
 
 /* ---------- Playbooks for Calculated Fields & OX ---------- */
 P({area:"Reports and calculated fields",
@@ -179,18 +192,18 @@ P({area:"How do I...",
   sym:"Your integration, custom report, and calculated fields are tested in Sandbox, and you need to move them up to Production.",
   may:["Missing prerequisite data (such as a Location) in the target tenant","Mismatched Reference IDs between Sandbox and Production","A parallel Production hotfix on the same report (Modified collision)","ISU, ISSG, or PGP private keys not yet created in Production"],
   check:[
-    "Confirm the migration path is supported: Implementation -> Sandbox -> Production (never Implementation directly to Production).",
-    "Verify prerequisites in the target tenant first: ISU, ISSG, missing Locations/reference data, and PGP private keys (create PGP keys in Production and refresh down).",
-    "Check Reference IDs on shared objects using the Integration IDs report and align mismatches with Maintain Reference IDs before migrating.",
-    "Build your OX configuration package in Customer Central (up to 300 instances). Add Custom Reports and Business Process Definitions as separate types alongside the integration.",
-    "Run OX through all 4 gates: fix any blocking items in Error Check; resolve missing targets in Pre-Check Migration (Prerequisites); inspect every orange Modified item in Pre-Migration Diff using View Attribute Diff and Manage Modified Instances.",
-    "Remember: Modified objects overwrite the target, except security policies which merge by default.",
-    "After migration, validate with the Post Migration or Tenant Compare report, check alerts/prompts, and confirm Production endpoints."
+    "Pre-flight 1 — Confirm supported path: Implementation -> Sandbox -> Production (never Implementation directly to Production).",
+    "Pre-flight 2 — If moving into Production, open Customer Central -> run My Tenant Session -> select Production -> Open Session -> sign in -> click Allow (active 30 days).",
+    "Pre-flight 3 — Verify target prerequisites first: ISU, ISSG, missing Locations/reference data, aligned Reference IDs (Integration IDs + Maintain Reference IDs), and PGP private keys (create in Production and refresh down).",
+    "Step 1 (Pack in Source): Run Create Configuration Package (up to 300 instances, optional External Change Request ID) and add Custom Reports and Business Process Definitions as separate Implementation Types—or for 1 item, click Related Actions -> Instance -> Migrate with Object Transporter.",
+    "Step 2–4 (Launch & Gates 1–2): Click Migrate in Customer Central. Click Refresh on the read-only status screen. Fix any View Errors; if View Pre-Migration Check Report flags missing prerequisites, either create them in Target or use Tailored Loading (Map Instance -> Search -> Apply Mapping -> Rescan Target).",
+    "Step 5–6 (Diff & Safety): If prompted, set Effective Date Strategy (no future dates) and confirm security policies stay on Merge (default). Click View Diff Report: inspect Blue (New), Gray (No Change), and every Orange (Modified) item with View Dependencies and View Attribute Diff. Use Manage Modified Instances -> Save Changes to exclude unwanted overwrites.",
+    "Step 7 (Execute & Verify): Click Proceed with Migration -> Start Migration (the first and only moment Target changes). Click View Post Migration Report (saved 2 years), optionally Run Tenant Compare, and spot-check in Target."
   ],
-  evid:["OX package name and instance count","Pre-Migration Diff screenshot (especially Modified items)","Post Migration report output"],
-  who:"Your Workday tenant administrator (for Customer Central access and 30-day Production Tenant Session) and change lead.",
+  evid:["OX package name, External Change Request ID, and instance count","View Diff Report screenshot (especially Orange Modified items)","View Post Migration Report output (kept 2 years)"],
+  who:"Your Workday tenant administrator (for Customer Central access, OX security domains, and 30-day Production Tenant Session) and change lead.",
   dont:"Do not blindly overwrite orange Modified objects without checking View Attribute Diff, and never try to load a .dat Configuration Extract directly into Production.",
-  tags:"object transporter ox customer central migration sandbox production reference id pre-migration diff"
+  tags:"object transporter ox customer central migration sandbox production reference id pre-migration diff tailored loading map instance my tenant session"
 });
 
 /* ---------- Quiz: Chapter 1 (pc) + Calculated Fields (rp) + OX (tl/dl) ---------- */
@@ -209,4 +222,6 @@ Q({part:"tl",q:"Which tenant migration path is NOT supported by Object Transport
 Q({part:"tl",q:"During an OX migration, what happens by default to Modified objects in the target tenant?",o:["Nothing changes","Modified objects overwrite the target, except security policies which merge by default","Everything is deleted","Workday emails every employee"],a:1,w:"Modified objects overwrite the target—except security policies, which merge by default unless you switch them to overwrite."});
 Q({part:"tl",q:"How should you handle PGP private keys when moving an integration to Production?",o:["Put the PGP private key in an OX package","Create PGP private keys in Production and let tenant refresh copy them down","Email the private key to the vendor","Save it in a .csv file"],a:1,w:"PGP private keys never migrate via OX. Create them in Production and refresh down to non-Production tenants."});
 Q({part:"dl",q:"Can you load a Configuration Extract (.dat) directly into Production?",o:["Yes, anytime","No—reload it into Sandbox or Implementation first, then migrate up with Object Transporter","Only on weekends","Only for payroll files"],a:1,w:"Configuration Extracts (.dat) are offline backups to survive refreshes; they cannot be loaded directly into Production."});
+Q({part:"tl",q:"During an Object Transporter (OX) migration, when does your Target Tenant actually change?",o:["As soon as you click Migrate in Customer Central","Only when you click Start Migration at the very end","During View Diff Report","When you create the Configuration Package"],a:1,w:"Every pre-migration screen (Error Check, Prerequisites, View Diff Report) is read-only. Target changes only when you click Start Migration."});
+Q({part:"tl",q:"On the Pre-Migration Check Report, what does clicking Map Instance (Tailored Loading) do?",o:["Deletes the object from Sandbox","Maps a missing prerequisite to a compatible existing instance in Target by Reference ID","Skips security checks","Refreshes Production down to Sandbox"],a:1,w:"Tailored Loading lets you map a missing prerequisite to a compatible target instance right inside OX, then click Rescan Target."});
 })();

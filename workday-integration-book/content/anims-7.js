@@ -144,4 +144,35 @@ steps:[
   {t:"Step 4: Apply Integration Field Overrides",p:"Need a custom value that the standard connector does not deliver? Attach a report field or Calculated Field as an Integration Field Override.",k:"Document every Field Override in your mapping spec.",d:"Override: Department_Code -> CF_LRV_Dept_Code",on:["fo"],ed:["e3"]},
   {t:"Step 5: Output clean delta XML",p:"The connector writes a compact XML file containing only eligible workers with changes, ready for Document Transformation or delivery.",k:"Check Include Multiple Positions if workers can hold Additional Jobs.",on:["out"],ed:["e4"]}
 ]});
+
+A({id:"a-ox-ui-walkthrough",title:"Object Transporter (OX) click-by-click UI walkthrough",sum:"Eight screens from Create Configuration Package to Start Migration and Post Migration Report—nothing changes in Target until the final button.",part:"tl",tags:"object transporter ox ui click by click customer central create configuration package my tenant session tailored loading map instance view diff report manage modified instances start migration post migration report",
+nodes:[
+  ["dir","1 Two Directions","Refresh DOWN vs OX UP","gray",15,16,155,50],
+  ["pkg","2 Pack in Sandbox","Create Config Package","teal",190,16,155,50],
+  ["cc","3 Customer Central","My Tenant Session (30d)","indigo",190,94,155,50],
+  ["g1","4 Gate 1: Errors","View Errors (read-only)","teal",15,94,155,50],
+  ["g2","5 Gate 2: Prereqs","Map Instance + Rescan","amber",15,172,155,50],
+  ["g3","6 Gate 3: Diff","Blue / Orange / Gray","amber",190,172,155,50],
+  ["go","7 Start Migration","Target updates now","coral",190,250,155,50],
+  ["ok","8 Verify (2 yrs)","Post Migration Report","teal",15,250,155,50]
+],
+edges:[
+  ["e1","dir","pkg",{from:"r",to:"l"}],
+  ["e2","pkg","cc",{from:"b",to:"t"}],
+  ["e3","cc","g1",{from:"l",to:"r"}],
+  ["e4","g1","g2",{from:"b",to:"t"}],
+  ["e5","g2","g3",{from:"r",to:"l"}],
+  ["e6","g3","go",{from:"b",to:"t"}],
+  ["e7","go","ok",{from:"l",to:"r"}]
+],
+steps:[
+  {t:"Frame 1 — Two directions (read-only until the end)",p:"Refresh flows DOWN (Production to Sandbox, wiping unsaved work). OX Migration flows UP (Sandbox to Production) through Customer Central. Nothing changes in Target until the final Start Migration button.",k:"Never migrate Implementation directly to Production—go through Sandbox first.",on:["dir"]},
+  {t:"Frame 2 — Pack in Source (Sandbox)",p:"In Sandbox, run Create Configuration Package (up to 300 instances) or use Related Actions -> Instance -> Migrate with Object Transporter for 1 item. Bundle INT_001_Worker_Export, CR_Active_Workers, and its calculated field dependency.",k:"Add Custom Reports and Business Process Definitions as separate Implementation Types; add optional External Change Request ID.",d:"Package: PKG_INT_001\nItems:\n- INT_001_Worker_Export\n- CR_Active_Workers\n- CF_Worker_Email (dependency)",on:["pkg"],ed:["e1"]},
+  {t:"Frame 3 — Launch in Customer Central",p:"If targeting Production, first run My Tenant Session -> select Production -> Open Session -> sign in -> Allow (stays active 30 days). Then open Migrate with Object Transporter, confirm Source = Sandbox and Target = Production, and click Migrate.",k:"Customer Central username must match Source and Target usernames.",on:["cc"],ed:["e2"]},
+  {t:"Frame 4 — Gate 1: Error Check (read-only)",p:"Workday scans the package without touching Target. Click Refresh until complete. Blocking source errors stop on View Errors; when clean, OX moves forward.",k:"All pre-migration screens are 100% read-only.",d:"View Errors: 0 blocking errors -> PASS",on:["g1"],ed:["e3"]},
+  {t:"Frame 5 — Gate 2: Prerequisites Check & Tailored Loading",p:"If View Pre-Migration Check Report appears, resolve missing target prerequisites either by creating/aligning them in Target or using Tailored Loading: click Map Instance -> enter target Reference ID -> Search -> Apply Mapping -> Rescan Target.",k:"Tailored Loading maps a missing prerequisite right inside OX.",d:"Alert: Location: Singapore-HQ missing Reference ID match\nAction: Map Instance -> SG_HQ_PROD -> Apply Mapping -> Rescan Target",on:["g2"],ed:["e4"]},
+  {t:"Frame 6 — Gate 3: Pre-Migration Diff Report",p:"Click View Diff Report. Review Blue (New: INT_001_Worker_Export), Orange (Modified: CR_Active_Workers), and Gray (No Change: CF_Worker_Email). Click View Dependencies and View Attribute Diff on orange rows—if Production has a hotfix filter, click Manage Modified Instances to uncheck it and Save Changes, or reconcile first.",k:"Set Effective Date Strategy if prompted (no future dates). Security policies Merge by default (vs Override or Manual Selection).",d:"NEW (Blue): INT_001_Worker_Export\nMODIFIED (Orange): CR_Active_Workers -> check View Attribute Diff!\nNO CHANGE (Gray): CF_Worker_Email (skipped)",on:["g3"],ed:["e5"]},
+  {t:"Frame 7 — Proceed and Start Migration",p:"Once every New and Modified row is verified, click Proceed with Migration, review the final summary, and click Start Migration. This is the first and only moment the Target Tenant changes.",k:"Excluded items saved in Manage Modified Instances cannot be re-checked in the same run.",on:["go"],ed:["e6"]},
+  {t:"Frame 8 — Post-Migration Check",p:"Click View Post Migration Report (Workday keeps it for 2 years), optionally click Run Tenant Compare, then sign in to Production and spot-check INT_001_Worker_Export and CR_Active_Workers (for dummy worker Priya / E1001 in test, or safe read-only check in Prod).",k:"Save the Post Migration Report in your change ticket as deployment evidence.",d:"Post Migration Report: All objects succeeded (retained 2 years)\nOptional: Run Tenant Compare",on:["ok"],ed:["e7"]}
+]});
 })();
