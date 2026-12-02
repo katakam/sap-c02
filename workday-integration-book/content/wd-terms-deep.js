@@ -1,6 +1,86 @@
-/* Deep Workday Technical Terms (15 previously missing terms) — each with plain-English meaning, Why use this, Why not another option, What if we don't, and Real-world scenario. */
+/* Ultra-Basic Computer & IT Foundations + Deep Workday Technical Terms — each with plain-English meaning, Why use this, Why not another option, What if we don't, and Real-world scenario. */
 (function(){
 var E=BOOK.E;
+
+/* ---------- Ultra-Basic Computer & IT Foundations (pc, Start here) ---------- */
+E("pc","Browser",
+  "The program on your laptop or phone you open to visit websites—such as Google Chrome, Microsoft Edge, or Safari.",
+  "Open Chrome, type your company's Workday link, and sign in.",
+  "You do not install Workday onto your laptop—you simply open Workday inside your web browser, just like online banking.",
+  1,"g","computer basics web browser","web browser,Chrome,Edge").R({
+  why:"Lets you open Workday, email, and Jira from any company laptop without installing heavy programs.",
+  alt:"Why not an installed desktop program? Installed software has to be updated on every single laptop; a browser always opens the latest version automatically.",
+  risk:"Having Sandbox and Production open in two unmarked browser tabs is the #1 way beginners accidentally click in the wrong tenant.",
+  scn:"Before testing Priya (E1001), you open Sandbox in one Chrome tab and bookmark it as 'TEST - SANDBOX' so you never confuse it with Production."
+});
+
+E("pc","Website",
+  "A set of pages on the internet or company network that you visit in a browser using a web address (URL).",
+  "https://impl.workday.com (test) or your company's payroll portal.",
+  "Every cloud tool you hear about at work (Workday, ServiceNow, Jira, SharePoint) is simply a private website that requires a login.",
+  1,"g","computer basics web","web app,portal").R({
+  why:"Gives employees, HR, and IT one shared screen to view and update the exact same up-to-date information.",
+  alt:"Why not email Excel files around? Five people end up with five different copies of the spreadsheet.",
+  risk:"Typing the wrong web address (or clicking a fake link in an email) can land you on a phishing site or the wrong Workday tenant.",
+  scn:"Always use your company's official bookmarks or single sign-on portal to open Workday instead of clicking links in unexpected emails."
+});
+
+E("pc","Server",
+  "A powerful computer sitting in a secure, air-conditioned building (data center) that runs 24/7 to store files, run websites, or receive SFTP deliveries.",
+  "The vendor's SFTP server where Workday drops the nightly payroll file at 02:10 AM.",
+  "When someone says 'check the server' or 'the server is down', they simply mean the remote computer hosting that website or mailbox.",
+  1,"g","computer basics server it","remote server,host").R({
+  why:"Your laptop turns off when you close the lid; a server stays awake 24/7 so overnight integrations run even while everyone sleeps.",
+  alt:"Why not run integrations on your personal laptop? If your laptop sleeps or loses Wi-Fi, payroll fails.",
+  risk:"If a vendor changes their server address or SSH key without telling you, Workday's overnight delivery fails.",
+  scn:"At 02:10 AM, Workday connects to the payroll vendor's SFTP server and drops Priya's payroll file automatically."
+});
+
+E("pc","Cloud",
+  "A friendly name for running software and storing data on secure servers owned by a provider (like Workday, AWS, or Microsoft) over the internet instead of inside your office closet.",
+  "Workday is a cloud HR system—you log in through Chrome and Workday handles all servers, backups, and upgrades.",
+  "When people say 'in the cloud', just read it as 'on Workday's secure computers on the internet'.",
+  1,"g","computer basics cloud saas","SaaS,the cloud").R({
+  why:"Your company doesn't have to buy or repair physical computers, and Workday pushes new features twice a year automatically.",
+  alt:"Why not old on-premise servers inside the office? Office servers require a whole hardware team, manual upgrades, and break during power outages.",
+  risk:"Because Workday updates the cloud automatically (weekly maintenance + March/September releases), you must retest integrations in Sandbox Preview.",
+  scn:"You build a Workday Studio integration on your laptop, then deploy it so it runs 24/7 inside the Workday cloud."
+});
+
+E("pc","Database",
+  "A giant, organized, locked digital filing room where software stores millions of records (like employees, jobs, salaries, and history) so they can be searched in milliseconds.",
+  "Workday's database stores Priya (E1001), her job, her manager, and every past promotion as linked index cards.",
+  "You never open Workday's raw database directly—you read it safely through Reports, RaaS, Core Connectors, or APIs.",
+  1,"g","computer basics database data","DB,data store").R({
+  why:"Thousands of people can safely read and update records at the exact same second without corrupting files like a giant Excel sheet would.",
+  alt:"Why not keep all 50,000 employees in one Excel file? Excel crashes, loses history, and lets anyone accidentally delete a column.",
+  risk:"Because databases store linked cards (not flat tables), pulling data requires knowing which card links to which (PBO -> RBO).",
+  scn:"HR hires Priya in Workday's database; overnight, your Core Connector reads that change and sends it to the payroll system's database."
+});
+
+E("pc","Software",
+  "Any computer program or app built to do a job—from Notepad and Excel on your laptop to Workday and Payroll in the cloud.",
+  "Workday (HR software), Excel (spreadsheet software), Chrome (browser software).",
+  "Companies buy different software for different departments, which is the exact reason integrations exist: to connect them together.",
+  1,"g","computer basics software app","application,program,app").R({
+  why:"Each department picks specialized software (HR uses Workday, IT uses Active Directory, Finance uses ERP) so their team works efficiently.",
+  alt:"Why doesn't one single app do everything? No single program is best at HR, local country payroll, building badges, and travel booking all at once.",
+  risk:"When two software programs aren't connected by an integration, humans have to re-type the same data twice—creating typos and delays.",
+  scn:"Your company uses Workday software for HR and a local vendor's software for Singapore payroll; your integration bridges the two."
+});
+
+E("pc","Login / Sign in",
+  "Proving who you are to a website or system using a username, password, and usually a second code on your phone (MFA)—or for robots, an ISU + key/token.",
+  "Humans sign in with SSO + phone MFA; integrations sign in as a robot account (ISU).",
+  "Remember the golden rule: humans sign in as humans; integrations NEVER use a human login.",
+  1,"g","computer basics login security","sign in,credentials,authentication").R({
+  why:"Stops strangers from viewing private employee salaries and records who changed what in the audit trail.",
+  alt:"Why not share one team login? Shared logins violate security audits and make it impossible to tell who changed Production.",
+  risk:"Never type your password into chat, email, or a ticket—and never share MFA phone codes with anyone.",
+  scn:"When an API returns 401 Unauthorized, it means the login (password, key, or expired token) was rejected before checking permissions."
+});
+
+/* ---------- Deep Workday Technical Terms ---------- */
 
 E("tl","Workday Orchestrate",
   "Workday's visual, cloud-native workflow builder (inside Workday Extend / Integrations) that connects multiple APIs, approvals, and steps using drag-and-drop blocks instead of Eclipse-based Studio code.",

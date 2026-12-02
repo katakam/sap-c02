@@ -97,10 +97,23 @@ select,input[type=date],input[type=text]{font:inherit;font-size:15px;min-height:
 .e.known{opacity:.72}
 .eh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .eh h3{margin-right:4px}
-.e .more{display:flex;flex-direction:column;gap:6px;border-top:1px dashed var(--line);padding-top:8px;margin-top:2px}
+.e .more{display:flex;flex-direction:column;gap:8px;border-top:1px dashed var(--line);padding-top:10px;margin-top:2px}
 .e .more[hidden]{display:none}
 .e .more ul{margin:0;padding-left:20px}
 .e .more b{color:var(--accent)}
+.rsn{display:grid;gap:6px;margin-top:2px}
+.rsn p{padding:8px 10px;border-radius:8px;border-left:3px solid var(--accent);background:var(--bg);font-size:15.5px}
+.rsn p.r-why{border-left-color:var(--accent)}
+.rsn p.r-alt{border-left-color:var(--indigo)}
+.rsn p.r-alt b{color:var(--indigo)}
+.rsn p.r-risk{border-left-color:var(--coral)}
+.rsn p.r-risk b{color:var(--coral)}
+.rsn p.r-scn{border-left-color:var(--amber);background:var(--amber-bg)}
+.rsn p.r-scn b{color:var(--amber)}
+.hero-zero{border:2px solid var(--accent);background:var(--surface)}
+.act-card{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--ink);transition:border-color .15s,background .15s}
+.act-card:hover{border-color:var(--accent);background:var(--accent-soft)}
+.act-card b{color:var(--accent);font-size:16px}
 .ef{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px}
 .ef .tg{min-height:32px;font-size:14px;padding:2px 12px}
 .kn{display:inline-flex;gap:6px;align-items:center;cursor:pointer}

@@ -1,6 +1,30 @@
-/* Beginner Workday Integration Animations: Calculated Fields Hops, OX & Refresh, Document Transformation, Effective vs Entry Date, Integration Events, Change Detection. */
+/* Beginner Workday Integration Animations: Absolute Zero, Calculated Fields Hops, OX & Refresh, Document Transformation, Effective vs Entry Date, Integration Events, Change Detection. */
 (function(){
 var A=BOOK.A;
+
+A({id:"a-zero-to-workday",title:"Start from absolute zero: Laptop -> Cloud -> Workday -> Integration",sum:"Zero computer or IT background? Watch this 60-second picture of what a browser, server, database, Workday, and an integration actually are.",part:"pc",tags:"absolute zero dummy computer basics laptop browser cloud server database workday integration sandbox production start here",
+nodes:[
+  ["lp","1 Your Laptop","Browser (Chrome)","gray",15,16,155,50],
+  ["wd","2 Workday Cloud","HR filing room","teal",190,16,155,50],
+  ["in","3 Integration","Auto courier","indigo",190,102,155,50],
+  ["vn","4 Other Apps","Payroll / IT / Bank","amber",15,102,155,50],
+  ["sb","5 Sandbox","Practice kitchen","teal",15,190,155,50],
+  ["pr","6 Production","Real restaurant","coral",190,190,155,50]
+],
+edges:[
+  ["e1","lp","wd",{from:"r",to:"l"}],
+  ["e2","wd","in",{from:"b",to:"t"}],
+  ["e3","in","vn",{from:"l",to:"r"}],
+  ["e4","pr","sb",{from:"l",to:"r",dash:1}]
+],
+steps:[
+  {t:"1. Your laptop just opens a Browser",p:"You do not install Workday on your laptop. You open a web browser (Chrome or Edge) and visit a secure website—just like checking your bank online.",k:"Browser = Chrome/Edge. Website = the address (URL) you open.",on:["lp"]},
+  {t:"2. Workday lives in the Cloud (Database)",p:"Workday runs on giant locked computers called Servers ('the Cloud'). Inside is a Database—think of a huge digital filing room where Priya (E1001) has linked cards for her name, job, team, and pay.",k:"Cloud = Workday's secure computers running 24/7.",d:"Priya (E1001) -> Job: Data Analyst -> Team: Data Team",on:["lp","wd"],ed:["e1"]},
+  {t:"3. Why other apps don't know about Priya",p:"Your company uses separate software for Payroll, Benefits, and IT email accounts. Those websites cannot see inside Workday by themselves.",k:"Different companies/departments use different software systems.",on:["wd","vn"]},
+  {t:"4. Integration = the automatic courier",p:"Instead of a human re-typing Priya's info into 5 websites every day, an Integration automatically packs Priya's data into a file (like CSV or XML) and delivers it on a schedule to the other system—or loads an Excel sheet INTO Workday.",k:"Outbound = leaves Workday. Inbound = goes into Workday.",d:"Nightly 02:10 -> Workday packs Priya (E1001) -> Payroll server",on:["wd","in","vn"],ed:["e2","e3"]},
+  {t:"5. Practice safely in Sandbox first",p:"Scared of breaking live payroll? That is why Sandbox exists! Sandbox is a practice copy of Workday where you build and test using fake people (Priya / E1001).",k:"Never test on real employees. Always test in Sandbox first.",on:["sb"]},
+  {t:"6. Production is the real restaurant",p:"Production holds real employees and real paychecks. Never change or re-run Production without approval. Once tested in Sandbox, changes move up safely with Object Transporter (OX).",k:"Refresh flows DOWN (Prod -> Sandbox). Migration (OX) flows UP.",on:["sb","pr"],ed:["e4"]}
+]});
 
 A({id:"a-cf-hops",title:"Calculated Fields hop-by-hop: Case to Worker to Additional Jobs",sum:"How to build a multi-hop calculated field inside-out without coding: answer 3 questions, build on Worker first, then hop from Case.",part:"rp",tags:"calculated fields lrv emi esi ari pbo rbo case worker additional jobs multi-hop inside out non programmer",
 nodes:[

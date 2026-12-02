@@ -57,7 +57,7 @@ $('#tabs').innerHTML=TABS.map(function(t){return '<a href="#'+t[0]+'" data-tab="
 
 /* ---------- start ---------- */
 var PATH=[
- ['Days 1 to 3','Get comfortable','Files, folders, office words and email words. Then see what an integration is.',['pc','ac','em'],['a-flow'],'l-csv','Lab: CSV file checker'],
+ ['Days 1 to 3','Get comfortable','Computers, browser, cloud, files, folders, office words and email words. Then see what an integration is.',['pc','ac','em'],['a-zero-to-workday','a-flow'],'l-csv','Lab: CSV file checker'],
  ['Days 4 to 7','How integrations work','Source and target, files, schedules, full and delta, errors.',['if'],['a-sftp','a-delta','a-reconcile'],'l-recon','Lab: reconcile two lists'],
  ['Week 2','Formats and the web','CSV, XML, XPath, XSLT, JSON, SOAP, REST, HTTP status codes.',['fm'],['a-xslt','a-api-types','a-http'],'l-xpath','Lab: XPath and XSLT playground'],
  ['Week 3','Workday HR from zero','Workers, organizations, jobs, positions, history, business processes.',['hr'],['a-org-tree','a-two-jobs','a-worker-history','a-bp'],'l-time','Lab: time travel'],
@@ -72,12 +72,27 @@ function renderStart(){
     return '<div><div class="row" style="justify-content:space-between"><a href="#library" data-gopart="'+p.id+'">'+esc(p.name)+'</a><span class="note">'+k+' of '+all.length+'</span></div><div class="bar2"><i style="width:'+(all.length?Math.round(100*k/all.length):0)+'%"></i></div></div>';
   }).join('');
   root.innerHTML=
-   '<div style="display:flex;flex-direction:column;gap:10px"><span class="b lv1" style="align-self:flex-start">Plain English. Short sentences.</span><h1>Workday Integration Book</h1>'+
-   '<p class="lead">Every word you will hear in Workday integration work, explained from zero. Search any word. Watch it move. Then try it with dummy data.</p>'+
-   '<div class="row"><button class="on" id="goSearch">Search the book</button><a href="#library" class="b lv1" style="padding:9px 14px;font-size:15px;text-decoration:none">Open the Library</a><a href="#movie" class="b lv3" style="padding:9px 14px;font-size:15px;text-decoration:none">Watch the integration movie</a><a href="#animations" class="b lv3" style="padding:9px 14px;font-size:15px;text-decoration:none">More animations</a></div></div>'+
-   '<div class="grid3" style="grid-template-columns:repeat(2,minmax(0,1fr))">'+
-    [[tot,'terms explained'],[B.anims.length,'animations'],[B.playbooks.length,'fix-it playbooks'],[B.phrases.length+B.templates.length+B.checks.length,'phrases, emails, checklists']].map(function(s){return '<div class="card stat"><b>'+s[0]+'</b><span class="muted">'+s[1]+'</span></div>'}).join('')+'</div>'+
-   '<div class="card"><h2>The whole picture in 2 minutes (zero IT background needed)</h2><p class="muted" style="margin:4px 0 10px">Read these 6 cards once and every Workday meeting will suddenly make sense.</p>'+
+   '<div style="display:flex;flex-direction:column;gap:10px"><span class="b lv1" style="align-self:flex-start">Made for absolute beginners · Zero IT or computer skill needed</span><h1>Workday Integration Book</h1>'+
+   '<p class="lead">Never worked in IT, computers, or Workday before? Start right here. Every technical word is translated into everyday English—with why it exists, why not another option, what breaks if you skip it, and a real-world story.</p>'+
+   '<div class="row"><button class="on" id="goSearch">Search any word you heard</button><a href="#a-zero-to-workday" class="b lv1" style="padding:9px 14px;font-size:15px;text-decoration:none">Start from zero (60s animation)</a><button type="button" id="goStartHere">Beginner words only</button><a href="#movie" class="b lv3" style="padding:9px 14px;font-size:15px;text-decoration:none">Watch the movie</a></div></div>'+
+   '<div class="card hero-zero"><h2>Never worked with computers or IT? Read these 4 steps first</h2><p class="muted" style="margin:4px 0 12px">No jargon. Just everyday ideas. Once these 4 click, everything else in this book is easy.</p>'+
+    '<div class="grid2">'+
+     '<div class="card"><h3>Step A · Your laptop, Browser &amp; Cloud</h3><p style="margin-top:6px">You open a <b>Browser</b> (Chrome or Edge) on your laptop and log in to a <b>Website</b> (Workday)—just like online banking. Workday does not live on your laptop; it runs in the <b>Cloud</b> (big, locked computers called <b>Servers</b> owned by Workday).</p></div>'+
+     '<div class="card"><h3>Step B · Files, Folders &amp; Databases</h3><p style="margin-top:6px">A <b>File</b> is one digital sheet of paper (like a list of employees). A <b>Folder</b> holds files. A <b>Database</b> (like Workday) is a giant locked filing room where every employee has linked index cards for their name, job, manager, and pay.</p></div>'+
+     '<div class="card"><h3>Step C · Why "Integrations" exist at all</h3><p style="margin-top:6px">Your company uses <i>separate</i> software for HR (Workday), Payroll, Benefits, and IT email accounts. Those websites cannot see each other. An <b>Integration</b> is simply an automatic courier that copies data between them so humans don\'t re-type Priya\'s details 5 times.</p></div>'+
+     '<div class="card"><h3>Step D · Practice kitchen vs. real restaurant</h3><p style="margin-top:6px">Don\'t be afraid of breaking anything! Companies keep a practice copy of Workday called <b>Sandbox</b> (where you test using fake people like <b>Priya / E1001</b>) and the live system called <b>Production</b> (real employees, real pay—never touch without approval).</p></div>'+
+    '</div>'+
+    '<div class="row" style="margin-top:12px"><a href="#a-zero-to-workday" class="b lv1" style="padding:8px 12px;text-decoration:none">Watch Step A–D as an animation</a><a href="#library" data-gopart="pc" class="b" style="padding:8px 12px;text-decoration:none">Chapter 1: Computer confidence</a></div></div>'+
+   '<div class="card"><h2>Help me right now! (Pick your situation)</h2><p class="muted" style="margin:4px 0 10px">On a live call, stuck on a ticket, or hearing scary acronyms? Tap what you need right now:</p>'+
+    '<div class="grid3">'+
+     '<a class="card act-card" href="#l-tool-picker"><b>"Which Workday tool should we use?"</b><span class="note">Answer 3 easy questions -> get EIB vs Core Connector vs Studio + what to say.</span></a>'+
+     '<a class="card act-card" href="#l-cf-picker"><b>"Which Calculated Field do I need?"</b><span class="note">No coding -> get LRV, EMI, ESI, ARI, or Format Date with a dummy recipe.</span></a>'+
+     '<a class="card act-card" href="#meetings"><b>"What do I say on this call / email?"</b><span class="note">Copy-paste standup updates, "let me check" scripts, and phrase decoders.</span></a>'+
+     '<a class="card act-card" href="#a-cc-setup-ui"><b>"How does a Core Connector work?"</b><span class="note">See the 7 click-by-click steps (no coding) to build and check one.</span></a>'+
+     '<a class="card act-card" href="#a-ox-ui-walkthrough"><b>"How do we move changes to Production?"</b><span class="note">8-screen Object Transporter (OX) walkthrough—nothing changes until the last button.</span></a>'+
+     '<a class="card act-card" href="#playbooks"><b>"Something broke / a file is missing!"</b><span class="note">Calm, safe, read-only step-by-step fix-it checklists.</span></a>'+
+    '</div></div>'+
+   '<div class="card"><h2>The whole Workday picture in 2 minutes</h2><p class="muted" style="margin:4px 0 10px">How all the Workday pieces fit together as one story.</p>'+
     '<div class="grid2">'+
      '<div class="card"><h3>1. Workday = digital filing cabinet</h3><p style="margin-top:6px">Every employee, job, team, and pay record is a linked card (<b>Business Object</b>). Nothing is a flat Excel sheet—cards point to other cards. <a href="#a-object-map">Watch</a></p></div>'+
      '<div class="card"><h3>2. Integration = scheduled courier</h3><p style="margin-top:6px">An integration copies data <b>Outbound</b> (Workday to payroll/benefits/IT vendor) or <b>Inbound</b> (spreadsheet/vendor into Workday), usually on a schedule via a locked mailbox (<b>SFTP</b>). <a href="#movie">Watch movie</a></p></div>'+
@@ -85,8 +100,9 @@ function renderStart(){
      '<div class="card"><h3>4. Security = robot account + badge</h3><p style="margin-top:6px">Integrations log in as a robot (<b>ISU</b>), never a human. Permissions live on its group (<b>ISSG</b>). Blank column in output? Almost always missing ISSG permission. <a href="#a-security">Watch</a></p></div>'+
      '<div class="card"><h3>5. Tenants, Refresh &amp; OX</h3><p style="margin-top:6px"><b>Production</b> is live. <b>Sandbox</b> is the practice copy. <b>Refresh</b> copies Production <i>down</i> (wipes unsaved Sandbox work). <b>Object Transporter (OX)</b> moves tested changes <i>up</i> via <b>Customer Central</b>. <a href="#a-ox-ui-walkthrough">Watch</a></p></div>'+
      '<div class="card"><h3>6. When something breaks</h3><p style="margin-top:6px">Stay calm. Never re-run Production blindly. Open <b>Process Monitor</b>, check <b>Status</b>, <b>Messages</b>, <b>Output Files</b>, and <b>Delivery</b> separately—then follow a Playbook. <a href="#a-int-events">Watch</a></p></div>'+
-    '</div>'+
-    '<div class="row" style="margin-top:12px"><a href="#l-tool-picker" class="b lv1" style="padding:8px 12px;text-decoration:none">Which Workday tool do I pick?</a><a href="#l-cf-picker" class="b lv1" style="padding:8px 12px;text-decoration:none">Which Calculated Field do I need?</a><a href="#meetings" class="b lv3" style="padding:8px 12px;text-decoration:none">What to say in meetings</a><a href="#playbooks" class="b lv3" style="padding:8px 12px;text-decoration:none">Something broke (Playbooks)</a></div></div>'+
+    '</div></div>'+
+   '<div class="grid3" style="grid-template-columns:repeat(2,minmax(0,1fr))">'+
+    [[tot,'terms explained (don\'t memorize—just search!)'],[B.anims.length,'step-by-step animations'],[B.playbooks.length,'calm fix-it playbooks'],[B.phrases.length+B.templates.length+B.checks.length,'call scripts, phrases & checklists']].map(function(s){return '<div class="card stat"><b>'+s[0]+'</b><span class="muted">'+s[1]+'</span></div>'}).join('')+'</div>'+
    '<div class="card"><h2>How to use this book</h2><ol style="margin:10px 0 0;padding-left:22px;display:grid;gap:4px">'+
     '<li>Tap the search box at the top, or press <code>/</code>. Type any word, like PECI, FYI or 403.</li>'+
     '<li>In the Library, tap More to see an example and what it means for you.</li>'+
@@ -106,6 +122,7 @@ function renderStart(){
    '<div class="card"><h2>My progress</h2><p class="muted" style="margin:4px 0 10px">'+kn+' of '+tot+' terms ticked.</p><div class="bar2" style="margin-bottom:14px"><i style="width:'+Math.round(100*kn/Math.max(1,tot))+'%"></i></div><div class="grid2">'+pr+'</div><div class="row" style="margin-top:14px"><button id="cpProg">Copy my progress</button></div></div>'+
    '<div class="card"><h2>Honest limits</h2><p style="margin-top:8px">This book teaches ideas and common words. Workday setups differ between companies. Menu and task names change between releases, so this book names few of them. When a detail depends on your company, the card says so. Never change anything in production without your lead\'s approval. Never share real employee data, passwords or keys.</p></div>';
   $('#goSearch').onclick=function(){$('#q').focus()};
+  $('#goStartHere').onclick=function(){S.part='';S.q='';S.lv=1;S.kd='';$('#q').value='';location.hash='#library'};
   $('#cpProg').onclick=function(ev){
     var lines=['Workday Integration Book: my progress','Terms ticked: '+kn+' of '+tot];
     B.parts.forEach(function(p){var all=B.entries.filter(function(e){return e.part===p.id});lines.push('- '+p.name+': '+all.filter(function(e){return S.known.has(e.id)}).length+' of '+all.length)});
@@ -141,17 +158,19 @@ function entryHTML(e,toks){
    '<p class="m">'+hl(e.m,toks)+'</p>'+
    '<div class="more"'+(S.open?'':' hidden')+'>'+
     (e.x?'<p><b>Example</b> '+hl(e.x,toks)+'</p>':'')+
-    (e.f?'<p><b>For me</b> '+hl(e.f,toks)+'</p>':'')+
-    (e.why?'<p><b>Why use this</b> '+hl(e.why,toks)+'</p>':'')+
-    (e.alt?'<p><b>Why not another option</b> '+hl(e.alt,toks)+'</p>':'')+
-    (e.risk?'<p><b>What if we don\'t</b> '+hl(e.risk,toks)+'</p>':'')+
-    (e.scn?'<p><b>Real-world scenario</b> '+hl(e.scn,toks)+'</p>':'')+
+    (e.f?'<p><b>What this means for me</b> '+hl(e.f,toks)+'</p>':'')+
+    '<div class="rsn">'+
+      (e.why?'<p class="r-why"><b>Why use this</b> '+hl(e.why,toks)+'</p>':'')+
+      (e.alt?'<p class="r-alt"><b>Why not another option</b> '+hl(e.alt,toks)+'</p>':'')+
+      (e.risk?'<p class="r-risk"><b>What if we don\'t</b> '+hl(e.risk,toks)+'</p>':'')+
+      (e.scn?'<p class="r-scn"><b>Real-world scenario</b> '+hl(e.scn,toks)+'</p>':'')+
+    '</div>'+
     (e.d?'<ul>'+e.d.map(function(x){return '<li>'+hl(x,toks)+'</li>'}).join('')+'</ul>':'')+
     (e.aka?'<p class="note">Also called: '+esc(e.aka)+'</p>':'')+
     (rel.length?'<p class="note">See also: '+rel.map(function(r){return '<a href="#'+r.id+'">'+esc(r.term)+'</a>'}).join(', ')+'</p>':'')+
     '<div class="tags">'+e.t.map(function(t){return '<a href="#library" data-act="tag" data-tag="'+esc(t)+'">'+esc(t)+'</a>'}).join('')+'</div>'+
    '</div>'+
-   '<div class="ef"><button type="button" class="tg" data-act="more">'+(S.open?'Less':'More')+'</button>'+
+   '<div class="ef"><button type="button" class="tg" data-act="more">'+(S.open?'Hide details':'Explain simply (why, alternatives & story)')+'</button>'+
     '<label class="kn"><input type="checkbox" data-act="known"'+(kn?' checked':'')+'> I know this</label>'+
     '<a href="#'+e.id+'" data-act="link">Link</a><span class="note">'+esc(PN[e.part]||'')+'</span></div></article>';
 }
@@ -209,7 +228,7 @@ function bindLibrary(root){
       case 'clear':S.q='';$('#q').value='';libUpdate();break;
       case 'tag':ev.preventDefault();S.part='';S.q=d.tag;$('#q').value=d.tag;libUpdate();window.scrollTo(0,0);break;
       case 'more':
-        var a=t.closest('.e'),m=$('.more',a);m.hidden=!m.hidden;t.textContent=m.hidden?'More':'Less';break;
+        var a=t.closest('.e'),m=$('.more',a);m.hidden=!m.hidden;t.textContent=m.hidden?'Explain simply (why, alternatives & story)':'Hide details';break;
       case 'link':ev.preventDefault();copy(location.href.split('#')[0]+'#'+t.closest('.e').id,t);break;
     }
   });
@@ -476,7 +495,7 @@ function show(tab,focus){
     var el=document.getElementById(focus);
     if(el){
       if(el.tagName==='DETAILS')el.open=true;
-      if(el.classList.contains('e')){var mo=$('.more',el);if(mo){mo.hidden=false;var tg=$('.tg',el);if(tg)tg.textContent='Less'}}
+      if(el.classList.contains('e')){var mo=$('.more',el);if(mo){mo.hidden=false;var tg=$('.tg',el);if(tg)tg.textContent='Hide details'}}
       el.scrollIntoView({block:'start'});
       el.classList.add('flash');setTimeout(function(){el.classList.remove('flash')},2200);
     }

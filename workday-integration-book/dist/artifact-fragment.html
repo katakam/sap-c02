@@ -101,10 +101,23 @@ select,input[type=date],input[type=text]{font:inherit;font-size:15px;min-height:
 .e.known{opacity:.72}
 .eh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .eh h3{margin-right:4px}
-.e .more{display:flex;flex-direction:column;gap:6px;border-top:1px dashed var(--line);padding-top:8px;margin-top:2px}
+.e .more{display:flex;flex-direction:column;gap:8px;border-top:1px dashed var(--line);padding-top:10px;margin-top:2px}
 .e .more[hidden]{display:none}
 .e .more ul{margin:0;padding-left:20px}
 .e .more b{color:var(--accent)}
+.rsn{display:grid;gap:6px;margin-top:2px}
+.rsn p{padding:8px 10px;border-radius:8px;border-left:3px solid var(--accent);background:var(--bg);font-size:15.5px}
+.rsn p.r-why{border-left-color:var(--accent)}
+.rsn p.r-alt{border-left-color:var(--indigo)}
+.rsn p.r-alt b{color:var(--indigo)}
+.rsn p.r-risk{border-left-color:var(--coral)}
+.rsn p.r-risk b{color:var(--coral)}
+.rsn p.r-scn{border-left-color:var(--amber);background:var(--amber-bg)}
+.rsn p.r-scn b{color:var(--amber)}
+.hero-zero{border:2px solid var(--accent);background:var(--surface)}
+.act-card{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--ink);transition:border-color .15s,background .15s}
+.act-card:hover{border-color:var(--accent);background:var(--accent-soft)}
+.act-card b{color:var(--accent);font-size:16px}
 .ef{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px}
 .ef .tg{min-height:32px;font-size:14px;padding:2px 12px}
 .kn{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
@@ -235,7 +248,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <a class="brand" href="#start">Workday Integration Book</a>
     <button id="theme" type="button" aria-label="Change colour theme">Auto</button>
     <div class="sw">
-      <input id="q" type="search" placeholder="Search anything: PECI, effective date, 403, PFA" autocomplete="off" spellcheck="false" aria-label="Search the whole book">
+      <input id="q" type="search" placeholder="Type any word you heard: server, CSV, EIB, Core Connector, OX, 403" autocomplete="off" spellcheck="false" aria-label="Search the whole book">
       <div id="sr" class="sr" hidden></div>
     </div>
   </div>
@@ -1741,9 +1754,33 @@ Q({part:"hr",q:"Is 'division' the same in every company?",o:["Yes","No, it is yo
 })();
 
 /* ---- content/anims-7.js ---- */
-/* Beginner Workday Integration Animations: Calculated Fields Hops, OX & Refresh, Document Transformation, Effective vs Entry Date, Integration Events, Change Detection. */
+/* Beginner Workday Integration Animations: Absolute Zero, Calculated Fields Hops, OX & Refresh, Document Transformation, Effective vs Entry Date, Integration Events, Change Detection. */
 (function(){
 var A=BOOK.A;
+
+A({id:"a-zero-to-workday",title:"Start from absolute zero: Laptop -> Cloud -> Workday -> Integration",sum:"Zero computer or IT background? Watch this 60-second picture of what a browser, server, database, Workday, and an integration actually are.",part:"pc",tags:"absolute zero dummy computer basics laptop browser cloud server database workday integration sandbox production start here",
+nodes:[
+  ["lp","1 Your Laptop","Browser (Chrome)","gray",15,16,155,50],
+  ["wd","2 Workday Cloud","HR filing room","teal",190,16,155,50],
+  ["in","3 Integration","Auto courier","indigo",190,102,155,50],
+  ["vn","4 Other Apps","Payroll / IT / Bank","amber",15,102,155,50],
+  ["sb","5 Sandbox","Practice kitchen","teal",15,190,155,50],
+  ["pr","6 Production","Real restaurant","coral",190,190,155,50]
+],
+edges:[
+  ["e1","lp","wd",{from:"r",to:"l"}],
+  ["e2","wd","in",{from:"b",to:"t"}],
+  ["e3","in","vn",{from:"l",to:"r"}],
+  ["e4","pr","sb",{from:"l",to:"r",dash:1}]
+],
+steps:[
+  {t:"1. Your laptop just opens a Browser",p:"You do not install Workday on your laptop. You open a web browser (Chrome or Edge) and visit a secure website—just like checking your bank online.",k:"Browser = Chrome/Edge. Website = the address (URL) you open.",on:["lp"]},
+  {t:"2. Workday lives in the Cloud (Database)",p:"Workday runs on giant locked computers called Servers ('the Cloud'). Inside is a Database—think of a huge digital filing room where Priya (E1001) has linked cards for her name, job, team, and pay.",k:"Cloud = Workday's secure computers running 24/7.",d:"Priya (E1001) -> Job: Data Analyst -> Team: Data Team",on:["lp","wd"],ed:["e1"]},
+  {t:"3. Why other apps don't know about Priya",p:"Your company uses separate software for Payroll, Benefits, and IT email accounts. Those websites cannot see inside Workday by themselves.",k:"Different companies/departments use different software systems.",on:["wd","vn"]},
+  {t:"4. Integration = the automatic courier",p:"Instead of a human re-typing Priya's info into 5 websites every day, an Integration automatically packs Priya's data into a file (like CSV or XML) and delivers it on a schedule to the other system—or loads an Excel sheet INTO Workday.",k:"Outbound = leaves Workday. Inbound = goes into Workday.",d:"Nightly 02:10 -> Workday packs Priya (E1001) -> Payroll server",on:["wd","in","vn"],ed:["e2","e3"]},
+  {t:"5. Practice safely in Sandbox first",p:"Scared of breaking live payroll? That is why Sandbox exists! Sandbox is a practice copy of Workday where you build and test using fake people (Priya / E1001).",k:"Never test on real employees. Always test in Sandbox first.",on:["sb"]},
+  {t:"6. Production is the real restaurant",p:"Production holds real employees and real paychecks. Never change or re-run Production without approval. Once tested in Sandbox, changes move up safely with Object Transporter (OX).",k:"Refresh flows DOWN (Prod -> Sandbox). Migration (OX) flows UP.",on:["sb","pr"],ed:["e4"]}
+]});
 
 A({id:"a-cf-hops",title:"Calculated Fields hop-by-hop: Case to Worker to Additional Jobs",sum:"How to build a multi-hop calculated field inside-out without coding: answer 3 questions, build on Worker first, then hop from Case.",part:"rp",tags:"calculated fields lrv emi esi ari pbo rbo case worker additional jobs multi-hop inside out non programmer",
 nodes:[
@@ -2442,9 +2479,89 @@ CK({title:"First 15 minutes on any new Workday integration ticket",
 })();
 
 /* ---- content/wd-terms-deep.js ---- */
-/* Deep Workday Technical Terms (15 previously missing terms) — each with plain-English meaning, Why use this, Why not another option, What if we don't, and Real-world scenario. */
+/* Ultra-Basic Computer & IT Foundations + Deep Workday Technical Terms — each with plain-English meaning, Why use this, Why not another option, What if we don't, and Real-world scenario. */
 (function(){
 var E=BOOK.E;
+
+/* ---------- Ultra-Basic Computer & IT Foundations (pc, Start here) ---------- */
+E("pc","Browser",
+  "The program on your laptop or phone you open to visit websites—such as Google Chrome, Microsoft Edge, or Safari.",
+  "Open Chrome, type your company's Workday link, and sign in.",
+  "You do not install Workday onto your laptop—you simply open Workday inside your web browser, just like online banking.",
+  1,"g","computer basics web browser","web browser,Chrome,Edge").R({
+  why:"Lets you open Workday, email, and Jira from any company laptop without installing heavy programs.",
+  alt:"Why not an installed desktop program? Installed software has to be updated on every single laptop; a browser always opens the latest version automatically.",
+  risk:"Having Sandbox and Production open in two unmarked browser tabs is the #1 way beginners accidentally click in the wrong tenant.",
+  scn:"Before testing Priya (E1001), you open Sandbox in one Chrome tab and bookmark it as 'TEST - SANDBOX' so you never confuse it with Production."
+});
+
+E("pc","Website",
+  "A set of pages on the internet or company network that you visit in a browser using a web address (URL).",
+  "https://impl.workday.com (test) or your company's payroll portal.",
+  "Every cloud tool you hear about at work (Workday, ServiceNow, Jira, SharePoint) is simply a private website that requires a login.",
+  1,"g","computer basics web","web app,portal").R({
+  why:"Gives employees, HR, and IT one shared screen to view and update the exact same up-to-date information.",
+  alt:"Why not email Excel files around? Five people end up with five different copies of the spreadsheet.",
+  risk:"Typing the wrong web address (or clicking a fake link in an email) can land you on a phishing site or the wrong Workday tenant.",
+  scn:"Always use your company's official bookmarks or single sign-on portal to open Workday instead of clicking links in unexpected emails."
+});
+
+E("pc","Server",
+  "A powerful computer sitting in a secure, air-conditioned building (data center) that runs 24/7 to store files, run websites, or receive SFTP deliveries.",
+  "The vendor's SFTP server where Workday drops the nightly payroll file at 02:10 AM.",
+  "When someone says 'check the server' or 'the server is down', they simply mean the remote computer hosting that website or mailbox.",
+  1,"g","computer basics server it","remote server,host").R({
+  why:"Your laptop turns off when you close the lid; a server stays awake 24/7 so overnight integrations run even while everyone sleeps.",
+  alt:"Why not run integrations on your personal laptop? If your laptop sleeps or loses Wi-Fi, payroll fails.",
+  risk:"If a vendor changes their server address or SSH key without telling you, Workday's overnight delivery fails.",
+  scn:"At 02:10 AM, Workday connects to the payroll vendor's SFTP server and drops Priya's payroll file automatically."
+});
+
+E("pc","Cloud",
+  "A friendly name for running software and storing data on secure servers owned by a provider (like Workday, AWS, or Microsoft) over the internet instead of inside your office closet.",
+  "Workday is a cloud HR system—you log in through Chrome and Workday handles all servers, backups, and upgrades.",
+  "When people say 'in the cloud', just read it as 'on Workday's secure computers on the internet'.",
+  1,"g","computer basics cloud saas","SaaS,the cloud").R({
+  why:"Your company doesn't have to buy or repair physical computers, and Workday pushes new features twice a year automatically.",
+  alt:"Why not old on-premise servers inside the office? Office servers require a whole hardware team, manual upgrades, and break during power outages.",
+  risk:"Because Workday updates the cloud automatically (weekly maintenance + March/September releases), you must retest integrations in Sandbox Preview.",
+  scn:"You build a Workday Studio integration on your laptop, then deploy it so it runs 24/7 inside the Workday cloud."
+});
+
+E("pc","Database",
+  "A giant, organized, locked digital filing room where software stores millions of records (like employees, jobs, salaries, and history) so they can be searched in milliseconds.",
+  "Workday's database stores Priya (E1001), her job, her manager, and every past promotion as linked index cards.",
+  "You never open Workday's raw database directly—you read it safely through Reports, RaaS, Core Connectors, or APIs.",
+  1,"g","computer basics database data","DB,data store").R({
+  why:"Thousands of people can safely read and update records at the exact same second without corrupting files like a giant Excel sheet would.",
+  alt:"Why not keep all 50,000 employees in one Excel file? Excel crashes, loses history, and lets anyone accidentally delete a column.",
+  risk:"Because databases store linked cards (not flat tables), pulling data requires knowing which card links to which (PBO -> RBO).",
+  scn:"HR hires Priya in Workday's database; overnight, your Core Connector reads that change and sends it to the payroll system's database."
+});
+
+E("pc","Software",
+  "Any computer program or app built to do a job—from Notepad and Excel on your laptop to Workday and Payroll in the cloud.",
+  "Workday (HR software), Excel (spreadsheet software), Chrome (browser software).",
+  "Companies buy different software for different departments, which is the exact reason integrations exist: to connect them together.",
+  1,"g","computer basics software app","application,program,app").R({
+  why:"Each department picks specialized software (HR uses Workday, IT uses Active Directory, Finance uses ERP) so their team works efficiently.",
+  alt:"Why doesn't one single app do everything? No single program is best at HR, local country payroll, building badges, and travel booking all at once.",
+  risk:"When two software programs aren't connected by an integration, humans have to re-type the same data twice—creating typos and delays.",
+  scn:"Your company uses Workday software for HR and a local vendor's software for Singapore payroll; your integration bridges the two."
+});
+
+E("pc","Login / Sign in",
+  "Proving who you are to a website or system using a username, password, and usually a second code on your phone (MFA)—or for robots, an ISU + key/token.",
+  "Humans sign in with SSO + phone MFA; integrations sign in as a robot account (ISU).",
+  "Remember the golden rule: humans sign in as humans; integrations NEVER use a human login.",
+  1,"g","computer basics login security","sign in,credentials,authentication").R({
+  why:"Stops strangers from viewing private employee salaries and records who changed what in the audit trail.",
+  alt:"Why not share one team login? Shared logins violate security audits and make it impossible to tell who changed Production.",
+  risk:"Never type your password into chat, email, or a ticket—and never share MFA phone codes with anyone.",
+  scn:"When an API returns 401 Unauthorized, it means the login (password, key, or expired token) was rejected before checking permissions."
+});
+
+/* ---------- Deep Workday Technical Terms ---------- */
 
 E("tl","Workday Orchestrate",
   "Workday's visual, cloud-native workflow builder (inside Workday Extend / Integrations) that connects multiple APIs, approvals, and steps using drag-and-drop blocks instead of Eclipse-based Studio code.",
@@ -4844,7 +4961,7 @@ $('#tabs').innerHTML=TABS.map(function(t){return '<a href="#'+t[0]+'" data-tab="
 
 /* ---------- start ---------- */
 var PATH=[
- ['Days 1 to 3','Get comfortable','Files, folders, office words and email words. Then see what an integration is.',['pc','ac','em'],['a-flow'],'l-csv','Lab: CSV file checker'],
+ ['Days 1 to 3','Get comfortable','Computers, browser, cloud, files, folders, office words and email words. Then see what an integration is.',['pc','ac','em'],['a-zero-to-workday','a-flow'],'l-csv','Lab: CSV file checker'],
  ['Days 4 to 7','How integrations work','Source and target, files, schedules, full and delta, errors.',['if'],['a-sftp','a-delta','a-reconcile'],'l-recon','Lab: reconcile two lists'],
  ['Week 2','Formats and the web','CSV, XML, XPath, XSLT, JSON, SOAP, REST, HTTP status codes.',['fm'],['a-xslt','a-api-types','a-http'],'l-xpath','Lab: XPath and XSLT playground'],
  ['Week 3','Workday HR from zero','Workers, organizations, jobs, positions, history, business processes.',['hr'],['a-org-tree','a-two-jobs','a-worker-history','a-bp'],'l-time','Lab: time travel'],
@@ -4859,12 +4976,27 @@ function renderStart(){
     return '<div><div class="row" style="justify-content:space-between"><a href="#library" data-gopart="'+p.id+'">'+esc(p.name)+'</a><span class="note">'+k+' of '+all.length+'</span></div><div class="bar2"><i style="width:'+(all.length?Math.round(100*k/all.length):0)+'%"></i></div></div>';
   }).join('');
   root.innerHTML=
-   '<div style="display:flex;flex-direction:column;gap:10px"><span class="b lv1" style="align-self:flex-start">Plain English. Short sentences.</span><h1>Workday Integration Book</h1>'+
-   '<p class="lead">Every word you will hear in Workday integration work, explained from zero. Search any word. Watch it move. Then try it with dummy data.</p>'+
-   '<div class="row"><button class="on" id="goSearch">Search the book</button><a href="#library" class="b lv1" style="padding:9px 14px;font-size:15px;text-decoration:none">Open the Library</a><a href="#movie" class="b lv3" style="padding:9px 14px;font-size:15px;text-decoration:none">Watch the integration movie</a><a href="#animations" class="b lv3" style="padding:9px 14px;font-size:15px;text-decoration:none">More animations</a></div></div>'+
-   '<div class="grid3" style="grid-template-columns:repeat(2,minmax(0,1fr))">'+
-    [[tot,'terms explained'],[B.anims.length,'animations'],[B.playbooks.length,'fix-it playbooks'],[B.phrases.length+B.templates.length+B.checks.length,'phrases, emails, checklists']].map(function(s){return '<div class="card stat"><b>'+s[0]+'</b><span class="muted">'+s[1]+'</span></div>'}).join('')+'</div>'+
-   '<div class="card"><h2>The whole picture in 2 minutes (zero IT background needed)</h2><p class="muted" style="margin:4px 0 10px">Read these 6 cards once and every Workday meeting will suddenly make sense.</p>'+
+   '<div style="display:flex;flex-direction:column;gap:10px"><span class="b lv1" style="align-self:flex-start">Made for absolute beginners · Zero IT or computer skill needed</span><h1>Workday Integration Book</h1>'+
+   '<p class="lead">Never worked in IT, computers, or Workday before? Start right here. Every technical word is translated into everyday English—with why it exists, why not another option, what breaks if you skip it, and a real-world story.</p>'+
+   '<div class="row"><button class="on" id="goSearch">Search any word you heard</button><a href="#a-zero-to-workday" class="b lv1" style="padding:9px 14px;font-size:15px;text-decoration:none">Start from zero (60s animation)</a><button type="button" id="goStartHere">Beginner words only</button><a href="#movie" class="b lv3" style="padding:9px 14px;font-size:15px;text-decoration:none">Watch the movie</a></div></div>'+
+   '<div class="card hero-zero"><h2>Never worked with computers or IT? Read these 4 steps first</h2><p class="muted" style="margin:4px 0 12px">No jargon. Just everyday ideas. Once these 4 click, everything else in this book is easy.</p>'+
+    '<div class="grid2">'+
+     '<div class="card"><h3>Step A · Your laptop, Browser &amp; Cloud</h3><p style="margin-top:6px">You open a <b>Browser</b> (Chrome or Edge) on your laptop and log in to a <b>Website</b> (Workday)—just like online banking. Workday does not live on your laptop; it runs in the <b>Cloud</b> (big, locked computers called <b>Servers</b> owned by Workday).</p></div>'+
+     '<div class="card"><h3>Step B · Files, Folders &amp; Databases</h3><p style="margin-top:6px">A <b>File</b> is one digital sheet of paper (like a list of employees). A <b>Folder</b> holds files. A <b>Database</b> (like Workday) is a giant locked filing room where every employee has linked index cards for their name, job, manager, and pay.</p></div>'+
+     '<div class="card"><h3>Step C · Why "Integrations" exist at all</h3><p style="margin-top:6px">Your company uses <i>separate</i> software for HR (Workday), Payroll, Benefits, and IT email accounts. Those websites cannot see each other. An <b>Integration</b> is simply an automatic courier that copies data between them so humans don\'t re-type Priya\'s details 5 times.</p></div>'+
+     '<div class="card"><h3>Step D · Practice kitchen vs. real restaurant</h3><p style="margin-top:6px">Don\'t be afraid of breaking anything! Companies keep a practice copy of Workday called <b>Sandbox</b> (where you test using fake people like <b>Priya / E1001</b>) and the live system called <b>Production</b> (real employees, real pay—never touch without approval).</p></div>'+
+    '</div>'+
+    '<div class="row" style="margin-top:12px"><a href="#a-zero-to-workday" class="b lv1" style="padding:8px 12px;text-decoration:none">Watch Step A–D as an animation</a><a href="#library" data-gopart="pc" class="b" style="padding:8px 12px;text-decoration:none">Chapter 1: Computer confidence</a></div></div>'+
+   '<div class="card"><h2>Help me right now! (Pick your situation)</h2><p class="muted" style="margin:4px 0 10px">On a live call, stuck on a ticket, or hearing scary acronyms? Tap what you need right now:</p>'+
+    '<div class="grid3">'+
+     '<a class="card act-card" href="#l-tool-picker"><b>"Which Workday tool should we use?"</b><span class="note">Answer 3 easy questions -> get EIB vs Core Connector vs Studio + what to say.</span></a>'+
+     '<a class="card act-card" href="#l-cf-picker"><b>"Which Calculated Field do I need?"</b><span class="note">No coding -> get LRV, EMI, ESI, ARI, or Format Date with a dummy recipe.</span></a>'+
+     '<a class="card act-card" href="#meetings"><b>"What do I say on this call / email?"</b><span class="note">Copy-paste standup updates, "let me check" scripts, and phrase decoders.</span></a>'+
+     '<a class="card act-card" href="#a-cc-setup-ui"><b>"How does a Core Connector work?"</b><span class="note">See the 7 click-by-click steps (no coding) to build and check one.</span></a>'+
+     '<a class="card act-card" href="#a-ox-ui-walkthrough"><b>"How do we move changes to Production?"</b><span class="note">8-screen Object Transporter (OX) walkthrough—nothing changes until the last button.</span></a>'+
+     '<a class="card act-card" href="#playbooks"><b>"Something broke / a file is missing!"</b><span class="note">Calm, safe, read-only step-by-step fix-it checklists.</span></a>'+
+    '</div></div>'+
+   '<div class="card"><h2>The whole Workday picture in 2 minutes</h2><p class="muted" style="margin:4px 0 10px">How all the Workday pieces fit together as one story.</p>'+
     '<div class="grid2">'+
      '<div class="card"><h3>1. Workday = digital filing cabinet</h3><p style="margin-top:6px">Every employee, job, team, and pay record is a linked card (<b>Business Object</b>). Nothing is a flat Excel sheet—cards point to other cards. <a href="#a-object-map">Watch</a></p></div>'+
      '<div class="card"><h3>2. Integration = scheduled courier</h3><p style="margin-top:6px">An integration copies data <b>Outbound</b> (Workday to payroll/benefits/IT vendor) or <b>Inbound</b> (spreadsheet/vendor into Workday), usually on a schedule via a locked mailbox (<b>SFTP</b>). <a href="#movie">Watch movie</a></p></div>'+
@@ -4872,8 +5004,9 @@ function renderStart(){
      '<div class="card"><h3>4. Security = robot account + badge</h3><p style="margin-top:6px">Integrations log in as a robot (<b>ISU</b>), never a human. Permissions live on its group (<b>ISSG</b>). Blank column in output? Almost always missing ISSG permission. <a href="#a-security">Watch</a></p></div>'+
      '<div class="card"><h3>5. Tenants, Refresh &amp; OX</h3><p style="margin-top:6px"><b>Production</b> is live. <b>Sandbox</b> is the practice copy. <b>Refresh</b> copies Production <i>down</i> (wipes unsaved Sandbox work). <b>Object Transporter (OX)</b> moves tested changes <i>up</i> via <b>Customer Central</b>. <a href="#a-ox-ui-walkthrough">Watch</a></p></div>'+
      '<div class="card"><h3>6. When something breaks</h3><p style="margin-top:6px">Stay calm. Never re-run Production blindly. Open <b>Process Monitor</b>, check <b>Status</b>, <b>Messages</b>, <b>Output Files</b>, and <b>Delivery</b> separately—then follow a Playbook. <a href="#a-int-events">Watch</a></p></div>'+
-    '</div>'+
-    '<div class="row" style="margin-top:12px"><a href="#l-tool-picker" class="b lv1" style="padding:8px 12px;text-decoration:none">Which Workday tool do I pick?</a><a href="#l-cf-picker" class="b lv1" style="padding:8px 12px;text-decoration:none">Which Calculated Field do I need?</a><a href="#meetings" class="b lv3" style="padding:8px 12px;text-decoration:none">What to say in meetings</a><a href="#playbooks" class="b lv3" style="padding:8px 12px;text-decoration:none">Something broke (Playbooks)</a></div></div>'+
+    '</div></div>'+
+   '<div class="grid3" style="grid-template-columns:repeat(2,minmax(0,1fr))">'+
+    [[tot,'terms explained (don\'t memorize—just search!)'],[B.anims.length,'step-by-step animations'],[B.playbooks.length,'calm fix-it playbooks'],[B.phrases.length+B.templates.length+B.checks.length,'call scripts, phrases & checklists']].map(function(s){return '<div class="card stat"><b>'+s[0]+'</b><span class="muted">'+s[1]+'</span></div>'}).join('')+'</div>'+
    '<div class="card"><h2>How to use this book</h2><ol style="margin:10px 0 0;padding-left:22px;display:grid;gap:4px">'+
     '<li>Tap the search box at the top, or press <code>/</code>. Type any word, like PECI, FYI or 403.</li>'+
     '<li>In the Library, tap More to see an example and what it means for you.</li>'+
@@ -4893,6 +5026,7 @@ function renderStart(){
    '<div class="card"><h2>My progress</h2><p class="muted" style="margin:4px 0 10px">'+kn+' of '+tot+' terms ticked.</p><div class="bar2" style="margin-bottom:14px"><i style="width:'+Math.round(100*kn/Math.max(1,tot))+'%"></i></div><div class="grid2">'+pr+'</div><div class="row" style="margin-top:14px"><button id="cpProg">Copy my progress</button></div></div>'+
    '<div class="card"><h2>Honest limits</h2><p style="margin-top:8px">This book teaches ideas and common words. Workday setups differ between companies. Menu and task names change between releases, so this book names few of them. When a detail depends on your company, the card says so. Never change anything in production without your lead\'s approval. Never share real employee data, passwords or keys.</p></div>';
   $('#goSearch').onclick=function(){$('#q').focus()};
+  $('#goStartHere').onclick=function(){S.part='';S.q='';S.lv=1;S.kd='';$('#q').value='';location.hash='#library'};
   $('#cpProg').onclick=function(ev){
     var lines=['Workday Integration Book: my progress','Terms ticked: '+kn+' of '+tot];
     B.parts.forEach(function(p){var all=B.entries.filter(function(e){return e.part===p.id});lines.push('- '+p.name+': '+all.filter(function(e){return S.known.has(e.id)}).length+' of '+all.length)});
@@ -4928,17 +5062,19 @@ function entryHTML(e,toks){
    '<p class="m">'+hl(e.m,toks)+'</p>'+
    '<div class="more"'+(S.open?'':' hidden')+'>'+
     (e.x?'<p><b>Example</b> '+hl(e.x,toks)+'</p>':'')+
-    (e.f?'<p><b>For me</b> '+hl(e.f,toks)+'</p>':'')+
-    (e.why?'<p><b>Why use this</b> '+hl(e.why,toks)+'</p>':'')+
-    (e.alt?'<p><b>Why not another option</b> '+hl(e.alt,toks)+'</p>':'')+
-    (e.risk?'<p><b>What if we don\'t</b> '+hl(e.risk,toks)+'</p>':'')+
-    (e.scn?'<p><b>Real-world scenario</b> '+hl(e.scn,toks)+'</p>':'')+
+    (e.f?'<p><b>What this means for me</b> '+hl(e.f,toks)+'</p>':'')+
+    '<div class="rsn">'+
+      (e.why?'<p class="r-why"><b>Why use this</b> '+hl(e.why,toks)+'</p>':'')+
+      (e.alt?'<p class="r-alt"><b>Why not another option</b> '+hl(e.alt,toks)+'</p>':'')+
+      (e.risk?'<p class="r-risk"><b>What if we don\'t</b> '+hl(e.risk,toks)+'</p>':'')+
+      (e.scn?'<p class="r-scn"><b>Real-world scenario</b> '+hl(e.scn,toks)+'</p>':'')+
+    '</div>'+
     (e.d?'<ul>'+e.d.map(function(x){return '<li>'+hl(x,toks)+'</li>'}).join('')+'</ul>':'')+
     (e.aka?'<p class="note">Also called: '+esc(e.aka)+'</p>':'')+
     (rel.length?'<p class="note">See also: '+rel.map(function(r){return '<a href="#'+r.id+'">'+esc(r.term)+'</a>'}).join(', ')+'</p>':'')+
     '<div class="tags">'+e.t.map(function(t){return '<a href="#library" data-act="tag" data-tag="'+esc(t)+'">'+esc(t)+'</a>'}).join('')+'</div>'+
    '</div>'+
-   '<div class="ef"><button type="button" class="tg" data-act="more">'+(S.open?'Less':'More')+'</button>'+
+   '<div class="ef"><button type="button" class="tg" data-act="more">'+(S.open?'Hide details':'Explain simply (why, alternatives & story)')+'</button>'+
     '<label class="kn"><input type="checkbox" data-act="known"'+(kn?' checked':'')+'> I know this</label>'+
     '<a href="#'+e.id+'" data-act="link">Link</a><span class="note">'+esc(PN[e.part]||'')+'</span></div></article>';
 }
@@ -4996,7 +5132,7 @@ function bindLibrary(root){
       case 'clear':S.q='';$('#q').value='';libUpdate();break;
       case 'tag':ev.preventDefault();S.part='';S.q=d.tag;$('#q').value=d.tag;libUpdate();window.scrollTo(0,0);break;
       case 'more':
-        var a=t.closest('.e'),m=$('.more',a);m.hidden=!m.hidden;t.textContent=m.hidden?'More':'Less';break;
+        var a=t.closest('.e'),m=$('.more',a);m.hidden=!m.hidden;t.textContent=m.hidden?'Explain simply (why, alternatives & story)':'Hide details';break;
       case 'link':ev.preventDefault();copy(location.href.split('#')[0]+'#'+t.closest('.e').id,t);break;
     }
   });
@@ -5263,7 +5399,7 @@ function show(tab,focus){
     var el=document.getElementById(focus);
     if(el){
       if(el.tagName==='DETAILS')el.open=true;
-      if(el.classList.contains('e')){var mo=$('.more',el);if(mo){mo.hidden=false;var tg=$('.tg',el);if(tg)tg.textContent='Less'}}
+      if(el.classList.contains('e')){var mo=$('.more',el);if(mo){mo.hidden=false;var tg=$('.tg',el);if(tg)tg.textContent='Hide details'}}
       el.scrollIntoView({block:'start'});
       el.classList.add('flash');setTimeout(function(){el.classList.remove('flash')},2200);
     }
