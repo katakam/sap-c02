@@ -175,4 +175,32 @@ steps:[
   {t:"Frame 7 — Proceed and Start Migration",p:"Once every New and Modified row is verified, click Proceed with Migration, review the final summary, and click Start Migration. This is the first and only moment the Target Tenant changes.",k:"Excluded items saved in Manage Modified Instances cannot be re-checked in the same run.",on:["go"],ed:["e6"]},
   {t:"Frame 8 — Post-Migration Check",p:"Click View Post Migration Report (Workday keeps it for 2 years), optionally click Run Tenant Compare, then sign in to Production and spot-check INT_001_Worker_Export and CR_Active_Workers (for dummy worker Priya / E1001 in test, or safe read-only check in Prod).",k:"Save the Post Migration Report in your change ticket as deployment evidence.",d:"Post Migration Report: All objects succeeded (retained 2 years)\nOptional: Run Tenant Compare",on:["ok"],ed:["e7"]}
 ]});
+
+A({id:"a-cc-setup-ui",title:"Core Connector: Worker click-by-click setup (no coding)",sum:"See how a Core Connector is built purely with clicks: Template -> Services -> Field Attributes -> Overrides & Eligibility -> Maps -> Transaction Log -> Audit Files.",part:"tl",tags:"core connector worker click by click setup create integration system services field attributes overrides eligibility maps transaction log audit files intsys no code",
+nodes:[
+  ["cr","1 Create System","Core Connector: Worker","teal",15,16,155,50],
+  ["sv","2 Services","Personal, Position, Log","teal",190,16,155,50],
+  ["fa","3 Field Attributes","Pick exact fields","indigo",190,94,155,50],
+  ["ov","4 Overrides & Elig","Calc fields + T/F rule","amber",15,94,155,50],
+  ["mp","5 Integration Maps","Male -> M, Female -> F","amber",15,172,155,50],
+  ["tl","6 Transaction Log","Which events trigger delta","indigo",190,172,155,50],
+  ["au","7 Run & 4 Audits","Data Changes + Diagnostic","teal",95,250,170,50]
+],
+edges:[
+  ["e1","cr","sv",{from:"r",to:"l"}],
+  ["e2","sv","fa",{from:"b",to:"t"}],
+  ["e3","fa","ov",{from:"l",to:"r"}],
+  ["e4","ov","mp",{from:"b",to:"t"}],
+  ["e5","mp","tl",{from:"r",to:"l"}],
+  ["e6","tl","au",{from:"b",to:"t"}]
+],
+steps:[
+  {t:"Step 1 — Create Integration System",p:"Run Create Integration System, name it (e.g. INT_001_Worker_Export), and pick Cloud Connect for HCM > Core Connector: Worker. Later, jump straight back to it by typing intsys:INT_001 in the search bar.",k:"Core Connectors are Workday-maintained templates—you flip switches instead of coding.",on:["cr"]},
+  {t:"Step 2 — Configure Integration Services",p:"Check the data sections you need (Personal, Status, Position, Compensation, Transaction Log). Need a custom field? Click + under Custom Integration Services -> Create Integration Field Override Service.",k:"Only enabled data sections appear on the next screen.",on:["sv"],ed:["e1"]},
+  {t:"Step 3 — Configure Integration Field Attributes",p:"Open Related Actions -> Integration System -> Configure Integration Field Attributes and enable only the exact fields the vendor asked for.",k:"Keep the output lean so the integration runs fast.",on:["fa"],ed:["e2"]},
+  {t:"Step 4 — Field Overrides & Eligibility",p:"Open Configure Integration Field Overrides. Plug a Worker True/False Calculated Field into Eligibility (who is in scope) and attach any custom Calculated Fields.",k:"Eligibility = True includes Priya (E1001); False skips the worker.",d:"Eligibility: CF_TF_Singapore_Employee\nDept_Code: CF_LRV_Dept_Code",on:["ov"],ed:["e3"]},
+  {t:"Step 5 — Maintain Integration Maps",p:"Open Maintain Integration Maps to translate Workday values into vendor codes right inside Workday—faster and cleaner than putting mappings in XSLT.",k:"You can also add custom maps for your Field Overrides.",d:"Gender Map:\nMale -> M\nFemale -> F\nNot Declared -> Other",on:["mp"],ed:["e4"]},
+  {t:"Step 6 — Configure Integration Transaction Log",p:"Choose which Business Processes or Transaction Types trigger delta change detection. If unsure, leave events included! Watch out: indirect changes (like Job Classification or Manager org roles) are NOT picked up by Transaction Log.",k:"Indirect changes need a full diff extract.",on:["tl"],ed:["e5"]},
+  {t:"Step 7 — Launch, check 4 Audit Files, and add DT if needed",p:"Run Launch/Schedule Integration in Sandbox. Open Output Files: check DATA CHANGES AUDIT (readable output) and DIAGNOSTIC AUDIT (errors). If the vendor wants CSV instead of XML, pair with Document Transformation (DT).",k:"4 Audit Files: DATA CHANGES AUDIT, DIAGNOSTIC AUDIT, SCHEMA XSD, MESSAGES AUDIT.",on:["au"],ed:["e6"]}
+]});
 })();

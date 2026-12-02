@@ -22,6 +22,8 @@ B.L({id:'l-xmljson',title:'XML and JSON basics: check and convert',desc:'Type or
 
 B.L({id:'l-cf-picker',title:'Which Calculated Field do I need?',desc:'Answer 3 plain-English questions (no programming). Get the exact Workday Calculated Field, why it fits, and a step-by-step dummy-data recipe.',tags:'calculated field lrv emi esi ari evaluate expression true false format date concatenate substring pbo rbo case worker additional jobs'});
 
+B.L({id:'l-tool-picker',title:'Which Workday integration tool do I pick?',desc:'EIB, Core Connector, Document Transformation, RaaS, or Studio? Answer 3 plain-English questions and get the exact tool plus what to say in a meeting.',tags:'eib core connector document transformation studio raas api pick tool which tool outbound inbound delta'});
+
 var BUILD={};
 
 /* ---------- csv ---------- */
@@ -828,6 +830,83 @@ BUILD['l-cf-picker']=function(el){
   shp.onchange=function(){fillGoals();paint()};
   pbo.onchange=paint;gol.onchange=paint;
   pre.value='0';pre.onchange();
+};
+
+/* ---------- workday integration tool picker ---------- */
+BUILD['l-tool-picker']=function(el){
+  el.innerHTML=
+    '<p class="muted">Not sure whether to say EIB, Core Connector, or Studio in a meeting? Answer 3 plain-English questions below.</p>'+
+    '<div class="card" style="display:grid;gap:10px">'+
+      '<div><b>1. Which direction is the data moving?</b><div class="row" style="margin-top:6px"><select id="tpDir">'+
+        '<option value="out">Outbound (Workday sends data OUT to a vendor)</option>'+
+        '<option value="in">Inbound (Load a spreadsheet or vendor file INTO Workday)</option>'+
+        '<option value="api">Real-time / on-demand lookup (another app calls Workday)</option>'+
+      '</select></div></div>'+
+      '<div><b>2. How complex is the job?</b><div class="row" style="margin-top:6px"><select id="tpCpx">'+
+        '<option value="simple">Simple: 1 report or 1 Excel upload, full file or one-time load</option>'+
+        '<option value="delta">Standard ongoing HR/Payroll feed needing Change Detection (deltas)</option>'+
+        '<option value="complex">Complex: multiple data sources, heavy branching logic, or multiple API calls</option>'+
+      '</select></div></div>'+
+      '<div><b>3. Does the vendor require a custom file shape (CSV, pipe, fixed-width)?</b><div class="row" style="margin-top:6px"><select id="tpFmt">'+
+        '<option value="no">No — standard CSV/XML/JSON or Excel template is fine</option>'+
+        '<option value="yes">Yes — strict vendor CSV, pipe-delimited, or fixed-width layout</option>'+
+      '</select></div></div>'+
+    '</div>'+
+    '<div id="tpAns" class="card"></div>'+
+    '<div class="card wide"><h4>At-a-glance comparison (zero jargon)</h4><table class="tbl">'+
+      '<tr><th>Tool</th><th>Everyday analogy</th><th>Best for</th></tr>'+
+      '<tr><td><b>Outbound EIB</b></td><td>Simple lunch box (1 source)</td><td>Simple scheduled report export to SFTP</td></tr>'+
+      '<tr><td><b>Inbound EIB</b></td><td>Bulk Excel uploader</td><td>Mass-updating salaries, cost centers, or hires from Excel</td></tr>'+
+      '<tr><td><b>Core Connector</b></td><td>Ready-made bridge with switches</td><td>Ongoing Worker/Payroll/Benefits feeds with Change Detection</td></tr>'+
+      '<tr><td><b>Core Connector + DT</b></td><td>Bridge + shape-shifter (XSLT)</td><td>Core Connector XML reshaped into vendor CSV/fixed-width</td></tr>'+
+      '<tr><td><b>RaaS / WWS API</b></td><td>Live drive-through window</td><td>Another app pulls a custom report or calls REST/SOAP on demand</td></tr>'+
+      '<tr><td><b>Workday Studio</b></td><td>Custom-built kitchen (code)</td><td>Complex multi-source, multi-step logic no template can handle</td></tr>'+
+    '</table></div>';
+  var d=$('#tpDir',el),c=$('#tpCpx',el),f=$('#tpFmt',el),ans=$('#tpAns',el);
+  function paint(){
+    var dir=d.value,cpx=c.value,fmt=f.value,tool='',why='',say='',link='#a-eib-out',linkTxt='Watch Outbound EIB';
+    if(cpx==='complex'){
+      tool='Workday Studio';
+      why='When you need multiple data sources, complex error handling, or chained web service calls, EIB and Core Connectors hit their limits—Studio handles custom assemblies in the Workday cloud.';
+      say='Because this needs multi-source logic that a single EIB or Core Connector cannot cover, Workday Studio is the right fit. Let\'s confirm the exact spec and error-handling rules first.';
+      link='#a-studio';linkTxt='Watch Workday Studio';
+    }else if(dir==='in'){
+      tool='Inbound EIB';
+      why='Inbound EIB uses Workday\'s Web Service Spreadsheet Template so you can bulk-load data safely after testing in Sandbox (with Validate Only and a low Load Error Limit).';
+      say='Since this is a spreadsheet load into Workday, an Inbound EIB is the cleanest option. We\'ll test it in Sandbox with Validate Only first and confirm Reference IDs before touching Production.';
+      link='#a-eib-in';linkTxt='Watch Inbound EIB';
+    }else if(dir==='api'){
+      tool='Report as a Service (RaaS) or Workday Web Services (REST / SOAP)';
+      why='Another system can pull a web-service-enabled Custom Report directly via URL (RaaS, up to 2 GB) or call Workday SOAP/REST operations on demand.';
+      say='For on-demand pulls, we can expose a Custom Report as RaaS (or use Workday Web Services) with a dedicated ISU and least-privilege ISSG.';
+      link='#a-api-types';linkTxt='Watch SOAP and REST';
+    }else if(cpx==='delta'){
+      if(fmt==='yes'){
+        tool='Core Connector + Document Transformation (DT / XSLT)';
+        why='Core Connector gives you built-in Change Detection (Transaction Log), Eligibility, Integration Maps, and Field Overrides—then Document Transformation converts Workday XML into the vendor\'s exact CSV or fixed-width layout.';
+        say='Since we need delta change detection and a strict vendor file format, let\'s use Core Connector: Worker with Field Overrides and Integration Maps, paired with Document Transformation (XSLT) for the final CSV.';
+        link='#a-cc-setup-ui';linkTxt='Watch Core Connector setup';
+      }else{
+        tool='Core Connector (e.g., Core Connector: Worker)';
+        why='Core Connector is Workday-maintained, needs zero coding, and includes built-in Change Detection, Eligibility, Maps, and Field Overrides.';
+        say='A Core Connector is ideal here—we get built-in Change Detection, Eligibility, and Integration Maps without writing custom code.';
+        link='#a-cc-setup-ui';linkTxt='Watch Core Connector setup';
+      }
+    }else{
+      tool=fmt==='yes'?'Outbound EIB (with Custom Report + XSLT transform)':'Outbound EIB (with Custom Report)';
+      why='For a simple 1-source outbound export without delta change detection, an Outbound EIB reading a web-service-enabled Custom Report is the fastest tool to build and support.';
+      say='Since this is a straightforward 1-source export, an Outbound EIB on a web-service-enabled Custom Report is the simplest and fastest choice.';
+      link='#a-eib-out';linkTxt='Watch Outbound EIB';
+    }
+    ans.innerHTML='<p class="note">Recommended Workday tool</p><h3 style="margin-top:4px">'+esc(tool)+'</h3>'+
+      '<p style="margin-top:6px"><b>Why:</b> '+esc(why)+'</p>'+
+      '<p style="margin-top:6px"><b>What to say in the meeting:</b></p>'+
+      '<p class="card" style="margin:6px 0;font-style:italic">"'+esc(say)+'"</p>'+
+      '<div class="row"><button type="button" id="tpCopy">Copy reply</button><a class="b lv3" href="'+link+'">'+esc(linkTxt)+'</a></div>';
+    $('#tpCopy',ans).onclick=function(ev){window.copyText(say,ev.target)};
+  }
+  d.onchange=c.onchange=f.onchange=paint;
+  paint();
 };
 
 /* ---------- shell ---------- */
