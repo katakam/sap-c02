@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Workday Integration Book</title>
-<meta name="description" content="A plain-English, searchable book for Workday integration work: office words, HR basics, payroll, tools, data formats, security, delivery and support.">
+<title>Workday Integration Notes</title>
+<meta name="description" content="Plain-English, bite-sized notes for Workday integrations, reports, calculated fields, SFTP, Control-M, and everyday IT—tap any technical word for an instant hint.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 /* Workday Integration Book. One calm column. Teal marks structure, amber marks data. */
@@ -245,16 +245,38 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .mv-chip[data-k=teal]{border-color:var(--accent)}.mv-chip[data-k=amber]{border-color:var(--amber)}.mv-chip[data-k=coral]{border-color:var(--coral)}.mv-chip[data-k=indigo]{border-color:var(--indigo)}
 .mv-hint{margin:0}
 
+/* inline plain-English term hints (tap or hover any technical word) */
+.gt{display:inline;font:inherit;color:inherit;background:none;border:0;border-bottom:2px dotted var(--accent);border-radius:2px;padding:0 1px;min-height:0;cursor:help;line-height:inherit}
+.gt:hover,.gt:focus-visible{background:var(--accent-soft);color:var(--ink)}
+.hints-off .gt{border-bottom-color:transparent;cursor:inherit;pointer-events:none}
+.gt-pop{position:fixed;z-index:90;max-width:min(360px,calc(100vw - 24px));background:var(--surface);border:2px solid var(--accent);border-radius:12px;padding:12px 14px;box-shadow:0 12px 32px rgba(0,0,0,.18);font-size:15px;line-height:1.45}
+.gt-pop[hidden]{display:none}
+.gt-pop .gt-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.gt-pop .gt-h b{font:700 16px var(--f-display);color:var(--accent)}
+.gt-pop .gt-x{min-height:26px;padding:0 8px;font-size:14px;border-radius:6px}
+.gt-pop .gt-a{margin-top:6px;padding:6px 8px;border-radius:8px;background:var(--amber-bg);font-size:14px}
+.gt-pop .gt-f{margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px}
+
+/* curiosity spark card & calm start accordions */
+.curio{border:2px dashed var(--amber);background:var(--surface)}
+.curio .curio-q{font:700 19px var(--f-display);color:var(--ink);margin:6px 0}
+.curio .curio-a{margin:6px 0 10px}
+details.fold{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+details.fold>summary{padding:14px 16px;font:700 18px var(--f-display);color:var(--ink)}
+details.fold .foldb{padding:0 16px 16px;display:flex;flex-direction:column;gap:12px}
+#hintsBtn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}
+
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="wrap bar">
-    <a class="brand" href="#start">Workday Integration Book</a>
+    <a class="brand" href="#start">Workday Integration Notes</a>
+    <button id="hintsBtn" type="button" aria-label="Toggle inline plain-English hints" title="Tap any underlined technical word for an instant plain-English explanation">Hints: ON</button>
     <button id="theme" type="button" aria-label="Change colour theme">Auto</button>
     <div class="sw">
-      <input id="q" type="search" placeholder="Type any word you heard: server, CSV, EIB, Core Connector, OX, 403" autocomplete="off" spellcheck="false" aria-label="Search the whole book">
+      <input id="q" type="search" placeholder="Search any word: SFTP, LRV, RBO, Control-M, OX, blank column..." autocomplete="off" spellcheck="false" aria-label="Search all notes">
       <div id="sr" class="sr" hidden></div>
     </div>
   </div>
@@ -272,8 +294,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <section id="v-quiz" class="view" hidden></section>
 </main>
 <footer class="wrap foot">
-  <p>A learning aid, not official Workday documentation. All names and data are dummy. Setup differs in every company, so verify details in your own tenant and with your team.</p>
-  <p style="margin-top:6px"><a href="https://github.com/katakam/sap-c02/tree/main/workday-integration-book" target="_blank" rel="noopener">GitHub repository</a> · <a href="dist/workday-integration-book.html" download>Offline single-file book (HTML)</a></p>
+  <p>Friendly learning &amp; desk reference notes, not official Workday documentation. All names and data are dummy (Priya / E1001). Always verify details in your own Sandbox tenant first.</p>
+  <p style="margin-top:6px"><a href="https://github.com/katakam/sap-c02/tree/main/workday-integration-book" target="_blank" rel="noopener">GitHub repository</a> · <a href="REPORT-BUILDING-WORKFLOW.md" target="_blank" rel="noopener">Report &amp; CF Guide (MD)</a> · <a href="SFTP-CONTROLM-WORKDAY-ERRORS.md" target="_blank" rel="noopener">SFTP &amp; Control-M Errors (MD)</a> · <a href="dist/workday-integration-book.html" download>Offline single-file notes (HTML)</a></p>
 </footer>
 <script>
 /* ---- assets/book.js ---- */
@@ -5602,7 +5624,7 @@ function related(e){
   return out;
 }
 
-/* theme */
+/* theme & inline plain-English hints toggle */
 var themeBtn=$('#theme'),themes=['auto','light','dark'];
 function applyTheme(t){
   var r=document.documentElement;
@@ -5611,6 +5633,130 @@ function applyTheme(t){
 }
 applyTheme(store.get('theme','auto'));
 themeBtn.onclick=function(){var t=themes[(themes.indexOf(store.get('theme','auto'))+1)%3];store.set('theme',t);applyTheme(t)};
+
+var hintsBtn=$('#hintsBtn'),hintsOn=store.get('hints',true);
+function applyHints(on){
+  hintsOn=!!on;
+  document.documentElement.classList.toggle('hints-off',!hintsOn);
+  if(hintsBtn){hintsBtn.textContent=hintsOn?'Hints: ON':'Hints: OFF';hintsBtn.classList.toggle('on',hintsOn)}
+}
+applyHints(hintsOn);
+if(hintsBtn)hintsBtn.onclick=function(){store.set('hints',!hintsOn);applyHints(!hintsOn);if(hintsOn)annotateDOM($('#v-'+cur))};
+
+/* ---------- inline plain-English term annotator ---------- */
+var GLOSS={
+  'PBO':['Primary Business Object — the main starting card of your report (1 row = 1 of these).','Think of it as the main folder tab you open first (like Worker or Case).','Primary Business Object'],
+  'RBO':['Related Business Object — a linked card attached to your main card (like Manager or Dependents).','Like a sticky note clipped onto Priya\'s folder pointing to her Manager\'s folder.','Business Object Details'],
+  'LRV':['Lookup Related Value — steps across a 1-to-1 link and brings back 1 field.','Walking next door to Priya\'s 1 Manager and grabbing their email.','Lookup Related Value'],
+  'ESI':['Extract Single Instance — picks ONE single winner (latest, earliest, 1st) from a multi-row list.','Sorting Priya\'s pay stubs newest-first and pulling ONLY the top one.','Extract Single Instance'],
+  'EMI':['Extract Multi-Instance — filters a multi-row list to keep only matching rows.','Keeping only Priya\'s ACTIVE extra jobs from her list of jobs.','Extract Multi-Instance'],
+  'ARI':['Aggregate Related Instances — turns a multi-row list into ONE number (Count, Sum, Min, Max).','Counting how many active dependents are listed on Priya\'s card.','Aggregate Related Instances'],
+  'RaaS':['Report as a Service — turns a Workday Custom Report into a live web link other apps can pull.','Like a live drive-through window serving fresh report data on demand.','RaaS'],
+  'EIB':['Enterprise Interface Builder — Workday\'s no-code tool for simple 1-source exports or bulk Excel uploads.','Outbound EIB = simple export; Inbound EIB = safe bulk Excel uploader.','EIB'],
+  'ISU':['Integration System User — a robot Workday login account used by integrations (never a human!).','So the nightly job doesn\'t break when an employee goes on leave or changes teams.','ISU'],
+  'ISSG':['Integration System Security Group — the permission badge attached to an ISU robot account.','Blank column in your report? 9 times out of 10, the ISSG badge is missing access!','ISSG'],
+  'SFTP':['SSH File Transfer Protocol — a locked courier tunnel (Port 22) that moves files between servers.','The armored truck moving your file safely across the internet.','SFTP From Zero'],
+  'FTPS':['FTP over SSL/TLS (ports 21/990) — a DIFFERENT protocol from SFTP!','Mixing up FTPS and SFTP is a classic setup error—Workday usually uses SFTP on Port 22.','SFTP From Zero'],
+  'PGP':['Pretty Good Privacy — locks the file ITSELF so nobody can read it while sitting on SFTP.','SFTP is the armored truck; PGP is the locked steel envelope inside it.','SFTP Encryption vs. PGP'],
+  'SSH':['Secure Shell — the encrypted handshake technology that powers SFTP on Port 22.','Like a secret handshake + locked tunnel between two computers.','SFTP Host Key'],
+  'Port 22':['The standard network "door number" used by SFTP/SSH servers.','If a firewall blocks Port 22, your transfer times out.','SFTP From Zero'],
+  'Host Key':['The SFTP server\'s digital ID badge proving you are talking to the real server.','If the vendor rebuilds their server, this badge changes and your job blocks until re-approved.','SFTP Host Key'],
+  'Control-M':['BMC Control-M — an enterprise job scheduler that watches for files, moves them, and runs batch jobs in order.','The air-traffic controller sitting between Workday, SFTP, and downstream bank/payroll apps.','BMC Control-M'],
+  'MFT':['Managed File Transfer — Control-M\'s built-in plugin that sends/receives files over SFTP.','Handles SFTP connections, archiving, and File Watcher rules automatically.','BMC Control-M'],
+  'OSCOMPSTAT':['The numeric exit code Control-M gets when a job finishes (0 = OK, 7 = File Watcher timeout, 137 = out of memory).','Think of it as the job\'s final report card number.','Control-M Job Statuses'],
+  'Sysout':['The live text log ("Job Output") produced by a Control-M job.','ALWAYS read Sysout first before ever clicking Rerun!','Control-M Job Statuses'],
+  'File Watcher':['A Control-M job (ctmfw) that waits for a file to arrive on SFTP and stop growing before triggering the next step.','Prevents picking up a half-written 0-byte file!','Control-M Job Statuses'],
+  'Wait Condition':['Control-M status (blue) meaning the job is waiting for an earlier upstream job to finish OK first.','Right-click -> Pre-reqs to see which upstream job failed or is late.','Control-M Job Statuses'],
+  'OX':['Object Transporter — Workday\'s safe tool in Customer Central to move tested config UP from Sandbox to Production.','Moves only your chosen package through 4 read-only safety gates.','OX 4-Stage'],
+  'Customer Central':['A separate Workday management tenant where Object Transporter (OX) lives and runs.','You don\'t run OX inside Sandbox—you log into Customer Central to move changes up.','Customer Central'],
+  'Sandbox':['Your practice copy of Workday where you build and test using fake people like Priya (E1001).','Practice kitchen—safe to learn and test without touching real paychecks!','Tenant refresh'],
+  'Production':['Your live Workday tenant with real employees and real paychecks.','Real restaurant—never change or re-run without lead approval!','Tenant refresh'],
+  'Core Connector':['Workday\'s ready-made integration bridge with built-in Change Detection, Eligibility, and Maps (no coding!).','Flip switches instead of writing custom code.','Core Connector'],
+  'Document Transformation':['Reshapes a Core Connector\'s nested Workday XML into the exact CSV or fixed-width file a vendor wants (using XSLT).','The shape-shifter sitting right after a Core Connector.','Document Transformation'],
+  'XSLT':['A rules file that transforms XML into CSV, pipe-delimited text, or another XML layout.','Like a recipe that turns Workday\'s nested data into a flat vendor table.','XSLT'],
+  'XML':['Structured text using <tags> (like <EmployeeID>E1001</EmployeeID>) that preserves nested lists cleanly.','Workday\'s native file language behind the scenes.','XML'],
+  'CSV':['Comma-Separated Values — a plain-text table where commas separate columns.','Careful: opening a CSV directly in Excel can strip leading zeros like 00123 -> 123!','CSV'],
+  'JSON':['JavaScript Object Notation — lightweight key:value text format popular with modern web APIs.','Looks like {"id":"E1001","name":"Priya"}.','JSON'],
+  'API':['Application Programming Interface — a structured menu letting two apps talk directly without manual files.','Like ordering from a restaurant menu instead of walking into the kitchen.','API'],
+  'REST':['A modern, lightweight web API style using simple URLs and JSON.','Clean and fast for on-demand app-to-app calls.','REST'],
+  'SOAP':['A strict XML-based web service style used by classic Workday Web Services (WWS).','Strict envelope format—very common inside Workday Studio and Inbound EIBs.','SOAP'],
+  'Reference ID':['A human-readable unique code (like SG-HQ or CC-400) that identifies a Workday object across tenants.','OX matches objects between Sandbox and Production using Reference IDs!','Reference ID'],
+  'WID':['Workday ID — a long 32-character internal code Workday auto-generates for every single object.','Unique per tenant—never hardcode a WID if a Reference ID exists!','WID'],
+  'Process Monitor':['Workday\'s live dashboard showing every currently running, queued, and recent background process.','Great for spotting stuck jobs or checking Import Web Services.','Where to Find Integration Errors'],
+  'Integration Events':['Your #1 daily Workday report to search past and failed integration runs, Messages, and Output Files.','Start here every morning when an integration fails!','Where to Find Integration Errors'],
+  'Use Temp File':['A Workday SFTP checkbox that uploads a .tmp file first and renames it.','If you see SFTP "Write error" (Status 3), unchecking this often fixes it instantly!','SFTP Common Errors'],
+  'Authorized Usage':['A Workday setting on every field showing where it is allowed to be used ("Default Areas" = everywhere).','Check this if a field mysteriously disappears from your Calculated Field picker!','Report Fields Report'],
+  'UTF-8':['The universal text encoding that keeps accented and international names (like José) from turning into garbled symbols.','Always choose UTF-8 for integration text files.','UTF-8'],
+  'PII':['Personally Identifiable Information — private employee data like national IDs, home addresses, and salaries.','Never paste real PII into chat or tickets—always use dummy Priya (E1001)!','PII'],
+  'PECI':['Payroll Effective Change Interface — Workday\'s specialized connector that sends effective-dated payroll changes.','Tracks retro/backdated pay changes automatically for payroll vendors.','PECI']
+};
+var GLOSS_KEYS=Object.keys(GLOSS).sort(function(a,b){return b.length-a.length});
+var GLOSS_RE=new RegExp('\\b('+GLOSS_KEYS.map(function(k){return k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}).join('|')+')\\b','g');
+
+var gtPop=document.createElement('div');
+gtPop.className='gt-pop';gtPop.hidden=true;gtPop.setAttribute('role','dialog');gtPop.setAttribute('aria-label','Plain-English hint');
+document.body.appendChild(gtPop);
+
+function showHint(btn){
+  var k=btn.dataset.gt,g=GLOSS[k];if(!g)return;
+  gtPop.innerHTML='<div class="gt-h"><b>'+esc(k)+'</b><button type="button" class="gt-x" aria-label="Close">×</button></div>'+
+    '<p>'+esc(g[0])+'</p>'+
+    '<div class="gt-a"><b>Think of it like:</b> '+esc(g[1])+'</div>'+
+    '<div class="gt-f"><span class="note">Tap outside to close</span><a href="#library" data-gtgo="'+esc(g[2]||k)+'">Open full note →</a></div>';
+  gtPop.hidden=false;
+  var r=btn.getBoundingClientRect(),pw=gtPop.offsetWidth||340,ph=gtPop.offsetHeight||150;
+  var left=Math.max(12,Math.min(window.innerWidth-pw-12,r.left));
+  var top=(r.bottom+8+ph<window.innerHeight)?(r.bottom+8):Math.max(12,r.top-ph-8);
+  gtPop.style.left=left+'px';gtPop.style.top=top+'px';
+}
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest('button.gt');
+  if(b){ev.stopPropagation();showHint(b);return}
+  var go=ev.target.closest('[data-gtgo]');
+  if(go){ev.preventDefault();gtPop.hidden=true;S.part='';S.lv=0;S.kd='';S.q=go.dataset.gtgo;$('#q').value=S.q;location.hash='#library';if(cur==='library')libUpdate();return}
+  if(ev.target.closest('.gt-x')||!ev.target.closest('.gt-pop'))gtPop.hidden=true;
+});
+document.addEventListener('keydown',function(ev){if(ev.key==='Escape')gtPop.hidden=true});
+
+function annotateDOM(root){
+  if(!root||!hintsOn)return;
+  var SKIP=/^(A|BUTTON|CODE|PRE|INPUT|SELECT|TEXTAREA|SCRIPT|STYLE|H1|H2|H3|H4|SUMMARY|MARK|OPTION|SVG)$/;
+  var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null,false);
+  var nodes=[],n;
+  while((n=walker.nextNode())){
+    if(!n.nodeValue||n.nodeValue.length<2)continue;
+    var p=n.parentNode,bad=false;
+    while(p&&p!==root){
+      if(SKIP.test(p.nodeName)||(p.classList&&(p.classList.contains('gt')||p.classList.contains('gt-pop')||p.classList.contains('b')))){bad=true;break}
+      p=p.parentNode;
+    }
+    if(!bad&&GLOSS_RE.test(n.nodeValue))nodes.push(n);
+    GLOSS_RE.lastIndex=0;
+  }
+  var blockSeen=new WeakMap();
+  nodes.forEach(function(tn){
+    var blk=tn.parentElement?tn.parentElement.closest('p,li,td,div.card,article'):null;
+    var seen=blk?(blockSeen.get(blk)||{}):{};
+    if(blk&&!blockSeen.has(blk))blockSeen.set(blk,seen);
+    var txt=tn.nodeValue,last=0,m,changed=false,frag=document.createDocumentFragment();
+    GLOSS_RE.lastIndex=0;
+    while((m=GLOSS_RE.exec(txt))){
+      var word=m[0];
+      if(!GLOSS[word]||seen[word])continue;
+      seen[word]=1;changed=true;
+      if(m.index>last)frag.appendChild(document.createTextNode(txt.slice(last,m.index)));
+      var btn=document.createElement('button');
+      btn.type='button';btn.className='gt';btn.dataset.gt=word;btn.textContent=word;
+      btn.title=GLOSS[word][0];
+      frag.appendChild(btn);
+      last=m.index+word.length;
+    }
+    if(changed){
+      if(last<txt.length)frag.appendChild(document.createTextNode(txt.slice(last)));
+      tn.parentNode.replaceChild(frag,tn);
+    }
+  });
+}
 
 /* tabs */
 $('#tabs').innerHTML=TABS.map(function(t){return '<a href="#'+t[0]+'" data-tab="'+t[0]+'">'+t[1]+'</a>'}).join('');
@@ -5625,6 +5771,18 @@ var PATH=[
  ['Week 5','Payroll','Business objects payroll needs, PECI, cut-off, retro, reconciliation.',['py'],['a-payroll-flow','a-payroll-objects','a-backdated'],'l-dates','Lab: dates and time zones'],
  ['Week 6','Security, delivery, support','Access, privacy, Object Transporter (OX), project stages, testing, incidents, root cause.',['sc','dl'],['a-security','a-ox-migration','a-ox-ui-walkthrough','a-int-events','a-lifecycle','a-environments','a-troubleshoot'],'','Then: Playbooks and Meetings']
 ];
+var CURIOS=[
+  ['Why does a GREEN "Completed" Workday report sometimes have blank columns?','Because Workday hides fields instead of crashing when a security badge (ISSG) is missing! If you see blanks, check "View Security for Securable Item" and run "Activate Pending Security Policy Changes".','#l-error-decoder','Open Error Decoder'],
+  ['Why do teams use BOTH SFTP and PGP on the same payroll file?','SFTP is the armored truck protecting the file while it travels on Port 22. PGP is a locked steel envelope around the file itself so nobody can peek at Priya\'s salary while it sits in the SFTP folder!','#a-sftp-controlm-errors','Watch 60s Error Hunt'],
+  ['Why can\'t LRV hop across a list like Payroll Results or Additional Jobs?','Because LRV only knows how to walk to ONE card (1-to-1). If a worker has 12 pay stubs, Workday doesn\'t know which one you want! Use ESI first to pick ONE winner, then LRV works like magic.','#l-report-hunter','Open Report Field Hunter'],
+  ['What is the 60-second trick to stop hunting through 4,000 Workday fields?','Open ONE test person (like Priya E1001) -> Related Actions (...) -> Reporting -> Report Fields and Values -> press Ctrl+F and search the exact value you see on screen!','#a-report-hunting','Watch Field Hunting'],
+  ['Why does opening a CSV in Excel secretly break employee IDs?','Excel tries to be "helpful" and turns 00123 into 123 and swaps day/month in dates! Always check CSVs in a plain text editor or our CSV Checker Lab first.','#l-csv','Try CSV Checker Lab'],
+  ['What happens if you click Rerun on a "Completed with Errors" Inbound EIB?','Danger! On Inbound EIBs, Workday ALREADY loaded the 197 valid rows and only skipped the 3 bad rows. Reloading the whole file duplicates the good rows—fix and load ONLY the 3 failed rows!','#l-error-decoder','Open Error Decoder'],
+  ['Why does Workday SFTP sometimes fail with "Write error" even when login works?','Because the "Use Temp File" checkbox tries to upload a .tmp file and rename it. Many vendor SFTP folders forbid renames! Unchecking "Use Temp File" often fixes it in 10 seconds.','#l-error-decoder','Decode SFTP Errors'],
+  ['Do you ALWAYS need a Calculated Field to show an RBO column on an Advanced Report?','No! Advanced Reports reach 1 hop deep (PBO -> RBO) directly—just pick the RBO in the report\'s Business Object column. Save Calculated Fields for 2+ hops or 1:M lists!','#l-report-hunter','Plan Your RBO Hops']
+];
+var curioIdx=Math.floor(Math.random()*CURIOS.length);
+
 function renderStart(){
   var root=$('#v-start'),tot=B.entries.length,kn=S.known.size;
   var pr=B.parts.map(function(p){
@@ -5632,59 +5790,67 @@ function renderStart(){
     return '<div><div class="row" style="justify-content:space-between"><a href="#library" data-gopart="'+p.id+'">'+esc(p.name)+'</a><span class="note">'+k+' of '+all.length+'</span></div><div class="bar2"><i style="width:'+(all.length?Math.round(100*k/all.length):0)+'%"></i></div></div>';
   }).join('');
   root.innerHTML=
-   '<div style="display:flex;flex-direction:column;gap:10px"><span class="b lv1" style="align-self:flex-start">Made for absolute beginners · Zero IT or computer skill needed</span><h1>Workday Integration Book</h1>'+
-   '<p class="lead">Never worked in IT, computers, or Workday before? Start right here. Every technical word is translated into everyday English—with why it exists, why not another option, what breaks if you skip it, and a real-world story.</p>'+
-   '<div class="row"><button class="on" id="goSearch">Search any word you heard</button><a href="#a-zero-to-workday" class="b lv1" style="padding:9px 14px;font-size:15px;text-decoration:none">Start from zero (60s animation)</a><button type="button" id="goStartHere">Beginner words only</button><a href="#movie" class="b lv3" style="padding:9px 14px;font-size:15px;text-decoration:none">Watch the movie</a></div></div>'+
-   '<div class="card hero-zero"><h2>Never worked with computers or IT? Read these 4 steps first</h2><p class="muted" style="margin:4px 0 12px">No jargon. Just everyday ideas. Once these 4 click, everything else in this book is easy.</p>'+
-    '<div class="grid2">'+
-     '<div class="card"><h3>Step A · Your laptop, Browser &amp; Cloud</h3><p style="margin-top:6px">You open a <b>Browser</b> (Chrome or Edge) on your laptop and log in to a <b>Website</b> (Workday)—just like online banking. Workday does not live on your laptop; it runs in the <b>Cloud</b> (big, locked computers called <b>Servers</b> owned by Workday).</p></div>'+
-     '<div class="card"><h3>Step B · Files, Folders &amp; Databases</h3><p style="margin-top:6px">A <b>File</b> is one digital sheet of paper (like a list of employees). A <b>Folder</b> holds files. A <b>Database</b> (like Workday) is a giant locked filing room where every employee has linked index cards for their name, job, manager, and pay.</p></div>'+
-     '<div class="card"><h3>Step C · Why "Integrations" exist at all</h3><p style="margin-top:6px">Your company uses <i>separate</i> software for HR (Workday), Payroll, Benefits, and IT email accounts. Those websites cannot see each other. An <b>Integration</b> is simply an automatic courier that copies data between them so humans don\'t re-type Priya\'s details 5 times.</p></div>'+
-     '<div class="card"><h3>Step D · Practice kitchen vs. real restaurant</h3><p style="margin-top:6px">Don\'t be afraid of breaking anything! Companies keep a practice copy of Workday called <b>Sandbox</b> (where you test using fake people like <b>Priya / E1001</b>) and the live system called <b>Production</b> (real employees, real pay—never touch without approval).</p></div>'+
-    '</div>'+
-    '<div class="row" style="margin-top:12px"><a href="#a-zero-to-workday" class="b lv1" style="padding:8px 12px;text-decoration:none">Watch Step A–D as an animation</a><a href="#library" data-gopart="pc" class="b" style="padding:8px 12px;text-decoration:none">Chapter 1: Computer confidence</a></div></div>'+
-   '<div class="card"><h2>Help me right now! (Pick your situation)</h2><p class="muted" style="margin:4px 0 10px">On a live call, stuck on a ticket, or hearing scary acronyms? Tap what you need right now:</p>'+
+   '<div style="display:flex;flex-direction:column;gap:10px"><span class="b lv1" style="align-self:flex-start">Desk notes for non-IT beginners · Tap any dotted word for an instant hint</span><h1>Workday Integration Notes</h1>'+
+   '<p class="lead">No long textbook walls. Flip straight to what you are building or debugging right now—and tap any underlined technical word (like SFTP, LRV, RBO, or Control-M) for a 1-second plain-English hint without losing your place.</p>'+
+   '<div class="row"><button class="on" id="goSearch">Search any word</button><a href="#a-zero-to-workday" class="b lv1" style="padding:9px 14px;font-size:15px;text-decoration:none">60s: Start from zero</a><a href="#l-report-hunter" class="b lv3" style="padding:9px 14px;font-size:15px;text-decoration:none">Build a Report</a><a href="#l-error-decoder" class="b k-c" style="padding:9px 14px;font-size:15px;text-decoration:none">Decode an Error</a></div></div>'+
+   '<div class="card hero-zero"><h2>What are you doing right now?</h2><p class="muted" style="margin:4px 0 12px">Pick your exact task to jump straight to a quick, bite-sized guide:</p>'+
     '<div class="grid3">'+
-     '<a class="card act-card" href="#l-tool-picker"><b>"Which Workday tool should we use?"</b><span class="note">Answer 3 easy questions -> get EIB vs Core Connector vs Studio + what to say.</span></a>'+
-     '<a class="card act-card" href="#l-cf-picker"><b>"Which Calculated Field do I need?"</b><span class="note">No coding -> get LRV, EMI, ESI, ARI, or Format Date with a dummy recipe.</span></a>'+
-     '<a class="card act-card" href="#meetings"><b>"What do I say on this call / email?"</b><span class="note">Copy-paste standup updates, "let me check" scripts, and phrase decoders.</span></a>'+
-     '<a class="card act-card" href="#a-cc-setup-ui"><b>"How does a Core Connector work?"</b><span class="note">See the 7 click-by-click steps (no coding) to build and check one.</span></a>'+
-     '<a class="card act-card" href="#a-ox-ui-walkthrough"><b>"How do we move changes to Production?"</b><span class="note">8-screen Object Transporter (OX) walkthrough—nothing changes until the last button.</span></a>'+
-     '<a class="card act-card" href="#playbooks"><b>"Something broke / a file is missing!"</b><span class="note">Calm, safe, read-only step-by-step fix-it checklists.</span></a>'+
+     '<a class="card act-card" href="#l-report-hunter"><b>1. Building a Report / Hunting Fields</b><span class="note">PBO -> RBO -> RBO without going in circles + 60s Ctrl+F shortcut.</span></a>'+
+     '<a class="card act-card" href="#l-cf-picker"><b>2. Picking a Calculated Field</b><span class="note">3 easy questions -> LRV, ESI, EMI, ARI, True/False, or Format Date.</span></a>'+
+     '<a class="card act-card" href="#l-error-decoder"><b>3. Something Broke! (SFTP / Control-M / Workday)</b><span class="note">Pick the error -> plain-English meaning, exact fix &amp; copyable ticket note.</span></a>'+
+     '<a class="card act-card" href="#l-tool-picker"><b>4. Which Workday Tool Should We Use?</b><span class="note">EIB vs Core Connector vs Studio + exact words to say in a meeting.</span></a>'+
+     '<a class="card act-card" href="#a-ox-ui-walkthrough"><b>5. Moving Changes to Production (OX)</b><span class="note">8 calm steps—nothing changes in Production until the very last button.</span></a>'+
+     '<a class="card act-card" href="#meetings"><b>6. Confusing Email or Call?</b><span class="note">Copy-paste standup updates, calm "let me check" scripts &amp; phrase decoder.</span></a>'+
     '</div></div>'+
-   '<div class="card"><h2>The whole Workday picture in 2 minutes</h2><p class="muted" style="margin:4px 0 10px">How all the Workday pieces fit together as one story.</p>'+
+   '<div class="card curio" id="curioBox"></div>'+
+   '<details class="fold" open><summary>New to IT or computers? 4 everyday ideas (1-minute read)</summary><div class="foldb">'+
     '<div class="grid2">'+
-     '<div class="card"><h3>1. Workday = digital filing cabinet</h3><p style="margin-top:6px">Every employee, job, team, and pay record is a linked card (<b>Business Object</b>). Nothing is a flat Excel sheet—cards point to other cards. <a href="#a-object-map">Watch</a></p></div>'+
-     '<div class="card"><h3>2. Integration = scheduled courier</h3><p style="margin-top:6px">An integration copies data <b>Outbound</b> (Workday to payroll/benefits/IT vendor) or <b>Inbound</b> (spreadsheet/vendor into Workday), usually on a schedule via a locked mailbox (<b>SFTP</b>). <a href="#movie">Watch movie</a></p></div>'+
-     '<div class="card"><h3>3. The 4 tools you hear every day</h3><p style="margin-top:6px"><b>Report / RaaS</b> = the list. <b>EIB</b> = simple spreadsheet load or 1-source export. <b>Core Connector</b> = ready-made bridge with switches &amp; change detection (+ <b>DT/XSLT</b> to turn XML into CSV). <b>Studio</b> = custom code for complex jobs. <a href="#l-tool-picker">Tool picker</a></p></div>'+
-     '<div class="card"><h3>4. Security = robot account + badge</h3><p style="margin-top:6px">Integrations log in as a robot (<b>ISU</b>), never a human. Permissions live on its group (<b>ISSG</b>). Blank column in output? Almost always missing ISSG permission. <a href="#a-security">Watch</a></p></div>'+
-     '<div class="card"><h3>5. Tenants, Refresh &amp; OX</h3><p style="margin-top:6px"><b>Production</b> is live. <b>Sandbox</b> is the practice copy. <b>Refresh</b> copies Production <i>down</i> (wipes unsaved Sandbox work). <b>Object Transporter (OX)</b> moves tested changes <i>up</i> via <b>Customer Central</b>. <a href="#a-ox-ui-walkthrough">Watch</a></p></div>'+
-     '<div class="card"><h3>6. When something breaks</h3><p style="margin-top:6px">Stay calm. Never re-run Production blindly. Open <b>Process Monitor</b>, check <b>Status</b>, <b>Messages</b>, <b>Output Files</b>, and <b>Delivery</b> separately—then follow a Playbook. <a href="#a-int-events">Watch</a></p></div>'+
-    '</div></div>'+
-   '<div class="grid3" style="grid-template-columns:repeat(2,minmax(0,1fr))">'+
-    [[tot,'terms explained (don\'t memorize—just search!)'],[B.anims.length,'step-by-step animations'],[B.playbooks.length,'calm fix-it playbooks'],[B.phrases.length+B.templates.length+B.checks.length,'call scripts, phrases & checklists']].map(function(s){return '<div class="card stat"><b>'+s[0]+'</b><span class="muted">'+s[1]+'</span></div>'}).join('')+'</div>'+
-   '<div class="card"><h2>How to use this book</h2><ol style="margin:10px 0 0;padding-left:22px;display:grid;gap:4px">'+
-    '<li>Tap the search box at the top, or press <code>/</code>. Type any word, like PECI, FYI or 403.</li>'+
-    '<li>In the Library, tap More to see an example and what it means for you.</li>'+
-    '<li>Tick "I know this". The book saves your progress in this browser only.</li>'+
-    '<li>Watch the animation before you read a hard part.</li>'+
-    '<li>Something broke? Open Playbooks. Confusing email? Open Meetings and email.</li>'+
-    '<li>Try the Labs. They run in your browser. Use dummy data only.</li></ol></div>'+
-   '<div class="grid2"><div class="card"><h3>Three kinds of words</h3><p style="margin-top:8px"><span class="b">General IT</span> works everywhere.</p><p style="margin-top:6px"><span class="b k-w">Workday</span> belongs to Workday.</p><p style="margin-top:6px"><span class="b k-c">Depends on company</span> means your company chose it. Ask your lead.</p></div>'+
-   '<div class="card"><h3>Three levels</h3><p style="margin-top:8px"><span class="b lv1">Start here</span> learn these first.</p><p style="margin-top:6px"><span class="b">Core</span> you will use these every week.</p><p style="margin-top:6px"><span class="b lv3">Deeper</span> learn these when you meet them.</p></div></div>'+
-   '<div><h2>A six-week path</h2><p class="muted" style="margin-top:4px">One stage at a time. Do the lab at the end of each stage.</p></div>'+
-   '<div class="grid2">'+PATH.map(function(s){
+     '<div class="card"><h3>A · Laptop, Browser &amp; Cloud</h3><p style="margin-top:6px">You open Chrome/Edge and log in to Workday—just like online banking. Workday runs in the <b>Cloud</b> (big locked computers owned by Workday).</p></div>'+
+     '<div class="card"><h3>B · Files, Folders &amp; Databases</h3><p style="margin-top:6px">A <b>File</b> is one digital sheet (like a CSV). A <b>Database</b> (Workday) is a giant filing room where Priya (E1001) has linked index cards for her job, manager, and pay.</p></div>'+
+     '<div class="card"><h3>C · Why Integrations exist</h3><p style="margin-top:6px">HR (Workday), Payroll, and IT are separate apps. An <b>Integration</b> is an automatic courier that copies data between them via SFTP or an API so nobody re-types Priya 5 times.</p></div>'+
+     '<div class="card"><h3>D · Practice kitchen vs. Real restaurant</h3><p style="margin-top:6px">Test safely in Sandbox with dummy people (Priya / E1001). Never touch Production (real paychecks) without your lead\'s approval!</p></div>'+
+    '</div>'+
+    '<div class="row"><a href="#a-zero-to-workday" class="b lv1" style="padding:8px 12px;text-decoration:none">Watch A–D as a 60s animation</a><button type="button" id="goStartHere">Show beginner words only</button><a href="#movie" class="b lv3" style="padding:8px 12px;text-decoration:none">Watch the 2-min movie</a></div>'+
+   '</div></details>'+
+   '<details class="fold"><summary>The whole Workday picture in 6 bite-sized cards</summary><div class="foldb">'+
+    '<div class="grid2">'+
+     '<div class="card"><h3>1. Workday = linked index cards</h3><p style="margin-top:6px">Every worker, job, team, and pay record is a linked card (PBO and RBO). <a href="#a-object-map">Watch</a></p></div>'+
+     '<div class="card"><h3>2. Integration = scheduled courier</h3><p style="margin-top:6px">Copies data Outbound or Inbound via SFTP (+ PGP envelope) and Control-M. <a href="#a-sftp-controlm-errors">Watch</a></p></div>'+
+     '<div class="card"><h3>3. The 4 tools you hear daily</h3><p style="margin-top:6px">RaaS = live report. EIB = simple export/Excel load. Core Connector + Document Transformation = ready-made delta feed. Studio = custom code. <a href="#l-tool-picker">Tool picker</a></p></div>'+
+     '<div class="card"><h3>4. Security = robot + badge</h3><p style="margin-top:6px">Integrations log in as an ISU robot with an ISSG permission badge. Blank column? Usually missing ISSG access! <a href="#a-security">Watch</a></p></div>'+
+     '<div class="card"><h3>5. Refresh vs. OX</h3><p style="margin-top:6px">Refresh copies Production <i>down</i> to Sandbox. OX moves tested changes <i>up</i> via Customer Central. <a href="#a-ox-ui-walkthrough">Watch</a></p></div>'+
+     '<div class="card"><h3>6. When something breaks</h3><p style="margin-top:6px">Stay calm! Check Integration Events, Process Monitor, SFTP, and Control-M Sysout left-to-right. <a href="#l-error-decoder">Error decoder</a></p></div>'+
+    '</div>'+
+   '</div></details>'+
+   '<details class="fold"><summary>6-week learning path (optional—go at your own pace)</summary><div class="foldb">'+
+    '<div class="grid2">'+PATH.map(function(s){
       return '<div class="card" style="display:flex;flex-direction:column;gap:8px"><span class="tag note">'+s[0]+'</span><h3>'+s[1]+'</h3><p class="muted">'+s[2]+'</p>'+
        '<div class="chips">'+s[3].map(function(p){return '<a class="b" href="#library" data-gopart="'+p+'">'+esc(PN[p]||p)+'</a>'}).join('')+'</div>'+
        '<div class="chips">'+s[4].map(function(a){var x=B.anims.filter(function(z){return z.id===a})[0];return x?'<a class="b lv3" href="#'+a+'">'+esc(x.title)+'</a>':''}).join('')+'</div>'+
        (s[5]?'<a href="#'+s[5]+'">'+esc(s[6])+'</a>':'<span class="note">'+esc(s[6])+'</span>')+'</div>';
     }).join('')+'</div>'+
-   '<div class="card"><h2>My progress</h2><p class="muted" style="margin:4px 0 10px">'+kn+' of '+tot+' terms ticked.</p><div class="bar2" style="margin-bottom:14px"><i style="width:'+Math.round(100*kn/Math.max(1,tot))+'%"></i></div><div class="grid2">'+pr+'</div><div class="row" style="margin-top:14px"><button id="cpProg">Copy my progress</button></div></div>'+
-   '<div class="card"><h2>Honest limits</h2><p style="margin-top:8px">This book teaches ideas and common words. Workday setups differ between companies. Menu and task names change between releases, so this book names few of them. When a detail depends on your company, the card says so. Never change anything in production without your lead\'s approval. Never share real employee data, passwords or keys.</p></div>';
+   '</div></details>'+
+   '<details class="fold"><summary>My progress ('+kn+' of '+tot+' notes ticked) &amp; quick stats</summary><div class="foldb">'+
+    '<div class="grid3" style="grid-template-columns:repeat(2,minmax(0,1fr))">'+
+     [[tot,'bite-sized notes (search, don\'t memorize!)'],[B.anims.length,'step-by-step animations'],[B.playbooks.length,'calm fix-it playbooks'],[B.quiz.length,'quick self-check quiz questions']].map(function(s){return '<div class="card stat"><b>'+s[0]+'</b><span class="muted">'+s[1]+'</span></div>'}).join('')+'</div>'+
+    '<div class="bar2"><i style="width:'+Math.round(100*kn/Math.max(1,tot))+'%"></i></div><div class="grid2">'+pr+'</div>'+
+    '<div class="row"><button id="cpProg">Copy my progress</button></div>'+
+   '</div></details>';
+
+  function paintCurio(){
+    var c=CURIOS[curioIdx%CURIOS.length],box=$('#curioBox',root);
+    box.innerHTML='<span class="b k-w">30-Second Curiosity Spark ('+((curioIdx%CURIOS.length)+1)+' of '+CURIOS.length+')</span>'+
+      '<div class="curio-q">'+esc(c[0])+'</div>'+
+      '<p class="curio-a">'+esc(c[1])+'</p>'+
+      '<div class="row"><button type="button" class="on" id="nextCurio">Spark another curiosity →</button><a class="b lv3" style="padding:7px 12px;text-decoration:none" href="'+c[2]+'">'+esc(c[3])+'</a></div>';
+    $('#nextCurio',box).onclick=function(){curioIdx=(curioIdx+1)%CURIOS.length;paintCurio()};
+    annotateDOM(box);
+  }
+  paintCurio();
   $('#goSearch').onclick=function(){$('#q').focus()};
   $('#goStartHere').onclick=function(){S.part='';S.q='';S.lv=1;S.kd='';$('#q').value='';location.hash='#library'};
   $('#cpProg').onclick=function(ev){
-    var lines=['Workday Integration Book: my progress','Terms ticked: '+kn+' of '+tot];
+    var lines=['Workday Integration Notes: my progress','Notes ticked: '+kn+' of '+tot];
     B.parts.forEach(function(p){var all=B.entries.filter(function(e){return e.part===p.id});lines.push('- '+p.name+': '+all.filter(function(e){return S.known.has(e.id)}).length+' of '+all.length)});
     var jr=store.get('jd',{}),n=B.jd.length,s=0;B.jd.forEach(function(j){s+=(jr[j.id]||0)});
     lines.push('Job map self-rating: '+Math.round(100*s/Math.max(1,3*n))+'%');
@@ -5772,6 +5938,7 @@ function libUpdate(){
   });
   if(!list.length)html='<div class="card"><p>No term matches. Try a shorter word, or clear the filters.</p></div>';
   $('#libList').innerHTML=html;
+  annotateDOM($('#libList'));
 }
 function bindLibrary(root){
   root.addEventListener('click',function(ev){
@@ -6051,6 +6218,8 @@ function show(tab,focus){
     renderLibrary();
   }else if(tab==='start'){renderStart()}
   else if(!rendered[tab]){R[tab]();rendered[tab]=1}
+  gtPop.hidden=true;
+  annotateDOM($('#v-'+tab));
   if(focus){
     var el=document.getElementById(focus);
     if(el){
@@ -6074,6 +6243,9 @@ function route(){
   show(tab,focus);
 }
 B.buildIndex();
+document.addEventListener('toggle',function(ev){
+  if(ev.target&&ev.target.open)setTimeout(function(){annotateDOM(ev.target)},0);
+},true);
 window.addEventListener('hashchange',route);
 route();
 })();

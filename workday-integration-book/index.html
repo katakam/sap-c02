@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Workday Integration Book</title>
-<meta name="description" content="A plain-English, searchable book for Workday integration work: office words, HR basics, payroll, tools, data formats, security, delivery and support.">
+<title>Workday Integration Notes</title>
+<meta name="description" content="Plain-English, bite-sized notes for Workday integrations, reports, calculated fields, SFTP, Control-M, and everyday IT—tap any technical word for an instant hint.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -12,10 +12,11 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="wrap bar">
-    <a class="brand" href="#start">Workday Integration Book</a>
+    <a class="brand" href="#start">Workday Integration Notes</a>
+    <button id="hintsBtn" type="button" aria-label="Toggle inline plain-English hints" title="Tap any underlined technical word for an instant plain-English explanation">Hints: ON</button>
     <button id="theme" type="button" aria-label="Change colour theme">Auto</button>
     <div class="sw">
-      <input id="q" type="search" placeholder="Type any word you heard: server, CSV, EIB, Core Connector, OX, 403" autocomplete="off" spellcheck="false" aria-label="Search the whole book">
+      <input id="q" type="search" placeholder="Search any word: SFTP, LRV, RBO, Control-M, OX, blank column..." autocomplete="off" spellcheck="false" aria-label="Search all notes">
       <div id="sr" class="sr" hidden></div>
     </div>
   </div>
@@ -33,8 +34,8 @@
   <section id="v-quiz" class="view" hidden></section>
 </main>
 <footer class="wrap foot">
-  <p>A learning aid, not official Workday documentation. All names and data are dummy. Setup differs in every company, so verify details in your own tenant and with your team.</p>
-  <p style="margin-top:6px"><a href="https://github.com/katakam/sap-c02/tree/main/workday-integration-book" target="_blank" rel="noopener">GitHub repository</a> · <a href="dist/workday-integration-book.html" download>Offline single-file book (HTML)</a></p>
+  <p>Friendly learning &amp; desk reference notes, not official Workday documentation. All names and data are dummy (Priya / E1001). Always verify details in your own Sandbox tenant first.</p>
+  <p style="margin-top:6px"><a href="https://github.com/katakam/sap-c02/tree/main/workday-integration-book" target="_blank" rel="noopener">GitHub repository</a> · <a href="REPORT-BUILDING-WORKFLOW.md" target="_blank" rel="noopener">Report &amp; CF Guide (MD)</a> · <a href="SFTP-CONTROLM-WORKDAY-ERRORS.md" target="_blank" rel="noopener">SFTP &amp; Control-M Errors (MD)</a> · <a href="dist/workday-integration-book.html" download>Offline single-file notes (HTML)</a></p>
 </footer>
 <script src="assets/book.js"></script>
 <script src="content/parts.js"></script>

@@ -235,3 +235,24 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .mv-chip{padding:4px 10px;border-radius:999px;font-weight:700;font-size:15px;border:2px solid var(--gray);background:var(--surface)}
 .mv-chip[data-k=teal]{border-color:var(--accent)}.mv-chip[data-k=amber]{border-color:var(--amber)}.mv-chip[data-k=coral]{border-color:var(--coral)}.mv-chip[data-k=indigo]{border-color:var(--indigo)}
 .mv-hint{margin:0}
+
+/* inline plain-English term hints (tap or hover any technical word) */
+.gt{display:inline;font:inherit;color:inherit;background:none;border:0;border-bottom:2px dotted var(--accent);border-radius:2px;padding:0 1px;min-height:0;cursor:help;line-height:inherit}
+.gt:hover,.gt:focus-visible{background:var(--accent-soft);color:var(--ink)}
+.hints-off .gt{border-bottom-color:transparent;cursor:inherit;pointer-events:none}
+.gt-pop{position:fixed;z-index:90;max-width:min(360px,calc(100vw - 24px));background:var(--surface);border:2px solid var(--accent);border-radius:12px;padding:12px 14px;box-shadow:0 12px 32px rgba(0,0,0,.18);font-size:15px;line-height:1.45}
+.gt-pop[hidden]{display:none}
+.gt-pop .gt-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.gt-pop .gt-h b{font:700 16px var(--f-display);color:var(--accent)}
+.gt-pop .gt-x{min-height:26px;padding:0 8px;font-size:14px;border-radius:6px}
+.gt-pop .gt-a{margin-top:6px;padding:6px 8px;border-radius:8px;background:var(--amber-bg);font-size:14px}
+.gt-pop .gt-f{margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px}
+
+/* curiosity spark card & calm start accordions */
+.curio{border:2px dashed var(--amber);background:var(--surface)}
+.curio .curio-q{font:700 19px var(--f-display);color:var(--ink);margin:6px 0}
+.curio .curio-a{margin:6px 0 10px}
+details.fold{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+details.fold>summary{padding:14px 16px;font:700 18px var(--f-display);color:var(--ink)}
+details.fold .foldb{padding:0 16px 16px;display:flex;flex-direction:column;gap:12px}
+#hintsBtn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}
