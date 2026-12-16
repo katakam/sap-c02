@@ -12,6 +12,7 @@ This folder holds your deduplicated, content-organized Workday reference library
 - `05-security/` — Security Config Guide, Configurable Security Fundamentals
 - `06-compensation-absence-talent/` — Advanced Compensation, Compensation Framework, Absence Management Config, Talent & Performance Config
 - `07-finance-and-sessions/` — Finance EIB/Functional transcripts, Customer Invoice Event sample workbook, Education Training Catalog
+- `08-control-m-and-sftp/` — BMC Control-M, Managed File Transfer (MFT/AFT), Job Statuses, Exit Codes (`OSCOMPSTAT`), and SFTP Troubleshooting Reference
 
 ## How Antigravity Queries These Files
 Instead of loading huge PDFs directly into context, Antigravity uses the helper script:

@@ -43,6 +43,8 @@ ALIASES = {
     "finance-session-05": "07-finance-and-sessions/Workday-Finance-Session-05-Transcript.txt",
     "functional-transcript": "07-finance-and-sessions/Workday-Functional-2026-05-13-Transcript.txt",
     "training-catalog": "07-finance-and-sessions/Workday-Education-Training-Catalog-2018.pdf",
+    # 08-control-m-and-sftp
+    "control-m-sftp": "08-control-m-and-sftp/Control-M-MFT-and-SFTP-Operations-Reference.txt",
 }
 
 def find_kb_dir(explicit=None):

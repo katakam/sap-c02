@@ -24,6 +24,8 @@ B.L({id:'l-cf-picker',title:'Which Calculated Field do I need?',desc:'Answer 3 p
 
 B.L({id:'l-report-hunter',title:'Report Field Hunter & RBO Hop Planner',desc:'Building a Workday report and lost in PBO -> RBO -> RBO? Pick your report type and hop shape to get the exact X-ray shortcut, whether you even need a CF, and the inside-out build order.',tags:'report building field hunting pbo rbo multi-hop business object details report fields and values lrv esi emi ari advanced matrix simple'});
 
+B.L({id:'l-error-decoder',title:'SFTP, Control-M & Workday Error Decoder',desc:'Pick an SFTP, Control-M, or Workday Integration Event error to see what it indicates in plain English, where to check first, how to resolve it, and a ready-to-copy escalation note.',tags:'sftp control-m controlm mft workday integration events error decoder timeout auth fail host key temp file oscompstat wait condition completed with errors blank columns'});
+
 B.L({id:'l-tool-picker',title:'Which Workday integration tool do I pick?',desc:'EIB, Core Connector, Document Transformation, RaaS, or Studio? Answer 3 plain-English questions and get the exact tool plus what to say in a meeting.',tags:'eib core connector document transformation studio raas api pick tool which tool outbound inbound delta'});
 
 var BUILD={};
@@ -1048,6 +1050,148 @@ BUILD['l-report-hunter']=function(el){
   }
   rpt.onchange=hop.onchange=act.onchange=paint;
   paint();
+};
+
+/* ---------- sftp, control-m & workday error decoder ---------- */
+BUILD['l-error-decoder']=function(el){
+  var DATA={
+    sftp:[
+      {k:'timeout',l:'Connection timed out / Connection reset / Closed by foreign host',
+        ind:'Firewall is blocking Port 22 (Workday or Control-M IP is not allowlisted), the SFTP server is down, or target SSH hit its MaxStartups limit.',
+        where:'Workday: Integration Event -> Sub-Processes -> Delivery -> Messages. Control-M: Monitoring -> Output (Sysout) & ctmaft.log.',
+        fix:['Confirm exact hostname and Port 22 (not FTPS port 21/990).','Verify Workday or Control-M egress IPs are allowlisted on the firewall.','Ask server/vendor admin to check sshd status and MaxStartups limit.'],
+        who:'Network/Firewall team or Vendor SFTP admin',
+        msg:'Hi team, our SFTP transfer to <host>:22 failed with Connection Timed Out / Reset at <timestamp>. Could you verify our egress IP is allowlisted on port 22 and that the SFTP service is up?'},
+      {k:'auth',l:'Auth fail / Permission denied (publickey) / Login failed',
+        ind:'Wrong username, expired password, locked SFTP account, wrong SSH Private Key, or unsupported key format (e.g., PuTTY .ppk instead of SSH2/PEM).',
+        where:'Workday: Delivery/Retrieval Transport settings. Control-M: Connection Profile in CCM + Agent host sftp -i key -vvv user@host.',
+        fix:['Confirm with vendor that the SFTP account is not locked or expired.','For SSH keys: convert to PEM/SSH2 (ssh-keygen -p -m PEM -f key) and set chmod 600 owned by the Control-M Agent user.','Verify Sandbox refresh did not overwrite test credentials with Production ones.'],
+        who:'Vendor SFTP admin or Control-M / Integration admin',
+        msg:'Hi team, SFTP login for user <user> on <host> failed with Auth Fail at <timestamp>. Could you check if the account is locked/expired or if the SSH public key on file matches ours?'},
+      {k:'hostkey',l:'Host key verification failed / Mismatched RSA fingerprint',
+        ind:'The remote SFTP server was rebuilt or rotated its SSH Host Key—your client blocked the connection to prevent spoofing.',
+        where:'Control-M: CCM -> Agent -> MFT Settings -> Authorize SSH Host. Workday: SFTP Transport SSH Host Key.',
+        fix:['FIRST confirm with the vendor that they intentionally rotated/rebuilt the server key.','Get their official new fingerprint.','Re-authorize the SSH host in Control-M CCM (or update in Workday) and retest.'],
+        who:'Vendor SFTP admin (to confirm key change) + Control-M / Workday admin',
+        msg:'Hi team, we hit Host Key Verification Failed connecting to <host> at <timestamp>. Did you recently rotate the SFTP server host key? Please confirm the new SHA256 fingerprint so we can re-authorize it.'},
+      {k:'algo',l:'Algorithm negotiation fail (jschProposal vs serverProposal)',
+        ind:'Target SFTP server disabled older ssh-rsa ciphers and requires modern algorithms (like rsa-sha2-512) not enabled in your MFT/client config.',
+        where:'Control-M Agent: $CONTROLM/cm/AFT/data/aft_configurable.properties & ctmaft.log (debug level 4/5).',
+        fix:['Check Control-M MFT version (9.0.21+ / Java 17 recommended).','Back up and update com.bmc.aft.configurable.sftp.Signatures in aft_configurable.properties to include rsa-sha2-512, rsa-sha2-256, ssh-ed25519.','Restart MFT container and retest.'],
+        who:'Control-M Admin / Infrastructure team',
+        msg:'Hi team, Control-M MFT failed with Algorithm Negotiation Fail connecting to <host> (server requires modern rsa-sha2-512/256). Could we align the allowed SFTP signatures in aft_configurable.properties?'},
+      {k:'nofile',l:'No such file (SFTP Status 2)',
+        ind:'File has not arrived yet, wrong directory path (relative vs full path), capitalization mismatch, or bad wildcard.',
+        where:'Check upstream Workday Integration Events first, then verify the exact path on SFTP.',
+        fix:['Use the FULL directory path starting with / (and trailing / if needed).','Check exact uppercase/lowercase filename (Linux SFTP is case-sensitive).','In Workday retrieval, use only * and ? wildcards and NEVER start a pattern with *.'],
+        who:'Upstream sender team (Workday or Vendor)',
+        msg:'Hi team, our job failed with SFTP No Such File (Status 2) looking for <pattern> in <full_path> at <timestamp>. Could you confirm if the file was delivered and verify the exact folder path and filename?'},
+      {k:'perm',l:'Permission denied (SFTP Status 3) / Write error',
+        ind:'SFTP user is read-only or lacks rename/delete permission—very commonly triggered by Workday\'s "Use Temp File" writing .tmp and trying to rename it!',
+        where:'Workday: Delivery/Retrieval Integration Service -> "Use Temp File" checkbox. SFTP server folder permissions.',
+        fix:['In Workday Delivery/Retrieval settings, UNCHECK "Use Temp File" if the server forbids renames or immediately moves uploaded files.','Ask the SFTP admin to grant write, rename, and delete permissions on the target folder.'],
+        who:'Workday Integration admin (Use Temp File) or SFTP server admin',
+        msg:'Hi team, SFTP upload to <full_path> failed with Permission Denied / Write Error (Status 3). Could you confirm user <user> has write and rename permissions on this folder (or if temp-file rename is blocked)?'},
+      {k:'partial',l:'0-Byte or Half-Written (Truncated) File / PGP Decryption Failed',
+        ind:'File was grabbed while still being written, remote disk is full (Status 4), or wrong/expired PGP key was used.',
+        where:'SFTP file size & timestamp; Control-M File Watcher stability settings; Workday PGP Public/Private Key expiry.',
+        fix:['In Control-M File Watcher, enable Minimum File Size + File Stable wait (15-30 seconds).','For PGP errors: confirm Vendor Public Key (Outbound) or Workday Private Key (Inbound) is active and not expired.'],
+        who:'Sender team + Integration/Security admin',
+        msg:'Hi team, the file <filename> at <timestamp> arrived 0-byte/truncated (or failed PGP decryption). Could you verify the file finished writing before pickup and confirm the active PGP key fingerprint?'}
+    ],
+    controlm:[
+      {k:'fw7',l:'File Watcher Ended Not OK (OSCOMPSTAT = 7)',
+        ind:'Control-M File Watcher (ctmfw) waited until its absolute stop time and the expected file NEVER arrived (or never stopped growing).',
+        where:'1. Control-M Output (Sysout) for expected path/pattern. 2. Workday Integration Events (did Workday fail or run late?).',
+        fix:['Check Workday Integration Events to see if the outbound job failed, is still running, or produced 0 rows.','Check if the file landed in the wrong folder or with a different date/case format.','Once file lands, rerun the File Watcher (or confirm with lead before Set to OK).'],
+        who:'Workday Integration Support (if Workday missed delivery) or Vendor (if inbound)',
+        msg:'Hi team, Control-M File Watcher <job_name> timed out (OSCOMPSTAT 7) waiting for <filename> at <timestamp>. Could you check the upstream Workday/vendor delivery status?'},
+      {k:'waitc',l:'Job stuck Blue in "Wait Condition"',
+        ind:'A prerequisite upstream job has not finished OK yet, so its Out-Condition was never posted.',
+        where:'Control-M Monitoring Domain -> Right-click job -> Pre-reqs (Waiting Info).',
+        fix:['Trace the missing In-Condition back to the predecessor job.','Fix and complete the predecessor job first.','Never manually Add Condition unless your lead confirms the predecessor work is complete.'],
+        who:'Owner of the failed/delayed predecessor job',
+        msg:'Hi team, Control-M job <job_name> is stuck in Wait Condition waiting for <condition_name> from predecessor <pred_job>. Could you check the predecessor status?'},
+      {k:'waitr',l:'Job stuck Blue in "Wait Resource"',
+        ind:'Another running/hung job is holding a Quantitative Resource slot or exclusive Control Resource lock.',
+        where:'Control-M Monitoring -> Right-click -> Waiting Info -> see which job currently holds the resource.',
+        fix:['Check if an earlier run is legitimately still running or hung.','Wait for it to finish, or escalate to Control-M Ops if the lock is stale.'],
+        who:'Control-M Operations / Batch Support',
+        msg:'Hi team, Control-M job <job_name> has been stuck in Wait Resource for <resource_name> since <timestamp>. Could you check if an earlier job is holding a stale lock?'},
+      {k:'sig',l:'Ended Not OK with OSCOMPSTAT 137 or 143',
+        ind:'OSCOMPSTAT 137 (SIGKILL) = force-killed by OS (often Out-Of-Memory OOM). OSCOMPSTAT 143 (SIGTERM) = manually killed or hit timeout.',
+        where:'Control-M Log (who stopped it?) and Agent OS logs (/var/log/messages or dmesg for OOM).',
+        fix:['Check if the input file unexpectedly spiked in size (e.g., Full File instead of Delta).','Escalate to Server/Infra or Control-M Ops for memory/timeout tuning before rerunning.'],
+        who:'Control-M Operations & Server/Infra team',
+        msg:'Hi team, Control-M job <job_name> failed with OSCOMPSTAT <137/143> at <timestamp>. Could you check Agent logs for OOM/timeout and confirm file size before we rerun?'}
+    ],
+    workday:[
+      {k:'blank',l:'Event is "Completed" (Green), but columns are BLANK or 0 rows',
+        ind:'The #1 silent Workday trap! Usually missing ISU/ISSG domain security on a report/Calculated Field, forgotten Activate Pending Security Policy Changes, or an over-strict filter.',
+        where:'View Security for Securable Item (on the report/field) + Integration Event -> Output Files tab.',
+        fix:['Run the underlying Custom Report standalone as your user vs check ISSG domain access.','Grant Get/View on missing domains to the ISSG.','Run "Activate Pending Security Policy Changes" (forgetting this keeps the fix inactive!).'],
+        who:'Workday Security Admin',
+        msg:'Hi team, Workday event <event_name> finished Completed at <timestamp>, but <column_names> are blank (or 0 rows). Could we verify ISSG domain security on the report/calculated fields and confirm Pending Security Policy Changes are activated?'},
+      {k:'err_in',l:'Inbound EIB: "Completed with Errors" (e.g., Invalid ID / Reference ID)',
+        ind:'Workday LOADED all valid rows and SKIPPED the bad rows! Usually a typo, trailing space, or missing Reference ID in the Excel template.',
+        where:'Integration Events -> open event -> Messages tab (read Context, Condition, Requirement, Response).',
+        fix:['DO NOT reload the whole file (valid rows already loaded!).','Look up the exact valid ID in Workday\'s "Integration IDs" report.','Put ONLY the failed rows in a small correction spreadsheet, test in Sandbox with "Validate Only" + Load Error Limit = 10, then load.'],
+        who:'HR/Finance data owner (to confirm correct ID) + Integration Support',
+        msg:'Hi team, Inbound EIB <event_name> finished Completed with Errors (<X> rows skipped; valid rows loaded). Could you verify the correct Reference IDs for the skipped rows listed in the event Messages tab?'},
+      {k:'err_out',l:'Outbound EIB / Connector: "Completed with Errors" or "Failed"',
+        ind:'On Outbound errors, Workday transmits ZERO data! Common causes: missing Integration Map value, broken XSLT in Document Transformation, or SFTP Delivery error.',
+        where:'Integration Events -> Messages tab AND drill into child Sub-Processes (DT / Delivery)!',
+        fix:['Open child Sub-Processes to find the exact failing step (Get Data vs Transform vs Deliver).','If "No mapping found": open Configure Integration Maps and add the new Workday code.','If XSLT error: test the .xsl on dummy XML; if SFTP error: use the SFTP tab above.'],
+        who:'Workday Integration Support (or HR/Payroll for new Integration Map codes)',
+        msg:'Hi team, Outbound integration <event_name> failed at <timestamp> (no file transmitted). Sub-process <step> reports: <error_summary>. Please advise on the fix so we can re-run cleanly.'},
+      {k:'warn',l:'"Completed with Warnings" (e.g., Field Truncation)',
+        ind:'Data WAS still sent/loaded, with 1+ non-fatal warnings (capped at 500)—often a field value longer than the vendor\'s max length (Field Truncation) or optional map warning.',
+        where:'Integration Events -> Messages tab (filter Severity = Warning).',
+        fix:['Inspect the Warning Context & Condition in Messages tab.','Confirm with the business/vendor whether the truncated value is acceptable or needs a Substring/mapping fix.'],
+        who:'Business/Vendor contact (to confirm if warning is acceptable)',
+        msg:'Hi team, <event_name> finished Completed with Warnings at <timestamp> (file was delivered). Warnings indicate <field_truncation/map_warning>. Could you confirm if downstream processing looks good?'},
+      {k:'notrun',l:'"Not Run due to Exceptions on Future Process"',
+        ind:'Scheduled integration could not even start because of a critical security/setup exception—most often the schedule owner or ISU was locked, terminated, or lost domain access.',
+        where:'View Integration System -> Schedules tab (check Schedule Owner / ISU) & Integration Notifications.',
+        fix:['Verify the schedule runs under a dedicated ISU (never a human employee who might leave!).','Check if the ISU is locked/disabled or missing Integration Event / Launch security.','Fix ownership/security and reschedule.'],
+        who:'Workday Security / Integration Admin',
+        msg:'Hi team, scheduled integration <name> showed "Not Run due to Exceptions on Future Process" at <timestamp>. Could we check the Schedule Owner / ISU account status and domain permissions?'}
+    ]
+  };
+  el.innerHTML=
+    '<p class="muted">Pick where the error happened and the symptom you see. Get the plain-English meaning, exact check location, fix steps, and a copyable ticket message.</p>'+
+    '<div class="card" style="display:grid;gap:10px">'+
+      '<div><b>1. Where did the error happen?</b><div class="row" style="margin-top:6px"><select id="edSys">'+
+        '<option value="sftp">SFTP (Workday Delivery/Retrieval or Control-M MFT)</option>'+
+        '<option value="controlm">BMC Control-M (Monitoring Domain / File Watcher)</option>'+
+        '<option value="workday">Workday (Integration Events / Process Monitor)</option>'+
+      '</select></div></div>'+
+      '<div><b>2. Which error or status do you see?</b><div class="row" style="margin-top:6px"><select id="edErr"></select></div></div>'+
+    '</div>'+
+    '<div id="edOut" class="card"></div>';
+
+  var sys=$('#edSys',el),err=$('#edErr',el),out=$('#edOut',el);
+  function fillErr(){
+    var list=DATA[sys.value];
+    err.innerHTML=list.map(function(x,i){return '<option value="'+i+'">'+esc(x.l)+'</option>'}).join('');
+    paint();
+  }
+  function paint(){
+    var item=DATA[sys.value][+err.value||0];
+    out.innerHTML=
+      '<p class="note">What this error indicates</p><h3 style="margin-top:4px">'+esc(item.ind)+'</h3>'+
+      '<p style="margin-top:8px"><b>Where to check first:</b> '+esc(item.where)+'</p>'+
+      '<p style="margin-top:8px"><b>How to resolve:</b></p>'+
+      '<ol style="margin:6px 0 8px 20px;line-height:1.55">'+item.fix.map(function(s){return '<li>'+esc(s)+'</li>'}).join('')+'</ol>'+
+      '<p><b>Who to escalate to if stuck:</b> '+esc(item.who)+'</p>'+
+      '<p style="margin-top:8px"><b>Ready-to-send ticket / chat note (replace &lt;placeholders&gt;, never paste PII):</b></p>'+
+      '<p class="card" style="margin:6px 0;font-style:italic">"'+esc(item.msg)+'"</p>'+
+      '<div class="row"><button type="button" id="edCopy">Copy ticket note</button><a class="b lv3" href="#a-sftp-controlm-errors">Watch Error Hunt Animation</a></div>';
+    $('#edCopy',out).onclick=function(ev){window.copyText(item.msg,ev.target)};
+  }
+  sys.onchange=fillErr;
+  err.onchange=paint;
+  fillErr();
 };
 
 /* ---------- shell ---------- */
