@@ -1,8 +1,11 @@
-# Local Workday Knowledge Base documents (NEVER commit proprietary PDFs/PPTX to public repo)
-kb/docs/*.pdf
-kb/docs/*.pptx
-workday-integration-book/kb/docs/*.pdf
-workday-integration-book/kb/docs/*.pptx
+# Local Workday Knowledge Base documents & local search index (NEVER commit proprietary docs to public repo)
+kb/docs/
+kb/kb_index.sqlite
+kb/kb_index.sqlite-*
+workday-integration-book/kb/docs/
+workday-integration-book/kb/kb_index.sqlite
+kb/*.zip
+kb/_incoming/
 workday-kb-*.zip
 workday-integration-book-antigravity-setup.zip
 .venv/

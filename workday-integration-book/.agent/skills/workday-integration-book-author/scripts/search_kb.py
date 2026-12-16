@@ -9,16 +9,40 @@ import re
 import sys
 
 ALIASES = {
-    "manage-workday": "Workday-Admin-Guide-Manage-Workday-2026-01.pdf",
-    "integrations-admin": "Workday-Admin-Guide-Integrations-2026-01.pdf",
-    "hcm-admin": "Workday-Admin-Guide-HCM-2026-07.pdf",
-    "wd-integrations-v30": "Workday-Integration-System-Fundamentals-v30.pdf",
-    "core-connectors-v31": "Workday-Core-Connectors-and-DT-v31.pdf",
-    "tenants-pptx": "Workday-Tenants-Refresh-and-Migration-v3.pptx",
-    "core-hcm-config": "Workday-Core-HCM-Config-v2.0.pdf",
-    "security-config": "Workday-Security-Config-v1.9.pdf",
-    "absence-config": "Workday-Absence-Management-Config-v1.4.pdf",
-    "talent-config": "Workday-Talent-and-Performance-Config-v1.2.pdf",
+    # 01-integrations
+    "integrations-admin": "01-integrations/Workday-Admin-Guide-Integrations-2026-01.pdf",
+    "studio-admin": "01-integrations/Workday-Admin-Guide-Workday-Studio-2023-09.pdf",
+    "wd-integrations-v30": "01-integrations/Workday-Integration-System-Fundamentals-v30.pdf",
+    "simple-eib-v31": "01-integrations/Workday-Simple-Integrations-EIB-v31.pdf",
+    "core-connectors-v31": "01-integrations/Workday-Core-Connectors-and-DT-v31.pdf",
+    # 02-reporting-and-calc-fields
+    "reporting-admin": "02-reporting-and-calc-fields/Workday-Admin-Guide-Reporting-and-Analytics-2024-06.pdf",
+    "adv-reporting-v30": "02-reporting-and-calc-fields/Workday-Advanced-Reporting-and-Analytics-v30.pdf",
+    "calc-fields-v28": "02-reporting-and-calc-fields/Workday-Calculated-Fields-v28.pdf",
+    # 03-core-hcm
+    "hcm-admin": "03-core-hcm/Workday-Admin-Guide-HCM-2026-10.pdf",
+    "core-hcm-config": "03-core-hcm/Workday-Core-HCM-Config-v2.0.pdf",
+    "hcm-fundamentals-v30": "03-core-hcm/Workday-HCM-Fundamentals-v30.pdf",
+    "hcm-transactions-v27": "03-core-hcm/Workday-HCM-Transactions-v27.pdf",
+    "hcm-functional": "03-core-hcm/Workday-HCM-Functional-Complete-Material.pdf",
+    "hcm-course-content": "03-core-hcm/Workday-HCM-Course-Content.pdf",
+    "hcm-study-scope": "03-core-hcm/Workday-HCM-Study-Guide-Scope.pdf",
+    # 04-business-processes-and-admin
+    "manage-workday": "04-business-processes-and-admin/Workday-Admin-Guide-Manage-Workday-2026-01.pdf",
+    "bp-fundamentals-v29": "04-business-processes-and-admin/Workday-Business-Process-Fundamentals-v29.pdf",
+    "tenants-pptx": "04-business-processes-and-admin/Workday-Tenants-Refresh-and-Migration-v3.pptx",
+    # 05-security
+    "security-config": "05-security/Workday-Security-Config-v1.9.pdf",
+    "security-fundamentals": "05-security/Workday-Configurable-Security-Fundamentals.pdf",
+    # 06-compensation-absence-talent
+    "adv-comp-v32": "06-compensation-absence-talent/Workday-Advanced-Compensation-v32.pdf",
+    "comp-framework": "06-compensation-absence-talent/Workday-Compensation-Framework-Guide.pdf",
+    "absence-config": "06-compensation-absence-talent/Workday-Absence-Management-Config-v1.4.pdf",
+    "talent-config": "06-compensation-absence-talent/Workday-Talent-and-Performance-Config-v1.2.pdf",
+    # 07-finance-and-sessions
+    "finance-session-05": "07-finance-and-sessions/Workday-Finance-Session-05-Transcript.txt",
+    "functional-transcript": "07-finance-and-sessions/Workday-Functional-2026-05-13-Transcript.txt",
+    "training-catalog": "07-finance-and-sessions/Workday-Education-Training-Catalog-2018.pdf",
 }
 
 def find_kb_dir(explicit=None):
@@ -63,6 +87,9 @@ def extract_pages(filepath, page_range=None):
                 sh.text.strip() for sh in slide.shapes if sh.has_text_frame and sh.text.strip()
             )
             yield i + 1, text
+    elif ext == ".txt":
+        with open(filepath, "r", encoding="utf-8", errors="ignore") as f:
+            yield 1, f.read()
 
 def parse_range(spec):
     if "-" in spec:
@@ -99,9 +126,11 @@ def main():
         if args.doc in ALIASES:
             targets = [os.path.join(kb_dir, ALIASES[args.doc])]
         else:
-            for f in sorted(os.listdir(kb_dir)):
-                if args.doc.lower() in f.lower() and f.lower().endswith((".pdf", ".pptx")):
-                    targets.append(os.path.join(kb_dir, f))
+            for root, _, files in os.walk(kb_dir):
+                for f in sorted(files):
+                    rel = os.path.relpath(os.path.join(root, f), kb_dir)
+                    if args.doc.lower() in rel.lower() and f.lower().endswith((".pdf", ".pptx", ".txt")):
+                        targets.append(os.path.join(root, f))
     else:
         for alias, fname in ALIASES.items():
             full = os.path.join(kb_dir, fname)

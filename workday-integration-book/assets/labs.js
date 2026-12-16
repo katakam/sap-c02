@@ -22,6 +22,8 @@ B.L({id:'l-xmljson',title:'XML and JSON basics: check and convert',desc:'Type or
 
 B.L({id:'l-cf-picker',title:'Which Calculated Field do I need?',desc:'Answer 3 plain-English questions (no programming). Get the exact Workday Calculated Field, why it fits, and a step-by-step dummy-data recipe.',tags:'calculated field lrv emi esi ari evaluate expression true false format date concatenate substring pbo rbo case worker additional jobs'});
 
+B.L({id:'l-report-hunter',title:'Report Field Hunter & RBO Hop Planner',desc:'Building a Workday report and lost in PBO -> RBO -> RBO? Pick your report type and hop shape to get the exact X-ray shortcut, whether you even need a CF, and the inside-out build order.',tags:'report building field hunting pbo rbo multi-hop business object details report fields and values lrv esi emi ari advanced matrix simple'});
+
 B.L({id:'l-tool-picker',title:'Which Workday integration tool do I pick?',desc:'EIB, Core Connector, Document Transformation, RaaS, or Studio? Answer 3 plain-English questions and get the exact tool plus what to say in a meeting.',tags:'eib core connector document transformation studio raas api pick tool which tool outbound inbound delta'});
 
 var BUILD={};
@@ -906,6 +908,145 @@ BUILD['l-tool-picker']=function(el){
     $('#tpCopy',ans).onclick=function(ev){window.copyText(say,ev.target)};
   }
   d.onchange=c.onchange=f.onchange=paint;
+  paint();
+};
+
+/* ---------- report field hunter & rbo hop planner ---------- */
+BUILD['l-report-hunter']=function(el){
+  el.innerHTML=
+    '<p class="muted">Stop clicking through endless RBOs! Pick your report type, where your field lives, and what you need to do with it.</p>'+
+    '<div class="card" style="display:grid;gap:10px">'+
+      '<div><b>1. What kind of Custom Report are you building?</b><div class="row" style="margin-top:6px"><select id="rhRpt">'+
+        '<option value="adv">Advanced Report (reaches 1 hop directly!)</option>'+
+        '<option value="mat">Matrix or Simple Report (0 hops — PBO only)</option>'+
+      '</select></div></div>'+
+      '<div><b>2. Where does the field live? (Check Business Object Details)</b><div class="row" style="margin-top:6px"><select id="rhHop">'+
+        '<option value="0">0 hops — Already on my Primary Business Object (PBO)</option>'+
+        '<option value="1_11">1 hop — On a 1:1 Single Instance RBO (e.g., Worker -> Manager)</option>'+
+        '<option value="1_1m">1 hop — On a 1:M Multi-Instance RBO (e.g., Worker -> Payroll Results / Dependents)</option>'+
+        '<option value="2_11_11">2 hops — PBO -> 1:1 RBO -> 1:1 RBO (e.g., Case -> Worker -> Manager -> Email)</option>'+
+        '<option value="2_11_1m">2 hops — PBO -> 1:1 RBO -> 1:M RBO (e.g., Case -> Worker -> Additional Jobs)</option>'+
+        '<option value="2_1m_11">2 hops — PBO -> 1:M RBO -> field/1:1 RBO (e.g., Worker -> Last Payroll Result -> Gross Pay)</option>'+
+      '</select></div></div>'+
+      '<div><b>3. What do you want to do with the value?</b><div class="row" style="margin-top:6px"><select id="rhAct">'+
+        '<option value="show">Just show it as a column as-is</option>'+
+        '<option value="one">Pick 1 single winner (latest, earliest, first, last)</option>'+
+        '<option value="list">Keep a filtered list of matching rows</option>'+
+        '<option value="num">Count, Sum, Average, Min, or Max it</option>'+
+        '<option value="cond">If / Else-If / Else label or Yes/No check</option>'+
+        '<option value="fmt">Reformat date, text, or math (YYYYMMDD, concat, divide)</option>'+
+      '</select></div></div>'+
+    '</div>'+
+    '<div id="rhOut" class="card"></div>'+
+    '<div class="card wide"><h4>The 4 Built-In Workday X-Ray Tools (Use Before Guessing!)</h4><table class="tbl">'+
+      '<tr><th>Tool</th><th>How to open</th><th>What it solves</th></tr>'+
+      '<tr><td><b>Data Sources</b></td><td>Search bar -> Data Sources</td><td>Pick PBO closest to your columns + check Indexed & Security</td></tr>'+
+      '<tr><td><b>Report Fields and Values</b></td><td>Priya (E1001) -> Related Actions -> Reporting -> Report Fields and Values</td><td>Ctrl+F the value you see on screen -> get exact field name in 30s!</td></tr>'+
+      '<tr><td><b>Business Object Details</b></td><td>Search bar -> Business Object Details</td><td>See Fields + Related Business Objects + whether link is 1:1 or 1:M</td></tr>'+
+      '<tr><td><b>Report Fields</b></td><td>Search bar -> Report Fields</td><td>Search all BOs + check Authorized Usage (Default Areas)</td></tr>'+
+    '</table></div>';
+
+  var rpt=$('#rhRpt',el),hop=$('#rhHop',el),act=$('#rhAct',el),out=$('#rhOut',el);
+  function paint(){
+    var r=rpt.value,h=hop.value,a=act.value;
+    var needCF='YES',badge='chk',headline='',steps=[],tip='';
+    if(h==='0'&&a==='show'){
+      needCF='NO — Zero Calculated Fields needed!';badge='ok';
+      headline='Add the field directly from your Primary Business Object (PBO).';
+      steps=[
+        'Open one dummy record (Priya E1001) -> Related Actions -> Reporting -> Report Fields and Values -> Ctrl+F the value to confirm the exact field name.',
+        'In Edit Custom Report -> Columns tab -> leave Business Object = your PBO -> pick the field.'
+      ];
+      tip='Always check Report Fields and Values first so you do not pick a similarly named blank field.';
+    }else if(h==='0'){
+      headline='Same card (0 hops) — build 1 simple Calculated Field on your PBO.';
+      if(a==='cond'){
+        steps=['Build a True/False Condition (CF_TF_...) on your PBO.','If you only need Yes/No, stop there! If you need custom labels (If/Else), create Global Text Constants and wrap with Evaluate Expression (or Lookup Range Band for numeric ranges).'];
+      }else if(a==='fmt'){
+        steps=['Build Format Date (YYYYMMDD), Concatenate Text, Substring Text, Date Difference, or Arithmetic Calculation directly on your PBO.','Remember: Format Date and Format Number output Text—always format LAST, never before sorting or math.'];
+      }else{
+        steps=['Since the field is already on your PBO (not a 1:M list), just use it directly—or check Business Object Details to verify if it is actually a Multi-Instance (1:M) field.'];
+      }
+      tip='No LRV hop needed when the field already lives on your PBO.';
+    }else if(h==='1_11'&&r==='adv'&&a==='show'){
+      needCF='NO — Advanced Report reaches 1 hop directly!';badge='ok';
+      headline='Skip LRV! Pick the 1:1 RBO directly in the report\'s Business Object column.';
+      steps=[
+        'Confirm in Business Object Details that the RBO link is Single Instance (1:1).',
+        'In your Advanced Report Columns tab, change the row\'s Business Object column to that RBO (e.g., Manager) and pick the field (e.g., Work Email).',
+        'Only build an LRV if you later need to Group, Sort, Total, or combine this field with a PBO field.'
+      ];
+      tip='Avoiding unnecessary 1-hop LRV fields keeps your Advanced Report fast!';
+    }else if(h==='1_11'){
+      headline='1-hop (1:1) -> Promote to PBO with Lookup Related Value (LRV).';
+      steps=[
+        'Confirm the link is Single Instance (1:1) in Business Object Details.',
+        'On your PBO, create LRV (CF_LRV_...): Lookup Field = the 1:1 RBO link, Return Value = target field.'
+      ];
+      if(a==='cond') steps.push('Then wrap your LRV in True/False Condition + Evaluate Expression on your PBO.');
+      if(a==='fmt') steps.push('Then wrap your LRV in Format Date / Concatenate / Arithmetic on your PBO (or format on the RBO first, then LRV).');
+      tip='Simple and Matrix reports cannot read RBO columns directly—LRV promotes the field onto your PBO.';
+    }else if(h==='1_1m'){
+      headline='1-hop (1:M list) -> Tame the list with ESI, EMI, or ARI.';
+      if(a==='one'){
+        steps=[
+          'Step 1 (on the RBO): Build a True/False Condition if you only want certain rows (e.g., Status = Completed).',
+          'Step 2 (on your PBO): Build Extract Single Instance (ESI) -> Source = 1:M field, Condition = your T/F, Sort = Date Descending, Occurrence = 1st.',
+          'Step 3 (optional, on your PBO): If you need a specific field off that winner (like Gross Pay), build an LRV with Lookup Field = your ESI!'
+        ];
+      }else if(a==='num'){
+        steps=[
+          'Step 1 (on the RBO): Build a True/False Condition (e.g., Active = True) so you don\'t count/sum inactive rows.',
+          'Step 2 (on your PBO): Build Aggregate Related Instances (ARI) -> Source = 1:M field, Condition = your T/F, Operation = Count / Sum / Min / Max / Avg.'
+        ];
+      }else if(a==='list'||a==='show'){
+        steps=[
+          'Step 1 (on the RBO): Build a True/False Condition for the rows you want to keep.',
+          'Step 2 (on your PBO): Build Extract Multi-Instance (EMI) -> Source = 1:M field, Condition = your T/F.',
+          'Warning: If your report or vendor CSV only has room for ONE value per row, switch to Extract Single Instance (ESI) instead of EMI!'
+        ];
+      }else{
+        steps=[
+          'First collapse the 1:M list on your PBO using ESI (1 winner) or ARI (count/sum).',
+          'Then apply True/False + Evaluate Expression or Format Date/Text on the resulting single value.'
+        ];
+      }
+      tip='Never try to LRV directly across a 1:M list—Workday hides 1:M links in the LRV Lookup dropdown!';
+    }else if(h==='2_11_11'){
+      headline='2 hops (1:1 -> 1:1) -> Chain TWO LRVs inside-out!';
+      steps=[
+        'Draw the chain: PBO (e.g., Case) --1:1--> Middle RBO (Worker) --1:1--> Target RBO (Manager) -> Field (Work Email).',
+        'Step 1 (on Middle RBO = Worker): Build LRV #1 -> Lookup Field = Manager, Return Value = Work Email.',
+        'Step 2 (on PBO = Case): Build LRV #2 -> Lookup Field = Worker, Return Value = LRV #1.'
+      ];
+      tip='Always build RIGHT to LEFT (inside-out): Middle RBO first, then hop back to your PBO.';
+    }else if(h==='2_11_1m'){
+      headline='2 hops (1:1 -> 1:M) -> Tame 1:M on Middle RBO first, then LRV back to PBO!';
+      steps=[
+        'Draw the chain: PBO (Case) --1:1--> Middle RBO (Worker) --1:M--> Target List (Additional Jobs).',
+        'Step 1 (on Target RBO = Position/Job): Build True/False Condition (e.g., Active = True).',
+        'Step 2 (on Middle RBO = Worker): Build '+(a==='one'?'ESI (1 winner)':a==='num'?'ARI (count/sum)':'EMI (filtered list)')+' on Worker.',
+        'Step 3 (on PBO = Case): Build LRV on Case -> Lookup Field = Worker, Return Value = your Step 2 field.'
+      ];
+      tip='Build inside-out! Once your EMI/ESI/ARI lives on Worker, a single LRV on Case pulls it straight onto your report.';
+    }else{
+      headline='2 hops (1:M -> field / 1:1) -> ESI converts 1:M into 1:1, then LRV grabs the field!';
+      steps=[
+        'Draw the chain: PBO (Worker) --1:M--> Middle RBO (Payroll Results) -> Field (Gross Pay) or 1:1 RBO.',
+        'Step 1 (on Middle RBO = Payroll Result): Build True/False Condition (Status = Completed).',
+        'Step 2 (on PBO = Worker): Build Extract Single Instance (ESI) -> Source = Payroll Results, Condition = Completed, Sort = Pay Period End Date Desc, Occurrence = 1st. (Now it is a 1:1 bridge!)',
+        'Step 3 (on PBO = Worker): Build LRV -> Lookup Field = your ESI field, Return Value = Gross Pay.'
+      ];
+      tip='ESI is the magic adapter that turns any 1:M list into a 1:1 link so LRV can pull any field off the winner!';
+    }
+    out.innerHTML=
+      '<p><span class="'+badge+'">Need Calculated Field? '+esc(needCF)+'</span></p>'+
+      '<h3 style="margin-top:6px">'+esc(headline)+'</h3>'+
+      '<ol style="margin:8px 0 8px 20px;line-height:1.55">'+steps.map(function(s){return '<li>'+esc(s)+'</li>'}).join('')+'</ol>'+
+      '<p class="note"><b>Pro tip:</b> '+esc(tip)+'</p>'+
+      '<div class="row" style="margin-top:8px"><a class="b lv3" href="#a-report-hunting">Watch 7-Step Field Hunting Animation</a><a class="b lv2" href="#l-cf-picker">Open 3-Question CF Picker</a></div>';
+  }
+  rpt.onchange=hop.onchange=act.onchange=paint;
   paint();
 };
 
