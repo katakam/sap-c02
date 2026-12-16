@@ -56,6 +56,48 @@ E("hr","View Business Process Definition (Seeing How Workday Flows)",
   "When you wonder 'why did Workday trigger X automatically?' or 'who has to approve this before it shows up in my integration?', open View Business Process Definition!",
   2,"w","business process definition bp steps subprocess approval condition rule","View Business Process Definition");
 
+E("hr","Pre-Hire vs. Employee vs. Contingent Worker (CW)",
+  "Three distinct person stages/types in Workday: Pre-Hire (before Day 1, no Employee ID), Employee (hired onto company payroll/benefits via Hire Employee), and Contingent Worker (contractor onboarded via Contract Contingent Worker).",
+  "Before Day 1, Priya is a Pre-Hire (View Pre-Hire). Once hired, she becomes Employee E1001. If converted from a contractor, check whether 'Reuse Employee ID' in Edit Tenant Setup - HCM keeps her old CW ID or issues a new one!",
+  "Always filter 'All Active and Terminated Workers' by Worker Type if a vendor only wants Employees (not Contingent Workers)—and remember PECI excludes Contingent Workers (use WECI instead).",
+  1,"w","pre-hire employee contingent worker cw worker type hire","Pre-Hire, Contingent Worker, CW");
+
+E("hr","Position Management vs. Job Management (Staffing Models)",
+  "The two ways a Supervisory Organization tracks seats in Workday: Position Management gives every seat its own numbered Position ID (like P-1042) even when vacant; Job Management creates jobs on the fly with no seat numbers.",
+  "Check org: Finance Team -> Staffing tab. If it uses Position Management, your Inbound Hire Employee EIB MUST include an existing open Position Reference ID!",
+  "Never guess why an Inbound Hire EIB fails on Position ID—check the Supervisory Org's Staffing Model first! You also cannot switch Staffing Models once staffing events exist.",
+  2,"w","position management job management staffing model supervisory org eib","Position Management, Job Management");
+
+E("hr","Rescind vs. Correct (Undoing vs. Editing Completed Events)",
+  "Two actions on a Successfully Completed event in Worker History: Rescind completely undoes the event (and every subprocess inside it!) as if it never happened; Correct edits the event in place.",
+  "Rescinding Priya's (E1001) Termination also automatically rescinds its One-Time Payment subprocess. Correcting her Transfer updates the location in place while keeping Status = Successfully Completed.",
+  "Always check Event Status in Worker History (and filter out Rescinded rows in reports!). For In-Progress events, use Cancel instead of Rescind.",
+  1,"w","rescind correct cancel worker history business process event delta","Rescind, Correct");
+
+E("hr","Leave of Absence (On Leave = Still Active!)",
+  "A worker status where an employee is temporarily away on Paid or Unpaid Leave (Worker Profile -> Time Off -> Leave of Absence), with First Day of Leave, Estimated Last Day, and Actual Return Date.",
+  "Priya (E1001) goes on Paid Leave starting April 1. Her Active Status is STILL Yes (not Terminated!), with On Leave = True—and she stays On Leave until someone runs 'Return Worker from Leave'.",
+  "A huge beginner trap: filtering Active Status = Yes STILL includes everyone on Leave of Absence! Always check the On Leave boolean flag separately for payroll and IT feeds.",
+  1,"w","leave of absence loa on leave active status return from leave absence","Leave of Absence, LOA, On Leave");
+
+E("py","Payment Elections (Balance Rule & Full-Replace EIB Danger)",
+  "A worker's direct deposit / bank account instructions (Pay worklet -> Payment Elections) defining how net pay splits across bank accounts or check.",
+  "Priya (E1001) sends $500 fixed to Savings and the remaining 'Balance' to Checking. Without one account set to Balance, Workday blocks submission!",
+  "Warning: Loading Payment Elections via Inbound EIB is FULL-REPLACE—omitting an existing bank account can wipe it! Always treat Payment Elections as strict Payroll PII.",
+  2,"w","payment elections direct deposit bank balance eib payroll pii","Payment Elections, Direct Deposit");
+
+E("tl","Integration > Test Transport (Verify SFTP Inside Workday)",
+  "A built-in Workday diagnostic action (search intsys: <name> -> Related Actions -> Integration -> Test Transport) that lets you run 'List Files' or send a 10KB test file directly to SFTP.",
+  "Vendor says 'We never got the file!' -> run Integration -> Test Transport -> List Files in Workday to prove whether the file actually landed in the SFTP folder before opening a ticket.",
+  "Saves hours of back-and-forth! Always test SFTP connectivity and list the remote directory right from Workday before blaming Control-M or the vendor.",
+  1,"w","test transport list files sftp delivery verify integration system","Test Transport, List Files");
+
+E("sc","Constrained vs. Unconstrained ISSG & Get/Put Permissions",
+  "Two crucial rules for Integration System Security Groups (ISSGs): integrations use Get/Put permissions (NOT UI View/Modify!), and a Constrained ISSG only sees specific organizations while an Unconstrained ISSG sees all workers.",
+  "You granted View access on Gender to an ISSG, yet Priya's (E1001) Gender column is still blank! Switch it to Integration Permission = Get, then run Activate Pending Security Policy Changes.",
+  "Whenever an integration returns blank columns or misses an entire country/org, check: (1) Get/Put vs View/Modify, (2) Constrained vs Unconstrained ISSG, and (3) Activate Pending Security Policy Changes!",
+  1,"w","issg constrained unconstrained get put view modify domain security blank column","Constrained ISSG, Get/Put");
+
 /* ---------- Deep Reasoning ---------- */
 R("Additional Jobs vs. End Additional Job vs. Terminate",{
   why:"Distinguishing End Additional Job from Terminate prevents huge reporting and payroll bugs—a worker whose Additional Job ended is STILL an Active employee!",

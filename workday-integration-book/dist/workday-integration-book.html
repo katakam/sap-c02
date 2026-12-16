@@ -2691,6 +2691,48 @@ E("hr","View Business Process Definition (Seeing How Workday Flows)",
   "When you wonder 'why did Workday trigger X automatically?' or 'who has to approve this before it shows up in my integration?', open View Business Process Definition!",
   2,"w","business process definition bp steps subprocess approval condition rule","View Business Process Definition");
 
+E("hr","Pre-Hire vs. Employee vs. Contingent Worker (CW)",
+  "Three distinct person stages/types in Workday: Pre-Hire (before Day 1, no Employee ID), Employee (hired onto company payroll/benefits via Hire Employee), and Contingent Worker (contractor onboarded via Contract Contingent Worker).",
+  "Before Day 1, Priya is a Pre-Hire (View Pre-Hire). Once hired, she becomes Employee E1001. If converted from a contractor, check whether 'Reuse Employee ID' in Edit Tenant Setup - HCM keeps her old CW ID or issues a new one!",
+  "Always filter 'All Active and Terminated Workers' by Worker Type if a vendor only wants Employees (not Contingent Workers)—and remember PECI excludes Contingent Workers (use WECI instead).",
+  1,"w","pre-hire employee contingent worker cw worker type hire","Pre-Hire, Contingent Worker, CW");
+
+E("hr","Position Management vs. Job Management (Staffing Models)",
+  "The two ways a Supervisory Organization tracks seats in Workday: Position Management gives every seat its own numbered Position ID (like P-1042) even when vacant; Job Management creates jobs on the fly with no seat numbers.",
+  "Check org: Finance Team -> Staffing tab. If it uses Position Management, your Inbound Hire Employee EIB MUST include an existing open Position Reference ID!",
+  "Never guess why an Inbound Hire EIB fails on Position ID—check the Supervisory Org's Staffing Model first! You also cannot switch Staffing Models once staffing events exist.",
+  2,"w","position management job management staffing model supervisory org eib","Position Management, Job Management");
+
+E("hr","Rescind vs. Correct (Undoing vs. Editing Completed Events)",
+  "Two actions on a Successfully Completed event in Worker History: Rescind completely undoes the event (and every subprocess inside it!) as if it never happened; Correct edits the event in place.",
+  "Rescinding Priya's (E1001) Termination also automatically rescinds its One-Time Payment subprocess. Correcting her Transfer updates the location in place while keeping Status = Successfully Completed.",
+  "Always check Event Status in Worker History (and filter out Rescinded rows in reports!). For In-Progress events, use Cancel instead of Rescind.",
+  1,"w","rescind correct cancel worker history business process event delta","Rescind, Correct");
+
+E("hr","Leave of Absence (On Leave = Still Active!)",
+  "A worker status where an employee is temporarily away on Paid or Unpaid Leave (Worker Profile -> Time Off -> Leave of Absence), with First Day of Leave, Estimated Last Day, and Actual Return Date.",
+  "Priya (E1001) goes on Paid Leave starting April 1. Her Active Status is STILL Yes (not Terminated!), with On Leave = True—and she stays On Leave until someone runs 'Return Worker from Leave'.",
+  "A huge beginner trap: filtering Active Status = Yes STILL includes everyone on Leave of Absence! Always check the On Leave boolean flag separately for payroll and IT feeds.",
+  1,"w","leave of absence loa on leave active status return from leave absence","Leave of Absence, LOA, On Leave");
+
+E("py","Payment Elections (Balance Rule & Full-Replace EIB Danger)",
+  "A worker's direct deposit / bank account instructions (Pay worklet -> Payment Elections) defining how net pay splits across bank accounts or check.",
+  "Priya (E1001) sends $500 fixed to Savings and the remaining 'Balance' to Checking. Without one account set to Balance, Workday blocks submission!",
+  "Warning: Loading Payment Elections via Inbound EIB is FULL-REPLACE—omitting an existing bank account can wipe it! Always treat Payment Elections as strict Payroll PII.",
+  2,"w","payment elections direct deposit bank balance eib payroll pii","Payment Elections, Direct Deposit");
+
+E("tl","Integration > Test Transport (Verify SFTP Inside Workday)",
+  "A built-in Workday diagnostic action (search intsys: <name> -> Related Actions -> Integration -> Test Transport) that lets you run 'List Files' or send a 10KB test file directly to SFTP.",
+  "Vendor says 'We never got the file!' -> run Integration -> Test Transport -> List Files in Workday to prove whether the file actually landed in the SFTP folder before opening a ticket.",
+  "Saves hours of back-and-forth! Always test SFTP connectivity and list the remote directory right from Workday before blaming Control-M or the vendor.",
+  1,"w","test transport list files sftp delivery verify integration system","Test Transport, List Files");
+
+E("sc","Constrained vs. Unconstrained ISSG & Get/Put Permissions",
+  "Two crucial rules for Integration System Security Groups (ISSGs): integrations use Get/Put permissions (NOT UI View/Modify!), and a Constrained ISSG only sees specific organizations while an Unconstrained ISSG sees all workers.",
+  "You granted View access on Gender to an ISSG, yet Priya's (E1001) Gender column is still blank! Switch it to Integration Permission = Get, then run Activate Pending Security Policy Changes.",
+  "Whenever an integration returns blank columns or misses an entire country/org, check: (1) Get/Put vs View/Modify, (2) Constrained vs Unconstrained ISSG, and (3) Activate Pending Security Policy Changes!",
+  1,"w","issg constrained unconstrained get put view modify domain security blank column","Constrained ISSG, Get/Put");
+
 /* ---------- Deep Reasoning ---------- */
 R("Additional Jobs vs. End Additional Job vs. Terminate",{
   why:"Distinguishing End Additional Job from Terminate prevents huge reporting and payroll bugs—a worker whose Additional Job ended is STILL an Active employee!",
@@ -5708,88 +5750,178 @@ BUILD['l-error-decoder']=function(el){
   fillErr();
 };
 
-/* ---------- which workday screen do i go to? ---------- */
+/* ---------- which workday screen do i go to? (all 4 domains, 26 scenarios) ---------- */
 BUILD['l-screen-finder']=function(el){
   var SCR=[
-    {l:'Additional Jobs & whether an Additional Job was Ended or Terminated',
-      path:'Search Worker (e.g., Priya E1001) -> Job -> Job Details (current Primary + Other/Additional Jobs) AND Job -> Worker History (past events)',
-      see:'All current jobs, plus every Add Additional Job, Switch Primary Job, End Additional Job, and Terminate event (click event -> Effective Date, Entry Date, Reason, Status).',
-      gotcha:'HUGE GOTCHA: "End Additional Job" ends ONLY the extra job—Priya stays ACTIVE on her Primary Job! Full termination runs "Terminate" (with End Additional Job as a subprocess). Always ignore Rescinded events!',
-      rep:'On Worker (PBO), Additional Jobs is 1:M -> use EMI (active list) or ESI (latest ended) + LRV (End Date/Reason). Or switch PBO to a Staffing Events Data Source if 1 row = 1 event!'},
-    {l:'Terminations, Hires, Promotions, Transfers, Effective Date & Reason',
-      path:'Search Worker -> Job -> Worker History -> click the blue Business Process Event link -> Overview & Process History tabs',
-      see:'Full chronological timeline of every Staffing event, Effective Date vs Entry Date, exact Reason code, who initiated/approved, and Status (Completed vs In Progress vs Rescinded).',
-      gotcha:'Job Details only shows TODAY\'s snapshot. Whenever a question asks "when did this change?" or "why did it end?", ALWAYS go to Worker History!',
-      rep:'Check Related Actions (...) -> Reporting -> Report Fields and Values on the Worker or Event to grab exact field names.'},
-    {l:'Basic Worker Info (Name, Employee ID, Work Email, Address, National ID)',
-      path:'Search Worker -> Overview / Contact / Personal tabs',
-      see:'Legal Name vs Preferred Name, Employee ID, Primary Work Email, Phone, Home/Work Address, National IDs.',
-      gotcha:'Always confirm whether the downstream vendor wants Legal Name or Preferred Name (and Primary Work Email vs Home Email)!',
-      rep:'Mostly 0 hops (right on Worker PBO) or 1 hop on an Advanced Report.'},
-    {l:'Manager, Supervisory Org, Division, Department, Cost Center, Company',
-      path:'Search Worker -> Job -> Organizations (and click the blue Supervisory Org link -> Hierarchy & Roles tabs)',
-      see:'All organizations Priya belongs to. Clicking the Supervisory Org shows Members, Roles (Manager, HR Partner), and the full org tree up to Division/Company.',
-      gotcha:'Different branches of a company can have uneven org tree depth—always check the Hierarchy tab before configuring Lookup Hierarchy!',
-      rep:'Use Lookup Organization / Lookup Hierarchy on Worker, or check Report Fields and Values -> Ctrl+F the Cost Center code.'},
-    {l:'Salary, Base Pay, Allowances, Bonus Plans, Grade & Comp History',
-      path:'Search Worker -> Compensation -> Compensation (current) & Pay Change History (past)',
-      see:'Total Base Pay, Compensation Grade & Grade Profile, Allowance/Bonus/Stock plans, and every historical pay change.',
-      gotcha:'If HR wants Base Pay "as of Jan 1" alongside today\'s pay, check Pay Change History first!',
-      rep:'Use Lookup Value as of Date (LVD) for effective-dated pay comparisons, or ARI (Sum) to total allowances.'},
-    {l:'Payroll Results (Gross Pay, Net Pay, Payslips, Pay Group, Bank Details)',
-      path:'Search Worker -> Pay -> Pay Calculation Results / Pay Group / Payment Elections',
-      see:'Completed & In-Progress Payroll Results, Gross/Net amounts, Pay Period End Dates, and bank routing.',
-      gotcha:'Worker -> Payroll Results is 1:M (one worker has dozens of pay periods!). Never try a direct LRV!',
-      rep:'Build inside-out: T/F (Status = Completed) -> ESI on Worker (sort Pay Period End Desc, 1st) -> LRV (Gross/Net Pay).'},
-    {l:'Dependents & Benefit Elections',
-      path:'Search Worker -> Benefits -> Benefit Elections / Dependents',
-      see:'Active vs Waived benefit plans, coverage start/end dates, dependent names, relationships, and active flags.',
-      gotcha:'Forgetting an Active filter sends ended coverage or removed dependents to benefits vendors!',
-      rep:'Use EMI (filtered list) or ARI (count of active dependents) with a True/False Active condition.'},
-    {l:'Time Off, Leave of Absence (LOA) & Balances',
-      path:'Search Worker -> Time Off / Absence',
-      see:'Time off requests, Leave of Absence start & estimated return dates, and current balances.',
-      gotcha:'A worker on Leave of Absence is still ACTIVE (not Terminated), with an On Leave flag—check how your vendor expects LOA workers!',
-      rep:'Check Report Fields and Values on an LOA test worker to see the exact Leave Status & On Leave fields.'},
-    {l:'Hidden Reference IDs & WIDs (for EIBs, Integration Maps, OX)',
-      path:'Hover over ANY object -> Related Actions (...) -> Integration IDs -> View IDs (or run "Integration IDs" / "View Reference IDs" report)',
-      see:'Exact Reference ID, Reference ID Type, and 32-character WID.',
-      gotcha:'Never hardcode a WID when a Reference ID exists—WIDs differ across tenants, while Reference IDs stay aligned for OX and EIBs!',
-      rep:'Use Reference IDs in Inbound EIB templates and Integration Maps.'},
-    {l:'Exact Report Field Name behind ANY value you see on screen',
-      path:'Open 1 test record (Priya E1001) -> Related Actions (...) -> Reporting -> Report Fields and Values -> Ctrl+F the value',
-      see:'Every populated field name and its live value on that Business Object—in 30 seconds!',
-      gotcha:'If a field shows blank here for Priya, it will also be blank in your report—check if you are on the right Business Object or missing security.',
-      rep:'Then run Business Object Details to verify if the link is 1:1 (LRV) or 1:M (ESI/EMI/ARI).'},
-    {l:'Why Can\'t I (or the ISU) See a Field? (Security Check)',
-      path:'Search Worker/ISU -> Security -> Security Groups; AND search "View Security for Securable Item" for the report/field',
-      see:'Which Security Groups / ISSGs the account holds, and which Domains secure that exact field or report.',
-      gotcha:'After adding domain security to an ISSG, ALWAYS run "Activate Pending Security Policy Changes" or nothing takes effect!',
-      rep:'Also check Report Fields -> Related Actions -> Authorized Usage (must say Default Areas to use everywhere).'},
-    {l:'Who Approves What / What Sub-Process Fires Automatically?',
-      path:'Search bar -> "View Business Process Definition" -> pick BP (e.g., Terminate, Add Additional Job, End Additional Job)',
-      see:'Every step in order, routing, approvals, condition rules, and automatic Sub-Processes.',
-      gotcha:'Checking Terminate\'s BP definition immediately proves whether End Additional Job fires automatically when someone leaves!',
-      rep:'Helps you know when a transaction is actually "Completed" and visible to Core Connector Change Detection.'}
+    /* Domain 1: Core HCM & Staffing */
+    {d:'hcm',l:'Pre-Hire vs Employee vs Contingent Worker (CW)',
+      path:'Pre-Hire: View Pre-Hire. Employee / CW: Search Worker (Priya E1001) -> Job -> Job Details (Worker Type)',
+      see:'Pre-Hire has name/contact only (no Employee ID). Employee has Employee ID + payroll/benefits. Contingent Worker has CW ID + contract end date.',
+      gotcha:'Converting a CW to an Employee can reuse her CW ID OR issue a new Employee ID (controlled by "Reuse Employee ID" in Edit Tenant Setup - HCM)—watch downstream ID matching!',
+      rep:'PBO Worker covers Employees + CWs (All Active and Terminated Workers — filter Worker Type). Pre-Hire is a separate object.'},
+    {d:'hcm',l:'Position Management vs Job Management (Staffing Models)',
+      path:'Search org: <Supervisory Org> -> Details / Staffing tab (Staffing Model)',
+      see:'Position Management shows numbered seats (like P-1042) even when vacant; Job Management has no numbered seats (jobs exist only while filled).',
+      gotcha:'Position Management requires an existing open Position Reference ID in Inbound Hire Employee EIBs; Job Management creates jobs on the fly! You cannot switch models once staffing events exist.',
+      rep:'Supervisory Org -> Positions is 1:M. Use Open Positions / All Positions to report on vacant seats.'},
+    {d:'hcm',l:'Change Job (Promotion, Transfer, Demotion, Location/Manager)',
+      path:'Current: Worker -> Job -> Job Details. Past: Job -> Worker History (Summary of Changes)',
+      see:'Live title/location/manager on Job Details; every past Change Job event in Worker History labeled by Reason Type (Promotion, Transfer, Demotion).',
+      gotcha:'Workday uses ONE BP (Change Job) for promotions, transfers, and demotions—Reason Type tells them apart! Also check Move Position = True/False (did her Position ID move with her?).',
+      rep:'On Worker report, use ESI on Staffing Events (filtered to Change Job / Promotion, sort Effective Date Desc) for latest promotion date.'},
+    {d:'hcm',l:'Additional Jobs, Switch Primary, End Additional Job vs Terminate',
+      path:'Worker -> Job -> Additional Jobs (current) AND Job -> Worker History (past events)',
+      see:'All current Primary + Additional Jobs, plus every Add Additional Job, Switch Primary Job, End Additional Job, and Terminate event.',
+      gotcha:'HUGE GOTCHA: "End Additional Job" ends ONLY the extra job—Priya stays ACTIVE on her Primary Job! Full termination runs "Terminate" (with End Additional Job as a subprocess).',
+      rep:'Worker -> All Active Positions is 1:M -> use EMI (active list) or ESI (latest ended) + LRV, or switch PBO to a Staffing Events Data Source!'},
+    {d:'hcm',l:'Rescind vs Correct on Worker History',
+      path:'Worker -> Related Actions (...) -> Worker History -> View Worker History -> click event (Status)',
+      see:'Corrected events stay Successfully Completed with updated values; Rescinded events show Status = Rescinded as if they never happened.',
+      gotcha:'Rescind undoes the completed event AND every subprocess inside it (e.g., rescinding a Termination also rescinds its One-Time Payment!). Always filter out Rescinded events in reports.',
+      rep:'Use Find Events / Action Events (filter Transaction Status). Use Cancel (not Rescind) for In-Progress events.'},
+    {d:'hcm',l:'Supervisory Org, Cost Center, Company, Location & Org Hierarchy',
+      path:'Worker -> Job -> Organizations -> click Supervisory Org -> Members, Hierarchy, Roles, Details tabs',
+      see:'All organizations Priya belongs to, her team Members, approver Roles, and the full org tree up to Division/Company.',
+      gotcha:'Uneven hierarchy depth! Priya\'s team might be 5 levels deep while another is 2—never hardcode "Level 4 = Department". Also, a Manager is a member of the Superior org above their team!',
+      rep:'Use ESI on Supervisory Org Hierarchy filtered by Organization Subtype = Department (safer than fixed level numbers!).'},
+    {d:'hcm',l:'Future-Dated & In-Progress Staffing Events',
+      path:'Worker -> View Worker History; OR tenant-wide: Find Events report (Status = In Progress or Effective Date > Today)',
+      see:'Approved future transfers/hires (invisible on today\'s Job Details!) and pending In-Progress approvals.',
+      gotcha:'Standard reports run AS OF TODAY and ignore In-Progress events! Future terminations keep Priya active until 11:59 PM on her Termination Date.',
+      rep:'Use Find Events for In-Progress; adjust Effective Date prompt on Worker reports; set Core Connector Future-Dated Lookahead (+14/+30 days).'},
+
+    /* Domain 2: Compensation, Payroll & Finance */
+    {d:'pay',l:'Comp Package, Grade, Grade Profile & Total Base Pay',
+      path:'Worker -> Compensation -> Compensation (or Related Actions -> Compensation -> View Compensation)',
+      see:'Active Compensation Package, Grade & Grade Profile (pay range, compa-ratio), Total Base Pay, and Salary/Hourly plan.',
+      gotcha:'Changing a Compensation Grade only changes the PAY RANGE—not Priya\'s actual paycheck! Use Request Compensation Change for actual pay. Grade Profiles override base Grade ranges.',
+      rep:'1:1 fields on Worker (Total Base Pay Annualized, Compensation Grade); 1:M for Compensation Plans.'},
+    {d:'pay',l:'Allowances, Bonus Plans, One-Time Payments & Stock',
+      path:'Active targets: Compensation -> Compensation. Actual payouts: Related Actions -> Compensation -> View Compensation History (Bonus Payments / Stock Grant History)',
+      see:'Current eligible targets/plans on Compensation vs actual paid bonuses, one-time payments, and stock grants in Compensation History.',
+      gotcha:'The main Compensation tab shows TARGETS, not actual payouts! Also, an Allowance\'s Expected End Date is only an estimate—it keeps paying until an Actual End Date is entered!',
+      rep:'Worker is 1:M to Allowances, Bonuses, One-Time Payments, Stock -> use ESI + LRV (latest payout) or ARI/SRI (sum).'},
+    {d:'pay',l:'Pay Change History & As-of-Date Salary Comparisons',
+      path:'Worker -> Compensation -> Pay Change History (or Employee Timeline report)',
+      see:'Chronological log of every pay event (Hire -> Merit -> Promotion) with Effective Date, Reason, and old vs new amounts.',
+      gotcha:'If an Employee Visibility Date is set later than the Effective Date, Priya cannot see her new raise in the UI even though HR, reports, and integrations already see it!',
+      rep:'Use Lookup Value As Of Date (LVD) on Worker (Total Base Pay Annualized as of Prompt Date) + Arithmetic Calculation for % diff.'},
+    {d:'pay',l:'Pay Group, Payroll Results (Gross/Net), Payslips & Off-Cycle',
+      path:'Worker -> Pay -> Payslips; Admin: Pay Calculation Results for Pay Group / Pay Groups report',
+      see:'Assigned Pay Group, Payslips by pay period (Gross, Deductions, Taxes, Net Pay), and Off-Cycle runs.',
+      gotcha:'Worker -> Payroll Results is 1:M (dozens of paychecks)—dropping it directly on a Worker report duplicates Priya\'s row! Third-party payslips require External Payroll Documents upload.',
+      rep:'Build inside-out: T/F (Completed) -> ESI on Worker (sort Payment Date Desc, 1st) -> LRV (Gross Pay / Net Pay).'},
+    {d:'pay',l:'Retro Pay / Backdated Changes & PECI',
+      path:'Search PECI -> Related Actions -> Launch / Schedule (check LSRD) & View Integration Event -> Output Files',
+      see:'Backdated changes (Entry Date > LSRD) caught by PECI\'s Effective Stack and sent to the payroll vendor (audit files kept 90 days).',
+      gotcha:'Entry Date != Effective Date! Same-day edits collapse unless Expanded Effective Changes is on; Pay Group transfers before a retro payment need an ad-hoc PECI on the prior pay group; PECI excludes Contingent Workers (use WECI).',
+      rep:'Always test PECI field-override Calculated Fields in a standalone Custom Report first to catch slow fields.'},
+    {d:'pay',l:'Payment Elections (Bank Accounts & Direct Deposit)',
+      path:'Pay worklet -> Payment Elections (or Related Actions -> Personal Data -> Maintain My Payment Elections)',
+      see:'Direct deposit bank accounts (masked), payment method, and split rules ($500 Savings + Balance to Checking).',
+      gotcha:'One split election MUST be set to Balance! Loading Payment Elections via Inbound EIB is FULL-REPLACE—omitting an account can wipe it! Locked behind strict Payroll PII domains.',
+      rep:'Worker -> Payment Elections is 1:M; auto-included in PECI\'s Payment Elections section.'},
+    {d:'pay',l:'Finance Accounting Journals & Supplier/Customer Invoices (EIB)',
+      path:'Find Journals, Find Supplier Invoices, Find Customer Invoices (grab IDs via Related Actions -> Integration IDs -> View)',
+      see:'Journal Header (Company, Accounting Date, Draft/Posted Status, Reference ID) + Debit/Credit Journal Lines; Invoice Status & Lines.',
+      gotcha:'EIB with Submit = false leaves journals in Draft! Blank Account Set causes Invalid Ledger Account ID. You CANNOT delete/rescind an EIB Supplier Invoice, and updates replace all lines!',
+      rep:'Accounting Journal is 1:M to Journal Lines (Accounting Date is on Header!). Prefer Core Connector: Accounting Journal Inbound (outputs errors-only file).'},
+
+    /* Domain 3: Absence, Time, Benefits & Talent */
+    {d:'abs',l:'Time Off Plans, Accruals, Balances & Requests',
+      path:'Worker -> Time Off -> Time Off Balance / Time Off; Admin: Worker Time Off Balance Details / All Worker Time Off',
+      see:'Available balance as of today, Accruals, Time Off Taken, and individual requests (Approved vs Submitted/Pending vs Canceled).',
+      gotcha:'Balances shift based on As Of Date and Approved vs Pending requests! Always filter Status = Approved so unapproved requests are never sent to payroll.',
+      rep:'Worker -> Time Off Plan Balances / Time Off Entries is 1:M -> use ESI or SRI filtered by Plan + Approved status.'},
+    {d:'abs',l:'Leave of Absence (LOA — Paid/Unpaid & Return Dates)',
+      path:'Worker -> Time Off -> Leave of Absence; Admin: Workers on Leave / Leave Results for Worker',
+      see:'On Leave indicator, Leave Type (Paid vs Unpaid), First Day of Leave, Estimated Last Day, Actual Last Day, and First Day Back.',
+      gotcha:'A worker on Leave of Absence is STILL ACTIVE—not Terminated! And she stays On Leave forever until someone runs "Return Worker from Leave" (passing Estimated Return Date does not auto-return her!).',
+      rep:'Check boolean On Leave alongside Active Status on Worker. Use ESI on Leave of Absence Events (open/latest) + LRV for dates.'},
+    {d:'abs',l:'Work Schedules, Holiday Calendars & Time Blocks',
+      path:'Worker -> Actions -> Time and Leave -> My Schedule; Time: Enter My Time / Enter Time for Worker',
+      see:'Work shifts overlaid with Holiday Calendar, plus daily Time Blocks (In/Out or Hours, Time Entry Code, Worktags, Submitted/Approved).',
+      gotcha:'Import Reported Time Blocks EIB saying "Completed" only means accepted—check Process Monitor for background calculation failures! EIB edits overwrite the entire block (wiping omitted worktags)!',
+      rep:'Report outbound payroll from Calculated Time Blocks (post-overtime rules), NOT raw Reported Time Blocks.'},
+    {d:'abs',l:'Dependents & Benefit Elections (Active vs Waived vs Ended)',
+      path:'Worker -> Benefits -> Benefit Elections & Dependents; Admin: Benefit Census / Benefit Changes',
+      see:'Medical/Dental/401k plans, Coverage tier, Election Status (Elected/Active vs Waived vs Ended), and family Dependents.',
+      gotcha:'Waived and Ended elections are STILL rows in Workday! And a dependent on the Dependents tab is NOT automatically enrolled in Medical—check dependents linked to the active Benefit Election.',
+      rep:'Use EMI / ESI on Benefit Elections filtered to Election Status = Elected/Active. Prefer Cloud Connect for Benefits (CCB) for carriers.'},
+    {d:'abs',l:'Performance Reviews, Goals & Talent Pools',
+      path:'Worker -> Performance -> Reviews / Goals; Search: Talent Pools report',
+      see:'Review cycles (Complete vs In Progress), Overall Rating, individual Goals, and Static vs Dynamic Talent Pools.',
+      gotcha:'Pulling Overall Rating without filtering by Review Template AND Status = Completed returns old or blank In-Progress reviews! Only Static Talent Pools can link to Succession Plans.',
+      rep:'On Worker, build ESI on Employee Reviews (Template + Completed, sort Period End Desc, 1st) + LRV (Overall Rating).'},
+    {d:'abs',l:'Job Profiles, Job Families & Job Family Groups',
+      path:'Worker -> Job -> Job Details -> click Job Profile -> click Job Family -> Job Family Group',
+      see:'Position -> Job Profile (Job Code, Management Level) -> Job Families -> parent Job Family Group.',
+      gotcha:'One Job Profile can belong to MULTIPLE Job Families (1:M)! Editing a Job Profile globally changes defaults for everyone sharing it (editing a Position only affects Priya).',
+      rep:'Worker -> Primary Position -> Job Profile is 1:1 (LRV); Job Profile -> Job Families is 1:M (ESI for a single column).'},
+
+    /* Domain 4: Security, Reporting, Integrations & Ops */
+    {d:'sec',l:'Security Groups (User/Role/ISSG) & Domain/BP Policies',
+      path:'Worker -> Related Actions -> Security Profile -> View Security Groups; Policies: View Domain Security Policy / View Business Process Security Policy',
+      see:'User-Based vs Role-Based groups on Priya, ISUs on an ISSG, and View/Modify (UI) vs Get/Put (Integration) permissions.',
+      gotcha:'Giving an ISSG UI View/Modify does NOTHING for an integration—integrations use Get/Put! Constrained ISSGs only see specific orgs; Unconstrained ISSGs see all workers.',
+      rep:'Run Security Groups for User and Domain Security Policies for Functional Area to audit access.'},
+    {d:'sec',l:'"Why Is This Field Blank or Missing?" (Security & Authorized Usage)',
+      path:'Run "View Security for Securable Item" -> type exact field/report/task -> check Domains -> run "Activate Pending Security Policy Changes"',
+      see:'Every Domain or BP Security Policy protecting that field/report, plus field Related Actions -> Authorized Usage (Default Areas).',
+      gotcha:'Editing a security policy only saves a DRAFT until you run "Activate Pending Security Policy Changes" and tick Confirm!',
+      rep:'Also check View Pending Security Policy Changes and Report Fields and Values before assuming Priya\'s record is empty.'},
+    {d:'sec',l:'Custom Reports, Data Sources, BO Details & RaaS URLs',
+      path:'View Custom Report, Data Sources, Business Object Details, and Related Actions -> Web Services -> View URLs',
+      see:'PBO, RBOs (1:1 vs 1:M), Filters, Prompts, Indexed status, and live RaaS JSON/XML/CSV URLs.',
+      gotcha:'RaaS URLs enforce the calling ISU\'s exact security—and RaaS REST times out after 1 hour (SOAP 6 hours, API Gateway 5 min)! Prefer Indexed Data Sources.',
+      rep:'Always test Web Services -> View URLs using the integration\'s ISU (not your own admin login).'},
+    {d:'sec',l:'Integration Systems (Maps, Field Overrides, DT/XSLT)',
+      path:'Search intsys: <name> -> Related Actions -> Integration System -> Configure Services / Attributes / Maps / Field Overrides + BP -> View Definition',
+      see:'Static blueprint of enabled services, filename patterns, value mappings (Female -> F), custom CF overrides, and chained DT/XSLT steps.',
+      gotcha:'Never confuse the static blueprint (View Integration System) with a live run (Integration Event). Unmapped values in Integration Maps can output silent blanks without crashing!',
+      rep:'Verify ISSG security on every Field Override Calculated Field and inspect chained DT steps.'},
+    {d:'sec',l:'Integration Events, Process Monitor, Sub-Processes & Messages',
+      path:'Integration Events or Process Monitor -> open Event -> Overview, Messages, Output Files, Process Info / Sub-Processes',
+      see:'Status, Launch Parameters, Severity messages (Context/Condition/Requirement/Response), Deliverable files, and child DT/Delivery sub-processes.',
+      gotcha:'A parent event can look fine while a child Sub-Process failed! On Inbound EIB, Completed with Errors ALREADY loaded valid rows—never reload the whole file!',
+      rep:'Always inspect Messages AND child Sub-Processes before relaunching; check Output Files size (>0 bytes).'},
+    {d:'sec',l:'Tenants, Customer Central, OX, SFTP & Control-M Monitoring',
+      path:'OX: Instance -> Migrate with Object Transporter (Customer Central). SFTP: intsys: -> Related Actions -> Integration -> Test Transport (List Files). Control-M: Monitoring -> View Output (Sysout)',
+      see:'OX package diff & migration reports; live SFTP directory listing right inside Workday; Control-M Sysout, Log & OSCOMPSTAT.',
+      gotcha:'Never import .dat files into Production (use OX via Customer Central + activate security!). Run Test Transport (List Files) in Workday before blaming Control-M or the vendor!',
+      rep:'Check Object Transporter Supported Objects (OX) before packaging; prevent 0-byte files with Use Temp File or Control-M File Watcher stability wait.'}
   ];
   el.innerHTML=
-    '<p class="muted">When complexity hits, ALWAYS inspect 1 real test person on the right Workday screen BEFORE building a report or integration.</p>'+
-    '<div class="card"><b>What information do you need to find in Workday?</b><div class="row" style="margin-top:8px"><select id="sfPick" style="width:100%">'+
-      SCR.map(function(s,i){return '<option value="'+i+'">'+esc(s.l)+'</option>'}).join('')+
-    '</select></div></div>'+
+    '<p class="muted">When complexity hits, ALWAYS inspect 1 real test person (Priya E1001) on the right Workday screen BEFORE building a report or integration. Covers all 4 domains (26 scenarios).</p>'+
+    '<div class="card" style="display:grid;gap:10px">'+
+      '<div><b>1. Pick a Workday Domain</b><div class="row" style="margin-top:6px"><select id="sfDom">'+
+        '<option value="all">All Domains (26 scenarios)</option>'+
+        '<option value="hcm">Domain 1: Core HCM, Staffing &amp; Organizations (7)</option>'+
+        '<option value="pay">Domain 2: Compensation, Payroll, Retro &amp; Finance (7)</option>'+
+        '<option value="abs">Domain 3: Absence, Leave, Time, Benefits &amp; Talent (6)</option>'+
+        '<option value="sec">Domain 4: Security, Reports, Integrations, OX, SFTP &amp; Control-M (6)</option>'+
+      '</select></div></div>'+
+      '<div><b>2. What information do you need to find?</b><div class="row" style="margin-top:6px"><select id="sfPick" style="width:100%"></select></div></div>'+
+    '</div>'+
     '<div id="sfOut" class="card"></div>';
-  var pick=$('#sfPick',el),out=$('#sfOut',el);
+  var dom=$('#sfDom',el),pick=$('#sfPick',el),out=$('#sfOut',el),curList=[];
+  function fillPick(){
+    curList=dom.value==='all'?SCR:SCR.filter(function(s){return s.d===dom.value});
+    pick.innerHTML=curList.map(function(s,i){return '<option value="'+i+'">'+esc(s.l)+'</option>'}).join('');
+    paint();
+  }
   function paint(){
-    var s=SCR[+pick.value||0];
+    var s=curList[+pick.value||0];if(!s)return;
     out.innerHTML=
       '<p class="note">Exact Workday Screen / Click Path</p><h3 style="margin-top:4px;color:var(--accent)">'+esc(s.path)+'</h3>'+
-      '<p style="margin-top:8px"><b>What you will see there:</b> '+esc(s.see)+'</p>'+
-      '<div class="dont" style="margin-top:8px"><b>Functional Gotcha:</b> '+esc(s.gotcha)+'</div>'+
-      '<p style="margin-top:8px"><b>Next step for your Report / Integration:</b> '+esc(s.rep)+'</p>'+
-      '<div class="row" style="margin-top:10px"><a class="b lv3" href="#a-functional-nav">Watch Functional Navigation Animation</a><a class="b lv1" href="#l-report-hunter">Open Report Field Hunter</a></div>';
+      '<p style="margin-top:8px"><b>What you will see (Priya E1001):</b> '+esc(s.see)+'</p>'+
+      '<div class="dont" style="margin-top:8px"><b>#1 Functional Gotcha:</b> '+esc(s.gotcha)+'</div>'+
+      '<p style="margin-top:8px"><b>Report / Calculated Field / Integration Mapping:</b> '+esc(s.rep)+'</p>'+
+      '<div class="row" style="margin-top:10px"><a class="b lv3" href="#a-functional-nav">Watch Functional Navigation</a><a class="b lv1" href="#l-report-hunter">Open Report Field Hunter</a><a class="b k-c" href="#l-error-decoder">Open Error Decoder</a></div>';
   }
+  dom.onchange=fillPick;
   pick.onchange=paint;
-  paint();
+  fillPick();
 };
 
 /* ---------- shell ---------- */
@@ -6006,7 +6138,10 @@ var CURIOS=[
   ['Why does opening a CSV in Excel secretly break employee IDs?','Excel tries to be "helpful" and turns 00123 into 123 and swaps day/month in dates! Always check CSVs in a plain text editor or our CSV Checker Lab first.','#l-csv','Try CSV Checker Lab'],
   ['What happens if you click Rerun on a "Completed with Errors" Inbound EIB?','Danger! On Inbound EIBs, Workday ALREADY loaded the 197 valid rows and only skipped the 3 bad rows. Reloading the whole file duplicates the good rows—fix and load ONLY the 3 failed rows!','#l-error-decoder','Open Error Decoder'],
   ['Why does Workday SFTP sometimes fail with "Write error" even when login works?','Because the "Use Temp File" checkbox tries to upload a .tmp file and rename it. Many vendor SFTP folders forbid renames! Unchecking "Use Temp File" often fixes it in 10 seconds.','#l-error-decoder','Decode SFTP Errors'],
-  ['Do you ALWAYS need a Calculated Field to show an RBO column on an Advanced Report?','No! Advanced Reports reach 1 hop deep (PBO -> RBO) directly—just pick the RBO in the report\'s Business Object column. Save Calculated Fields for 2+ hops or 1:M lists!','#l-report-hunter','Plan Your RBO Hops']
+  ['Do you ALWAYS need a Calculated Field to show an RBO column on an Advanced Report?','No! Advanced Reports reach 1 hop deep (PBO -> RBO) directly—just pick the RBO in the report\'s Business Object column. Save Calculated Fields for 2+ hops or 1:M lists!','#l-report-hunter','Plan Your RBO Hops'],
+  ['Is a worker on Leave of Absence (LOA) considered Terminated in Workday?','No! A worker on Leave of Absence STILL has Active Status = Yes (with On Leave = True)—and she stays On Leave until someone runs "Return Worker from Leave"!','#l-screen-finder','Open Screen Finder'],
+  ['Why did granting View access to an ISSG still leave my integration column blank?','Because integrations NEVER use UI View/Modify permissions—they use Integration Permissions (Get/Put)! Switch the ISSG to Get and run "Activate Pending Security Policy Changes".','#l-screen-finder','Open Screen Finder'],
+  ['How can you prove whether a file actually landed on SFTP without leaving Workday?','Search intsys: <integration> -> Related Actions (...) -> Integration -> Test Transport -> List Files! It lists the remote SFTP folder directly from Workday in 5 seconds.','#l-error-decoder','Open Error Decoder']
 ];
 var curioIdx=Math.floor(Math.random()*CURIOS.length);
 

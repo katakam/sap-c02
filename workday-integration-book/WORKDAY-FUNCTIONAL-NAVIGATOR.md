@@ -1,83 +1,71 @@
-# Workday Functional Navigator — "Which Screen Do I Go To?" (Zero-Jargon Guide)
+# Workday Functional Navigator — "Which Screen Do I Go To?" (All 4 Domains, 26 Scenarios)
 
-> **Why this guide exists:** When complexity hits in Workday (for example: *"Find workers with Additional Jobs, check which Additional Job was ended/terminated, get the end reason and effective date"*), jumping straight into Custom Reports or Calculated Fields feels impossible.
+> **Why this guide exists:** Whenever complexity hits in Workday (Additional Jobs, Terminations, Contingent Workers, Retro Pay, Leave of Absence, Benefit Elections, Accounting Journals, Blank Security Fields, or SFTP failures), jumping straight into Custom Reports or Calculated Fields feels like a maze.
 >
-> **Golden rule of senior Workday builders:** **Always see the data on screen FIRST on 1 real test person in Sandbox** before you ever touch a report or integration!
+> **Golden rule of senior Workday builders:** **Always see the data on screen FIRST on 1 real test person (`Priya`, `E1001`) in Sandbox** before you touch a report, Calculated Field, or integration!
 >
-> **Interactive version:** Also built into [Workday Integration Notes](https://katakam.github.io/sap-c02/workday-integration-book/) (Labs → **Which Workday Screen Do I Go To?**, Animation `a-functional-nav`, Playbooks, and tap-to-peek plain-English hints).
+> **Interactive version:** Also built into [Workday Integration Notes](https://katakam.github.io/sap-c02/workday-integration-book/) → **Labs → Which Workday Screen Do I Go To?** (filterable across all 4 domains and 26 scenarios, with tap-to-peek plain-English hints).
 
 ---
 
-## Part 1: The 4-Step Functional Approach (Whenever Complexity Hits!)
-
-Whenever someone hands you a tricky requirement, do NOT panic and do NOT start building a report yet. Follow these **4 calm steps** in Sandbox:
-
-### Step 1 — Find 1 Real Example Person Who Has That Exact Scenario
-- Need **Additional Jobs + Ended/Terminated**? Ask HR (or run `Find Workers`) for ONE test worker in Sandbox (like `Priya`, `E1001`) who actually has an Additional Job or an ended job.
-- Seeing 1 real case makes 90% of the confusion disappear immediately.
-
-### Step 2 — Go to the Exact Screen Where That Info Lives (Use the Master Map Below!)
-- Open Priya's **Worker Profile** (just type her name or Employee ID in the top Workday search bar).
-- Click the right left-hand tab (`Job`, `Personal`, `Compensation`, `Pay`, `Benefits`, `Time Off`, `Security`) so you can **see the exact dates, statuses, and values with your own eyes**.
-
-### Step 3 — Use the 2 "Magic" Related Actions (`...`) Behind Any Screen
-Hover over Priya's name (or any Job, Organization, Location, or Event) and click the **Related Actions (`...`)** button:
-1. **Need the exact Report Field Name behind what you see?**
-   → **Related Actions (`...`) → Reporting → `Report Fields and Values`** → press **`Ctrl+F`** and search the value on screen!
-2. **Need the hidden Integration ID / Reference ID / WID?**
-   → **Related Actions (`...`) → Integration IDs → `View IDs`**!
-
-### Step 4 — Check `Worker History` If It's About a Change or Past Event
-- Current screens (like `Job Details`) show **today's snapshot**.
-- Past changes, ended jobs, terminations, reasons, who approved it, and **Effective Date vs. Entry Date** live in **Worker Profile → `Job` → `Worker History`**!
-- Click the blue **Business Process Event** link (e.g., `End Additional Job: Priya Sharma`) → inspect **Overview** and **Process History**.
+## The Universal 4-Step Functional Method (Use This For EVERYTHING!)
+1. **Pick 1 real test person in Sandbox** who actually has that scenario (ask HR/Finance or run `Find Workers`).
+2. **Open the exact Workday screen** from the 4 Domain Maps below so you see the live dates, statuses, and values with your own eyes.
+3. **Use the 2 "Magic" Related Actions (`...`) behind ANY screen:**
+   - Need the **exact Report Field Name**? → **`...` → Reporting → `Report Fields and Values`** → `Ctrl+F` the value!
+   - Need the **hidden Reference ID / WID**? → **`...` → Integration IDs → `View IDs`**!
+4. **Check History / Events for past or future changes:** Current screens show **today's snapshot**; past changes, reasons, Effective Date vs. Entry Date, and Rescinds live in **`Worker History`** (or **`Find Events`** / **`Integration Events`**).
 
 ---
 
-## Part 2: Master Map — "I Need This Info → Go to This Workday Screen"
+## Domain 1: Core HCM, Staffing, Organizations & Job History
 
-| What Information You Need | Exact Workday Screen / Click Path | What You Will See There | Watch-Out / Pro Tip |
-| --- | --- | --- | --- |
-| **Name, Employee ID, Work Email, Phone, Address, National ID** | Search Worker → **Overview** / **Contact** / **Personal** tabs | Legal vs Preferred Name, Employee ID, Primary Work Email, Home Address, National IDs | Always check whether the vendor wants **Legal Name** or **Preferred Name**! |
-| **Primary Job, Title, Manager, Location, FTE, Worker Type** | Search Worker → **Job** → **Job Details** | Job Profile, Business Title, Manager, Location, Hire Date, Continuous Service Date, Time Type, FTE | If a worker has multiple jobs, look for **Additional Jobs / Other Jobs** right on this screen! |
-| **Additional Jobs (Active or Ended) & Primary vs. Secondary** | Search Worker → **Job** → **Job Details** (current) AND **Job** → **Worker History** (ended/past) | All current jobs (Primary + Additional), plus every `Add Additional Job`, `Switch Primary Job`, and `End Additional Job` event | **Huge gotcha:** `End Additional Job` does NOT terminate the worker—it only ends that extra job! |
-| **Terminations, Hires, Promotions, Transfers, Reasons & Dates** | Search Worker → **Job** → **Worker History** → click the blue **Event** link | Full chronological timeline of every Staffing Business Process, **Effective Date**, **Entry Date**, **Reason**, and **Status** (`Completed`, `In Progress`, `Rescinded`) | Always check if an event was **Rescinded** or **Corrected**! |
-| **Supervisory Org, Cost Center, Company, Division, Department** | Search Worker → **Job** → **Organizations** (and click any Org link!) | Every organization Priya belongs to; clicking the Supervisory Org shows **Members**, **Hierarchy** (levels up/down), and **Roles** | Use **Hierarchy** tab on the Supervisory Org to see which level is Division vs Department. |
-| **Salary, Base Pay, Allowances, Bonus Plans, Grade, Comp History** | Search Worker → **Compensation** → **Compensation** / **Pay Change History** | Total Base Pay, Grade, Grade Profile, Allowance/Bonus/Stock plans, historical pay changes | If you need pay "as of Jan 1", check **Pay Change History** (and use `Lookup Value as of Date` in reports). |
-| **Gross Pay, Net Pay, Payslips, Pay Group, Bank Account** | Search Worker → **Pay** → **Pay Calculation Results** / **Pay Group** / **Payment Elections** | Completed & In-Progress Payroll Results, Gross/Net amounts, Pay Period End Dates | In reports, `Worker → Payroll Results` is **1:M** (many pay periods)—use **ESI** (latest completed) + **LRV**! |
-| **Dependents & Benefit Elections** | Search Worker → **Benefits** → **Benefit Elections** / **Dependents** | Active/waived plans, coverage dates, dependent names, relationships, active status | Always filter for **Active** dependents/elections so ended coverage isn't sent to vendors. |
-| **Time Off, Leave of Absence (LOA), Balances** | Search Worker → **Time Off** / **Absence** | Time off requests, Leave of Absence start/estimated return dates, current balances | A worker on **Leave of Absence** is still Active (not Terminated), with an `On Leave` flag! |
-| **Why Can't I (or the ISU) See a Field? (Security)** | Search Worker/ISU → **Security** → **Security Groups**; OR search **`View Security for Securable Item`** | Which Security Groups / ISSGs the account holds, and which Domains secure that exact field or report | After fixing security, ALWAYS run **`Activate Pending Security Policy Changes`**! |
-| **Hidden Reference IDs & WIDs (for EIB / OX / Mapping)** | Click **Related Actions (`...`)** on ANY object → **Integration IDs → `View IDs`** (or run **`View Reference IDs`** / **`Integration IDs`** report) | Exact `Reference ID`, `Reference ID Type`, and 32-char `WID` | Never hardcode a `WID` when a `Reference ID` exists! |
-| **Exact Report Field Name Behind Any Screen Value** | Click **Related Actions (`...`)** on the record → **Reporting → `Report Fields and Values`** → `Ctrl+F` | Every populated field name + live value on that Business Object | The #1 60-second shortcut—stops you from guessing among 4,000 fields! |
-| **Who Approves What / What Sub-Process Fires Next?** | Search **`View Business Process Definition`** → pick BP (e.g., `Terminate`, `Add Additional Job`, `End Additional Job`) | Exact step order, approvals, condition rules, and **Sub-Processes** (e.g., Termination automatically calling `End Additional Job`!) | Shows why an action behaved the way it did functionally. |
-
----
-
-## Part 3: Deep Walkthrough — Complexity Example: "Additional Jobs → Ended / Terminated"
-
-This is one of the most common real-world tricky scenarios in Workday. Here is how to understand it functionally in 2 minutes:
-
-### 1. How Workday Thinks About Multiple Jobs (Plain English)
-Think of **Priya (`E1001`)** as a **Person/Worker** who can wear **more than one hat (Position/Job)** at the same time:
-- **Hat #1 (Primary Job):** `Data Analyst` in `Finance Team` (her main job).
-- **Hat #2 (Additional Job):** `Training Coordinator` in `HR Learning Team` (an extra job added via the **`Add Additional Job`** Business Process).
-
-### 2. Three Completely Different Things Can Happen When a Job Ends!
-Before building ANY report or integration, ask HR which of these 3 cases they mean:
-
-| Scenario | What Happened Functionally | Workday Business Process | Priya's Worker Status After | Where You See It in UI |
+| # | What You Need | Exact Workday Screen / Click Path | #1 Functional Gotcha (Plain English) | Report / CF / Integration Mapping |
 | --- | --- | --- | --- | --- |
-| **Case A: Only the Additional Job ended** | Priya stopped being Training Coordinator, but kept her main Data Analyst job. | **`End Additional Job`** | Still **Active** (1 job left) | **Worker Profile → Job → Worker History** → look for `End Additional Job` event! |
-| **Case B: Priya left the company completely** | Priya resigned or was terminated. Workday terminates her Primary Job AND (if configured as a subprocess) automatically runs **`End Additional Job`** on her extra jobs too! | **`Terminate`** (+ subprocess `End Additional Job`) | **Terminated** (0 active jobs) | **Worker Profile → Job → Worker History** → look for `Terminate` event (and check its Sub-Processes)! |
-| **Case C: Primary & Additional swapped** | Priya's Additional Job became her new Primary Job, and her old Primary Job ended. | **`Switch Primary Job`** + **`End Additional Job`** | Still **Active** | **Worker Profile → Job → Worker History** → look for `Switch Primary Job` + `End Additional Job`! |
+| **1** | **Pre-Hire vs Employee vs Contingent Worker (CW)** | Pre-Hire: `View Pre-Hire`. Employee/CW: Search `Priya` → **Job → Job Details** (`Worker Type`) | Converting a CW to an Employee can reuse her CW ID OR issue a brand-new Employee ID (based on `Reuse Employee ID` in `Edit Tenant Setup - HCM`)—watch downstream ID matching! | PBO `Worker` covers Employees + CWs (`All Active and Terminated Workers` — filter `Worker Type`). `Pre-Hire` is a separate object. |
+| **2** | **Position Management vs Job Management** | Search `org: <Sup Org>` → **Details / Staffing** tab (`Staffing Model`) | You can't switch models once events exist. **Position Management** requires an existing open `Position Reference ID` in Inbound EIBs (`Hire Employee`); **Job Management** creates jobs on the fly! | `Supervisory Org` → `Positions` is **1:M**. Use `Open Positions` / `All Positions` for vacant seats. |
+| **3** | **Change Job (Promotion, Transfer, Demotion, Manager/Location)** | Current: **Job → Job Details**. Past: **Job → Worker History** (`Summary of Changes`) | Workday uses ONE BP (`Change Job`) for promotions, transfers, and demotions—the **Reason Type** tells them apart. Also check `Move Position = True/False` (whether her Position ID moved with her!). | On `Worker` report, use **ESI** on `Staffing Events` (filtered to `Change Job` / `Promotion`, sorted Effective Date Desc) for latest promotion date. |
+| **4** | **Additional Jobs, Switch Primary, End Additional Job vs Terminate** | **Job → Additional Jobs** (current) + **Job → Worker History** (past events) | **`End Additional Job`** closes ONLY the extra job—Priya stays **Active**! **`Terminate`** ends her whole employment (and needs `End Additional Job` as a subprocess). | `Worker → Primary Position` is **1:1**; `Worker → All Active Positions` is **1:M** (use **EMI** / **ESI + LRV**, or enable Additional Jobs in Core Connector). |
+| **5** | **Rescind vs Correct on Worker History** | **Related Actions (`...`) → Worker History → View Worker History** → click event (`Status`) | **Rescind** completely undoes a completed event AND every subprocess inside it! **Correct** fixes in place. Always filter out `Rescinded` events in reports! | PBO `Action Event` (`Find Events` report). CCW detects both Correct & Rescind via Entry Moment + Effective Date. |
+| **6** | **Supervisory Org, Cost Center, Company, Location & Hierarchy** | Worker: **Job → Organizations**. Org: `org: <Name>` → **Members**, **Hierarchy**, **Roles**, **Details** | **Uneven hierarchy depth!** Priya's team might be 5 levels deep while another is 2—never hardcode "Level 4 = Department". Also, a Manager sits in the **Superior** org above their team! | Use **ESI** on `Supervisory Org Hierarchy` filtered by `Organization Subtype = Department` (safer than fixed level numbers!). |
+| **7** | **Future-Dated & In-Progress Staffing Events** | Worker: **View Worker History**. Tenant-wide: **`Find Events`** (`Status = In Progress` or `Effective Date > Today`) | Standard reports run **as of Today** and ignore `In Progress` approvals—so future transfers/hires are invisible unless you adjust the Effective Date prompt or CCW **Future-Dated Lookahead**! | `Find Events` for In-Progress; adjust Effective Date prompt on `Worker` reports; set CCW lookahead (+14/+30 days) for IT provisioning. |
 
-### 3. Step-by-Step: How to Navigate & Build From This Functional Picture
-1. **Open Priya (`E1001`) in Sandbox → `Job` → `Job Details`:** See her current Primary Job and any active Additional Jobs (click **Other Jobs** / **All Jobs**).
-2. **Open `Job` → `Worker History`:** Find the `End Additional Job` or `Terminate` event → click into it → read **Effective Date**, **Entry Date**, and **Reason**.
-3. **Check `Related Actions (...)` → `Reporting` → `Report Fields and Values`** on Priya (and on the Job/Position/Event) to grab the exact field names!
-4. **Translate directly to your Report / Calculated Field:**
-   - **Standing on `Worker` (PBO)?** `Additional Jobs` / `All Jobs` / `Worker History` are **1:M (Multi-Instance)** links!
-   - Want **active** Additional Jobs only? → **EMI** (`Extract Multi-Instance`) with a `True/False` filter (`Active = True`).
-   - Want the **most recently ended** Additional Job's end date or reason? → **ESI** (`Extract Single Instance`, filter `Ended/Terminated`, sort End Date descending, 1st occurrence) → then **LRV** to pull `End Date` or `Reason`!
-   - **Pro Tip:** If the report is *all about* ended jobs/events (1 row = 1 event), check the **`Data Sources`** report for a **Staffing Events / Worker Events** Data Source — changing your PBO to the event itself often eliminates 2 hops of Calculated Fields!
+---
+
+## Domain 2: Compensation, Payroll, Retro Pay, Bank & Finance
+
+| # | What You Need | Exact Workday Screen / Click Path | #1 Functional Gotcha (Plain English) | Report / CF / Integration Mapping |
+| --- | --- | --- | --- | --- |
+| **8** | **Comp Package, Grade, Grade Profile & Total Base Pay** | Search `Priya` → **Compensation → Compensation** (or `...` → **View Compensation**) | Changing a **Grade** only changes the *pay range*—NOT Priya's actual paycheck (use **Request Compensation Change**). Grade Profiles override base Grade ranges! | 1:1 on `Worker` (`Total Base Pay Annualized`, `Compensation Grade`); 1:M for `Compensation Plans`. |
+| **9** | **Allowances, Bonus Plans, One-Time Payments & Stock** | Active targets: **Compensation → Compensation**. Actual payouts: **`...` → Compensation → View Compensation History** (**Bonus Payments** / **Stock Grant History**) | The main **Compensation** tab shows *targets*, NOT actual payouts! Also, an Allowance's **Expected End Date** is only an estimate—it keeps paying until an **Actual End Date** is entered! | `Worker` is **1:M** to Allowances, Bonuses, One-Time Payments, Stock. Use **ESI + LRV** (latest payout) or **ARI/SRI** (sum). |
+| **10** | **Pay Change History & As-of-Date Salary** | **Compensation → Pay Change History** (or **`Employee Timeline`** report) | An **Employee Visibility Date** hides a new raise from Priya in the UI even though HR, reports, and integrations already see it as effective! | Use **Lookup Value As Of Date (LVAOD)** on `Worker` (`Total Base Pay Annualized` as of Prompt Date) + **Arithmetic Calculation** for % diff. |
+| **11** | **Pay Group, Payroll Results (Gross/Net), Payslips & Off-Cycle** | **Pay → Payslips**; Admin: **`Pay Calculation Results for Pay Group`** / **`Pay Groups`** | One worker has **many** paychecks (**1:M**)—dropping Payroll Results directly on a Worker report duplicates Priya's row for every paycheck! Third-party payslips require External Payroll Documents upload. | Inside-out: **T/F** (`Completed`) → **ESI** on `Worker → Payroll Results` (sort Payment Date Desc, 1st) → **LRV** (`Gross Pay`, `Net Pay`). |
+| **12** | **Retro Pay / Backdated Changes & PECI** | Search **PECI** → `...` → **Launch / Schedule** (check `LSRD`) & **View Integration Event → Output Files** | **Entry Date ≠ Effective Date!** Same-day edits collapse unless Expanded Effective Changes is on; Pay Group transfers before a retro payment need an ad-hoc PECI on the *prior* pay group; PECI excludes Contingent Workers (use **WECI**)! | **PECI** tracks `Effective Stack` vs `LSRD`. Always test PECI field-override CFs in a standalone Custom Report first! |
+| **13** | **Payment Elections (Bank Accounts & Direct Deposit)** | **Pay** worklet → **Payment Elections** (or `...` → **Personal Data → Maintain My Payment Elections**) | Splitting pay across accounts requires one account set to **Balance**. Loading Payment Elections via EIB is **full-replace**—omitting an account can wipe it! Locked behind strict Payroll PII domains. | `Worker` → `Payment Elections` is **1:M**; auto-included in PECI's `Payment Elections` section. |
+| **14** | **Finance Accounting Journals & Supplier/Customer Invoices** | **`Find Journals`**, **`Find Supplier Invoices`**, **`Find Customer Invoices`** (grab IDs via `...` → **Integration IDs → View**) | EIB loaded with `Submit = false` leaves journals in Draft! Blank **Account Set** causes Invalid Ledger Account ID. You **cannot** delete/rescind an EIB Supplier Invoice, and updates replace *all* lines! | `Accounting Journal` (**1:M** `Journal Lines` — `Accounting Date` is on Header!). Prefer `Core Connector: Accounting Journal Inbound` (outputs errors-only file). |
+
+---
+
+## Domain 3: Absence, Leave of Absence, Time Tracking, Benefits & Talent
+
+| # | What You Need | Exact Workday Screen / Click Path | #1 Functional Gotcha (Plain English) | Report / CF / Integration Mapping |
+| --- | --- | --- | --- | --- |
+| **15** | **Time Off Plans, Accruals, Balances & Requests** | **Time Off → Time Off Balance / Time Off**; Admin: **`Worker Time Off Balance Details`** / **`All Worker Time Off`** | Balances shift based on **As Of Date** and whether requests are **Approved** vs **Submitted (Pending)**! Always filter `Status = Approved` before sending to payroll. | `Worker` → `Time Off Plan Balances` / `Time Off Entries` is **1:M**. Use **ESI** or **SRI** filtered by Plan + Approved status. |
+| **16** | **Leave of Absence (LOA — Paid/Unpaid & Return Dates)** | **Time Off → Leave of Absence**; Admin: **`Workers on Leave`** / **`Leave Results for Worker`** | **A worker on Leave of Absence is STILL Active—NOT Terminated!** And she stays `On Leave` forever until someone runs **Return Worker from Leave** (passing Estimated Return Date does not auto-return her!). | Check boolean `On Leave` alongside `Active Status` on `Worker`. Use **ESI** on `Leave of Absence Events` (open/latest) + **LRV** for leave dates. |
+| **17** | **Work Schedules, Holiday Calendars & Time Blocks** | **Actions → Time and Leave → My Schedule**; Time: **Enter My Time** / **`Enter Time for Worker`** | `Import Reported Time Blocks` EIB saying "Completed" only means accepted—check **Process Monitor** for background calculation failures! EIB edits **overwrite the entire block** (wiping omitted worktags)! | Report outbound payroll from **Calculated Time Blocks** (post-overtime rules), NOT raw Reported Time Blocks. |
+| **18** | **Dependents & Benefit Elections (Active vs Waived vs Ended)** | **Benefits → Benefit Elections** & **Dependents**; Admin: **`Benefit Census`** / **`Benefit Changes`** | **Waived** and **Ended** elections are still rows in Workday! Also, a dependent on the Dependents tab is NOT automatically enrolled in Medical—check dependents linked to the *active Benefit Election*. | Use **EMI** / **ESI** on `Benefit Elections` filtered to `Election Status = Elected/Active` (exclude Waived/Ended). Prefer **Cloud Connect for Benefits (CCB)** for carriers. |
+| **19** | **Performance Reviews, Goals & Talent Pools** | **Performance → Reviews / Goals**; **`Talent Pools`** report | Pulling `Overall Rating` without filtering by **Review Template** AND **Status = Completed** pulls old or blank In-Progress reviews! Only **Static** Talent Pools can link to Succession Plans (not Dynamic). | On `Worker`, build **ESI** on `Employee Reviews` (Template + `Status = Completed`, sort Period End Desc, 1st) + **LRV** (`Overall Rating`). |
+| **20** | **Job Profiles, Job Families & Job Family Groups** | **Job → Job Details** → click **Job Profile** → click **Job Family** → **Job Family Group** | One Job Profile can belong to **multiple Job Families** (**1:M**)! Also, editing a Job Profile globally changes defaults for *everyone* sharing it (whereas editing a Position only affects Priya). | `Worker → Primary Position → Job Profile` is **1:1** (use **LRV**); `Job Profile → Job Families` is **1:M** (use **ESI** for a single column). |
+
+---
+
+## Domain 4: Security, Reporting, Integrations, OX, SFTP & Control-M
+
+| # | What You Need | Exact Workday Screen / Click Path | #1 Functional Gotcha (Plain English) | Report / Safe Check |
+| --- | --- | --- | --- | --- |
+| **21** | **Security Groups (User/Role/ISSG) & Policies** | Worker: **`...` → Security Profile → View Security Groups**. Policies: **`View Domain Security Policy`** / **`View Business Process Security Policy`** | Giving an **ISSG** UI `View/Modify` does NOTHING for an integration—integrations use **Get/Put** permissions! And a **Constrained** ISSG only sees specific orgs, while **Unconstrained** sees all workers. | Run **`Security Groups for User`** (for Priya or an ISU) and **`Domain Security Policies for Functional Area`**. |
+| **22** | **"Why Is This Field Blank or Missing?"** | Run **`View Security for Securable Item`** → type exact field/report/task → check Domains → run **`Activate Pending Security Policy Changes`** | Editing a security policy only saves a *draft* until you run **`Activate Pending Security Policy Changes`** and tick **Confirm**! Also check field **`...` → Authorized Usage** (`Default Areas`). | Check **`View Pending Security Policy Changes`** before assuming Priya's record is actually empty! |
+| **23** | **Custom Reports, Data Sources & RaaS URLs** | **`View Custom Report`**, **`Data Sources`**, **`Business Object Details`**, and **`...` → Web Services → View URLs** | RaaS URLs enforce the calling ISU's exact security—and **RaaS REST times out after 1 hour** (SOAP after 6 hours, API Gateway after 5 min)! Prefer **Indexed Data Sources**. | Test **Web Services → View URLs** using the integration's ISU (not your admin login). |
+| **24** | **Integration Systems (Maps, Field Overrides, DT/XSLT)** | Search `intsys: <name>` → **`...` → Integration System → Configure Services / Attributes / Maps / Field Overrides** + **BP → View Definition** | Don't confuse the static blueprint (`View Integration System`) with a live run (`Integration Event`). Unmapped Workday values in an Integration Map can output silent blanks without crashing! | Check **Configure Integration Maps**, **Field Overrides** (confirm ISU security!), and chained **DT/XSLT** BP steps. |
+| **25** | **Integration Events, Process Monitor & Sub-Processes** | **`Integration Events`** or **`Process Monitor`** → open Event → **Overview**, **Messages**, **Output Files**, **Process Info / Sub-Processes** | A parent event can look fine while a **child Sub-Process** (DT or SFTP Delivery) failed! On Inbound EIB, `Completed with Errors` ALREADY loaded valid rows—never reload the whole file! | Always read **Messages** (`Context/Condition/Requirement/Response`) AND drill into every **Sub-Process** before relaunching. |
+| **26** | **Tenants, Customer Central, OX, SFTP & Control-M** | OX: **`Instance → Migrate with Object Transporter`** (Customer Central). SFTP: **`intsys:` → `...` → Integration → Test Transport (List Files)**. Control-M: **Monitoring → View Output (Sysout)** | Never import `.dat` files into Production (use OX via Customer Central + activate security if moved!). Use **`Test Transport (List Files)`** in Workday to verify SFTP before blaming the vendor! | Check **`Object Transporter Supported Objects (OX)`** before packaging; always read Control-M **Sysout** & **Log** before clicking Rerun. |
