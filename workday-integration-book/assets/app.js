@@ -213,6 +213,7 @@ function renderStart(){
    '<div class="row"><button class="on" id="goSearch">Search any word</button><a href="#a-zero-to-workday" class="b lv1" style="padding:9px 14px;font-size:15px;text-decoration:none">60s: Start from zero</a><a href="#l-report-hunter" class="b lv3" style="padding:9px 14px;font-size:15px;text-decoration:none">Build a Report</a><a href="#l-error-decoder" class="b k-c" style="padding:9px 14px;font-size:15px;text-decoration:none">Decode an Error</a></div></div>'+
    '<div class="card hero-zero"><h2>What are you doing right now?</h2><p class="muted" style="margin:4px 0 12px">Pick your exact task to jump straight to a quick, bite-sized guide:</p>'+
     '<div class="grid3">'+
+     '<a class="card act-card" href="#l-screen-finder"><b>0. Which Workday Screen Do I Go To?</b><span class="note">Need Additional Jobs, Terminations, Pay, or IDs? Exact click path first!</span></a>'+
      '<a class="card act-card" href="#l-report-hunter"><b>1. Building a Report / Hunting Fields</b><span class="note">PBO -> RBO -> RBO without going in circles + 60s Ctrl+F shortcut.</span></a>'+
      '<a class="card act-card" href="#l-cf-picker"><b>2. Picking a Calculated Field</b><span class="note">3 easy questions -> LRV, ESI, EMI, ARI, True/False, or Format Date.</span></a>'+
      '<a class="card act-card" href="#l-error-decoder"><b>3. Something Broke! (SFTP / Control-M / Workday)</b><span class="note">Pick the error -> plain-English meaning, exact fix &amp; copyable ticket note.</span></a>'+

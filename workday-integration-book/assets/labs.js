@@ -26,6 +26,8 @@ B.L({id:'l-report-hunter',title:'Report Field Hunter & RBO Hop Planner',desc:'Bu
 
 B.L({id:'l-error-decoder',title:'SFTP, Control-M & Workday Error Decoder',desc:'Pick an SFTP, Control-M, or Workday Integration Event error to see what it indicates in plain English, where to check first, how to resolve it, and a ready-to-copy escalation note.',tags:'sftp control-m controlm mft workday integration events error decoder timeout auth fail host key temp file oscompstat wait condition completed with errors blank columns'});
 
+B.L({id:'l-screen-finder',title:'Which Workday Screen Do I Go To? (Functional Navigator)',desc:'Given ANY piece of info HR/Payroll asks for (Additional Jobs, Terminations, Pay, Orgs, Security, IDs), get the exact Workday click path, what to check, functional gotchas, and how to pull it into a report.',tags:'workday screen functional navigator worker profile worker history additional jobs end additional job terminate compensation pay benefits time off security view ids report fields and values'});
+
 B.L({id:'l-tool-picker',title:'Which Workday integration tool do I pick?',desc:'EIB, Core Connector, Document Transformation, RaaS, or Studio? Answer 3 plain-English questions and get the exact tool plus what to say in a meeting.',tags:'eib core connector document transformation studio raas api pick tool which tool outbound inbound delta'});
 
 var BUILD={};
@@ -1192,6 +1194,90 @@ BUILD['l-error-decoder']=function(el){
   sys.onchange=fillErr;
   err.onchange=paint;
   fillErr();
+};
+
+/* ---------- which workday screen do i go to? ---------- */
+BUILD['l-screen-finder']=function(el){
+  var SCR=[
+    {l:'Additional Jobs & whether an Additional Job was Ended or Terminated',
+      path:'Search Worker (e.g., Priya E1001) -> Job -> Job Details (current Primary + Other/Additional Jobs) AND Job -> Worker History (past events)',
+      see:'All current jobs, plus every Add Additional Job, Switch Primary Job, End Additional Job, and Terminate event (click event -> Effective Date, Entry Date, Reason, Status).',
+      gotcha:'HUGE GOTCHA: "End Additional Job" ends ONLY the extra job—Priya stays ACTIVE on her Primary Job! Full termination runs "Terminate" (with End Additional Job as a subprocess). Always ignore Rescinded events!',
+      rep:'On Worker (PBO), Additional Jobs is 1:M -> use EMI (active list) or ESI (latest ended) + LRV (End Date/Reason). Or switch PBO to a Staffing Events Data Source if 1 row = 1 event!'},
+    {l:'Terminations, Hires, Promotions, Transfers, Effective Date & Reason',
+      path:'Search Worker -> Job -> Worker History -> click the blue Business Process Event link -> Overview & Process History tabs',
+      see:'Full chronological timeline of every Staffing event, Effective Date vs Entry Date, exact Reason code, who initiated/approved, and Status (Completed vs In Progress vs Rescinded).',
+      gotcha:'Job Details only shows TODAY\'s snapshot. Whenever a question asks "when did this change?" or "why did it end?", ALWAYS go to Worker History!',
+      rep:'Check Related Actions (...) -> Reporting -> Report Fields and Values on the Worker or Event to grab exact field names.'},
+    {l:'Basic Worker Info (Name, Employee ID, Work Email, Address, National ID)',
+      path:'Search Worker -> Overview / Contact / Personal tabs',
+      see:'Legal Name vs Preferred Name, Employee ID, Primary Work Email, Phone, Home/Work Address, National IDs.',
+      gotcha:'Always confirm whether the downstream vendor wants Legal Name or Preferred Name (and Primary Work Email vs Home Email)!',
+      rep:'Mostly 0 hops (right on Worker PBO) or 1 hop on an Advanced Report.'},
+    {l:'Manager, Supervisory Org, Division, Department, Cost Center, Company',
+      path:'Search Worker -> Job -> Organizations (and click the blue Supervisory Org link -> Hierarchy & Roles tabs)',
+      see:'All organizations Priya belongs to. Clicking the Supervisory Org shows Members, Roles (Manager, HR Partner), and the full org tree up to Division/Company.',
+      gotcha:'Different branches of a company can have uneven org tree depth—always check the Hierarchy tab before configuring Lookup Hierarchy!',
+      rep:'Use Lookup Organization / Lookup Hierarchy on Worker, or check Report Fields and Values -> Ctrl+F the Cost Center code.'},
+    {l:'Salary, Base Pay, Allowances, Bonus Plans, Grade & Comp History',
+      path:'Search Worker -> Compensation -> Compensation (current) & Pay Change History (past)',
+      see:'Total Base Pay, Compensation Grade & Grade Profile, Allowance/Bonus/Stock plans, and every historical pay change.',
+      gotcha:'If HR wants Base Pay "as of Jan 1" alongside today\'s pay, check Pay Change History first!',
+      rep:'Use Lookup Value as of Date (LVD) for effective-dated pay comparisons, or ARI (Sum) to total allowances.'},
+    {l:'Payroll Results (Gross Pay, Net Pay, Payslips, Pay Group, Bank Details)',
+      path:'Search Worker -> Pay -> Pay Calculation Results / Pay Group / Payment Elections',
+      see:'Completed & In-Progress Payroll Results, Gross/Net amounts, Pay Period End Dates, and bank routing.',
+      gotcha:'Worker -> Payroll Results is 1:M (one worker has dozens of pay periods!). Never try a direct LRV!',
+      rep:'Build inside-out: T/F (Status = Completed) -> ESI on Worker (sort Pay Period End Desc, 1st) -> LRV (Gross/Net Pay).'},
+    {l:'Dependents & Benefit Elections',
+      path:'Search Worker -> Benefits -> Benefit Elections / Dependents',
+      see:'Active vs Waived benefit plans, coverage start/end dates, dependent names, relationships, and active flags.',
+      gotcha:'Forgetting an Active filter sends ended coverage or removed dependents to benefits vendors!',
+      rep:'Use EMI (filtered list) or ARI (count of active dependents) with a True/False Active condition.'},
+    {l:'Time Off, Leave of Absence (LOA) & Balances',
+      path:'Search Worker -> Time Off / Absence',
+      see:'Time off requests, Leave of Absence start & estimated return dates, and current balances.',
+      gotcha:'A worker on Leave of Absence is still ACTIVE (not Terminated), with an On Leave flag—check how your vendor expects LOA workers!',
+      rep:'Check Report Fields and Values on an LOA test worker to see the exact Leave Status & On Leave fields.'},
+    {l:'Hidden Reference IDs & WIDs (for EIBs, Integration Maps, OX)',
+      path:'Hover over ANY object -> Related Actions (...) -> Integration IDs -> View IDs (or run "Integration IDs" / "View Reference IDs" report)',
+      see:'Exact Reference ID, Reference ID Type, and 32-character WID.',
+      gotcha:'Never hardcode a WID when a Reference ID exists—WIDs differ across tenants, while Reference IDs stay aligned for OX and EIBs!',
+      rep:'Use Reference IDs in Inbound EIB templates and Integration Maps.'},
+    {l:'Exact Report Field Name behind ANY value you see on screen',
+      path:'Open 1 test record (Priya E1001) -> Related Actions (...) -> Reporting -> Report Fields and Values -> Ctrl+F the value',
+      see:'Every populated field name and its live value on that Business Object—in 30 seconds!',
+      gotcha:'If a field shows blank here for Priya, it will also be blank in your report—check if you are on the right Business Object or missing security.',
+      rep:'Then run Business Object Details to verify if the link is 1:1 (LRV) or 1:M (ESI/EMI/ARI).'},
+    {l:'Why Can\'t I (or the ISU) See a Field? (Security Check)',
+      path:'Search Worker/ISU -> Security -> Security Groups; AND search "View Security for Securable Item" for the report/field',
+      see:'Which Security Groups / ISSGs the account holds, and which Domains secure that exact field or report.',
+      gotcha:'After adding domain security to an ISSG, ALWAYS run "Activate Pending Security Policy Changes" or nothing takes effect!',
+      rep:'Also check Report Fields -> Related Actions -> Authorized Usage (must say Default Areas to use everywhere).'},
+    {l:'Who Approves What / What Sub-Process Fires Automatically?',
+      path:'Search bar -> "View Business Process Definition" -> pick BP (e.g., Terminate, Add Additional Job, End Additional Job)',
+      see:'Every step in order, routing, approvals, condition rules, and automatic Sub-Processes.',
+      gotcha:'Checking Terminate\'s BP definition immediately proves whether End Additional Job fires automatically when someone leaves!',
+      rep:'Helps you know when a transaction is actually "Completed" and visible to Core Connector Change Detection.'}
+  ];
+  el.innerHTML=
+    '<p class="muted">When complexity hits, ALWAYS inspect 1 real test person on the right Workday screen BEFORE building a report or integration.</p>'+
+    '<div class="card"><b>What information do you need to find in Workday?</b><div class="row" style="margin-top:8px"><select id="sfPick" style="width:100%">'+
+      SCR.map(function(s,i){return '<option value="'+i+'">'+esc(s.l)+'</option>'}).join('')+
+    '</select></div></div>'+
+    '<div id="sfOut" class="card"></div>';
+  var pick=$('#sfPick',el),out=$('#sfOut',el);
+  function paint(){
+    var s=SCR[+pick.value||0];
+    out.innerHTML=
+      '<p class="note">Exact Workday Screen / Click Path</p><h3 style="margin-top:4px;color:var(--accent)">'+esc(s.path)+'</h3>'+
+      '<p style="margin-top:8px"><b>What you will see there:</b> '+esc(s.see)+'</p>'+
+      '<div class="dont" style="margin-top:8px"><b>Functional Gotcha:</b> '+esc(s.gotcha)+'</div>'+
+      '<p style="margin-top:8px"><b>Next step for your Report / Integration:</b> '+esc(s.rep)+'</p>'+
+      '<div class="row" style="margin-top:10px"><a class="b lv3" href="#a-functional-nav">Watch Functional Navigation Animation</a><a class="b lv1" href="#l-report-hunter">Open Report Field Hunter</a></div>';
+  }
+  pick.onchange=paint;
+  paint();
 };
 
 /* ---------- shell ---------- */
