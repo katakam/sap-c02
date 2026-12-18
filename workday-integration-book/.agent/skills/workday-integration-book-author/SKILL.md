@@ -7,6 +7,16 @@ description: Author, update, and enhance the Workday Integration Book (katakam/s
 
 Use this skill when updating, expanding, or polishing the **Workday Integration Book** (`workday-integration-book/`).
 
+## Route the change
+
+Follow the reader routes in [AGENTS.md](../../../AGENTS.md). For an unfamiliar word, update the existing glossary entry in `content/t-*.js`. Use `content/paths.js` for IT, foundations, reports and symptom checklists. Put integration procedures in `content/delivery.js`. Keep the detailed playbooks and lab error decoder consistent with each other.
+
+For “which object has this value?”, add or correct a record in `content/field-paths.js`. Use a stable `f-` ID and include the title, starting object (`from`), ordered path, search aliases, `many`, practical check and source. For lists, `listIndex` is the zero-based position of the list in the path and defaults to 1. Only mark a route documented if the source verifies the actual links. Set `conditional:true` for an inferred route, name the uncertainty and give a way to check it. Test a synonym, a missing field and the direct link in both builds.
+
+A guide has `id, role, title, summary, lessons`. Each lesson has `title, steps` and optional `input, code, diagram, source`. Steps are plain text. Put reusable snippets in code. Diagrams use data, fields, sftp or pgp. Verify each source against the page itself and include edition, pages and section in source. Cite a lesson as `#g-reports-1` plus its heading. Lesson numbers start at one, so append new lessons to preserve links.
+
+Keep data before the renderer in `index.html`. The reader in `assets/guides.js` assigns lesson IDs before `assets/book.js` builds the search index. Use a unique title with words readers actually search for. Test an exact title and a symptom from the body.
+
 ## 1. Mandatory Pre-Flight Inspection
 Before editing any code or content:
 1. Read `build.py` and `content/parts.js` to confirm exact part/chapter IDs and how `content/*.js` files are bundled into `index.html` and `dist/workday-integration-book.html`.
@@ -16,11 +26,11 @@ Before editing any code or content:
 ## 2. How to Use the Local Workday Knowledge Base (`kb/docs/`)
 Never guess Workday behavior when an authoritative guide is available locally. Always ground technical details using the bundled search script:
 - List files & aliases:
-  `python3 .agent/skills/workday-integration-book-author/scripts/search_kb.py --list`
+  `.venv/bin/python .agent/skills/workday-integration-book-author/scripts/search_kb.py --list`
 - Search a topic:
-  `python3 .agent/skills/workday-integration-book-author/scripts/search_kb.py "<query>" --doc <alias>`
+  `.venv/bin/python .agent/skills/workday-integration-book-author/scripts/search_kb.py "<query>" --doc <alias>`
 - Read exact pages:
-  `python3 .agent/skills/workday-integration-book-author/scripts/search_kb.py --doc <alias> --pages <start>-<end>`
+  `.venv/bin/python .agent/skills/workday-integration-book-author/scripts/search_kb.py --doc <alias> --pages <start>-<end>`
 
 Consult `references/kb-index.md` first to pick the right guide alias for your topic. Translate dense official Workday wording into **short, plain-English sentences** for someone with zero IT background—never paste proprietary verbatim paragraphs from the PDFs into the public site.
 
@@ -44,7 +54,7 @@ Consult `references/kb-index.md` first to pick the right guide alias for your to
   4. Optional lightweight vanilla-JS **"Which Calculated Field Do I Need?"** interactive decision helper in the Labs tab.
 
 ### Workflow D: UX & Quality Fixes
-- Apply the 4 prioritized UX fixes in `references/animations-and-ux-roadmap.md`:
+- Check for regressions in the 4 UX areas in `references/animations-and-ux-roadmap.md`:
   1. Global search across `All parts` with word-boundary/title-priority ranking (fix substring noise like `PECI` matching `special`).
   2. Add Chapter 1 (*Computer confidence*) to Quiz filters + add questions for Chapter 1, OX, and Calculated Fields.
   3. Fix minor text overlap on the opening Movie storyboard frame.
@@ -54,7 +64,7 @@ Consult `references/kb-index.md` first to pick the right guide alias for your to
 After making edits:
 1. Run `python3 build.py` and confirm zero errors.
 2. Verify `git status` confirms **no PDF/PPTX files from `kb/docs/`** are untracked or staged for commit.
-3. Run automated checks (quick Python validation script) to verify:
+3. Run `uv run --no-project --with playwright python verify.py` and check scripts with `node --check` to verify:
    - Zero JS syntax errors in `content/*.js` and built HTML.
    - Zero duplicate IDs across terms, animations, playbooks, and quiz items.
    - Every `See also` link resolves to an existing term ID.

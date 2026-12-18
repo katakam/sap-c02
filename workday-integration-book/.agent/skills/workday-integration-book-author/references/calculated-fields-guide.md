@@ -13,7 +13,9 @@ Teach non-programmers to ignore technical jargon first and answer three everyday
    - **Grab it** as-is → `Lookup Related Value (LRV)`
    - **Filter a list** to keep matching rows → `Extract Multi-Instance (EMI)`
    - **Pick ONE winner** from a list (latest, earliest, first) → `Extract Single Instance (ESI)`
-   - **Count, sum, min, or max** a list → `Aggregate Related Instances (ARI)`
+   - **Collect distinct linked records** → `Aggregate Related Instances (ARI)`
+   - **Count matching records** → `Count Related Instances`
+   - **Add matching amounts** → `Sum Related Instances`. Confirm the currency code is the same for all amounts.
    - **Make a Yes/No check** → `True/False Condition (T/F)`
    - **Pick different outputs based on rules (If / Else)** → `Evaluate Expression (EE)`
    - **Reshape text or dates for a vendor file** → `Concatenate Text`, `Format Date`, `Substring Text`, `Lookup Value as of Date`
@@ -25,9 +27,13 @@ Teach non-programmers to ignore technical jargon first and answer three everyday
 | "Show the Worker's Manager's Email on a Worker report." | 1-to-1 (`Worker` → `Manager`) | **LRV** (Lookup Related Value) | Each worker has one direct manager; LRV steps onto that related card and grabs one field. |
 | "Show only a worker's *active* Additional Jobs." | 1-to-many (`Worker` → `Additional Jobs`) | **EMI** (Extract Multi-Instance) | A worker can hold several additional jobs; EMI filters the list down to only the rows matching your T/F condition. |
 | "Get the *most recent* promotion date for a worker." | 1-to-many (`Worker` → `Job History`) | **ESI** (Extract Single Instance) | There are many history rows, but you want **just 1 winner** (sort newest-first, take the first occurrence). |
-| "Count how many active dependents a worker has." | 1-to-many (`Worker` → `Dependents`) | **ARI** (Aggregate Related Instances) | Turns a list of many rows into a single number (count, sum, min, max). |
+| "Count how many active dependents a worker has." | 1-to-many (`Worker` → `Dependents`) | **Count Related Instances** | Counts visible records that pass a condition on Dependent. |
+| "What did Priya spend on meals?" | Expense Report → Expense Report Lines | **Sum Related Instances** | Two meal amounts of 12 and 18 Singapore dollars total 30 Singapore dollars. |
+| "Which job profiles are used in the team?" | Jobs → Job Profile | **Aggregate Related Instances (ARI)** | Returns each linked profile once, even if two jobs share it. |
 | "If Country is Singapore show NRIC, else show National ID." | Same object (conditional branching) | **T/F Condition** + **Evaluate Expression (EE)** | T/F checks the rule; EE returns the right value depending on whether the rule is true or false. |
 | "Vendor needs `YYYYMMDD` instead of `DD/MM/YYYY`." | Same object (formatting) | **Format Date** | Data is already on the card—just needs the vendor's required format. |
+
+Source for lists and totals — Calculated Fields v28, pp. 80–86, Count Related Instances and Sum Related Instances, and p. 159, Appendix C, Aggregate Related Instances.
 
 ## 3. Worked Multi-Hop Walkthrough: `Case` → `Worker` → `Additional Jobs`
 Explain this classic real-world puzzle step by step using dummy data (`Case #C-401` for `Priya`, `E1001`, who has a primary job plus 2 additional jobs):
