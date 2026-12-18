@@ -62,26 +62,38 @@ R("Calculated field",{
 R("Lookup Related Value (LRV)",{
   why:"Steps across a 1-to-1 link from your Primary Business Object onto a related card and grabs one field from it.",
   alt:"Why not EMI or ESI? EMI/ESI are for 1-to-many lists; LRV is the simplest, fastest choice when each record has exactly ONE related match (like Worker -> Manager).",
-  risk:"Trying to use LRV across a 1-to-many list fails because Workday does not know which row to pick—you must use EMI/ESI/ARI on the list first.",
+  risk:"A lookup needs a single linked record. If you start with a list, use Extract Single Instance to choose one by an agreed rule.",
   scn:"Your report stands on Case (#C-401). You use LRV (Lookup Field = Worker) to pull Priya's Work Email onto every Case row."
 });
 R("Extract Multi-Instance (EMI)",{
   why:"Filters a 1-to-many list (like Additional Jobs or Dependents) down to only the rows matching your True/False rule, keeping it as a list.",
-  alt:"Why not ESI? Use ESI when you want ONE single winner; use EMI when a worker can have 2+ matching rows and you want to show all of them. Why not ARI? ARI returns a number (count/sum), not the rows.",
+  alt:"Use Extract Single Instance to choose one record. Use Aggregate Related Instances to collect distinct records linked from other items.",
   risk:"Skipping EMI sends terminated or inactive rows (like old Additional Jobs) to the vendor.",
   scn:"Priya (E1001) holds 2 active Additional Jobs and 1 ended job. EMI with 'Status = Active' returns only her 2 active additional jobs."
 });
 R("Extract Single Instance (ESI)",{
   why:"Picks ONE single winner (latest, earliest, first, or last) from a 1-to-many list after filtering and sorting.",
-  alt:"Why not EMI? A vendor CSV column or an LRV hop only accepts ONE single record, not a multi-row list. Why not ARI? ARI only returns numbers, not an actual job or promotion record.",
+  alt:"Extract Multi-Instance keeps matching items as a list. Aggregate Related Instances also returns a list, with repeated linked records removed.",
   risk:"Without ESI, a worker with 5 Job History rows either duplicates rows in your report or cannot be hopped further with LRV.",
   scn:"Payroll wants Priya's single most recent promotion date. ESI filters Job History for Promotions, sorts newest-first, and picks the 1st occurrence."
 });
 R("Aggregate Related Instances (ARI)",{
-  why:"Collapses a 1-to-many list into a single number: Count, Sum, Average, Minimum, or Maximum.",
-  alt:"Why not EMI? EMI outputs a list of rows, not a number. Why not export to Excel and use =COUNTIF()? Automated integrations need the number calculated inside Workday.",
-  risk:"Forgetting a True/False filter inside ARI counts inactive or removed dependents along with active ones.",
-  scn:"A benefits vendor needs a single integer column 'Active_Dependent_Count'. ARI counts Priya's active Dependents and returns 2."
+  why:"Collects each linked record once even if several items point to it.",
+  alt:"Choose Count Related Instances for the number of matching records. Choose Sum Related Instances for a total amount.",
+  risk:"Counting jobs and listing distinct job profiles answer different questions. Two jobs can share the same profile.",
+  scn:"Priya’s team has three jobs. Two use Analyst and one uses Designer. The distinct profiles are Analyst and Designer."
+});
+R("Count Related Instances",{
+  why:"Counts the related records that meet your rule and are visible to the running account.",
+  alt:"Sum Related Instances adds amounts. Aggregate Related Instances builds a list of distinct linked records.",
+  risk:"A condition belongs on the records being counted. Check what the running account can see before trusting a low count.",
+  scn:"Priya’s test expense report has two meal lines and one taxi line. The count of meal lines is 2."
+});
+R("Sum Related Instances",{
+  why:"Adds amounts across matching records, such as the meal lines on an expense report.",
+  alt:"Count Related Instances tells you how many meals were claimed. The sum tells you how much they cost.",
+  risk:"Use the same currency code for every amount in the sum. Check the selected amount field and its units.",
+  scn:"Priya claims 12 and 18 Singapore dollars for meals. The total is 30 Singapore dollars."
 });
 R("Evaluate Expression",{
   why:"Implements If / Else-If / Else branching logic right inside a Calculated Field using True/False Conditions.",

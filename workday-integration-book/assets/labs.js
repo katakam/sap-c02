@@ -145,8 +145,8 @@ BUILD['l-xpath']=function(el){
   el.innerHTML='<p class="muted">The dummy XML below looks like a Workday report (RaaS) output. Notice the <code>wd:</code> prefix. You must use it in every XPath step.</p>'+
    '<label class="note">1. The XML</label><textarea id="xX" spellcheck="false" style="min-height:220px"></textarea>'+
    '<h4>XPath: pick values out of the XML</h4><div class="chips" id="xPre"></div><input type="text" id="xP" style="width:100%;font-family:var(--f-mono)" aria-label="XPath expression"><div class="row"><button type="button" class="on" id="xRun">Run XPath</button></div><pre class="out" id="xO"></pre>'+
-   '<h4>XSLT: rebuild the XML into another shape</h4><div class="chips" id="xsPre"></div><textarea id="xS" spellcheck="false" style="min-height:260px" aria-label="XSLT stylesheet"></textarea><div class="row"><button type="button" class="on" id="xsRun">Run XSLT</button></div><pre class="out" id="xsO"></pre><p class="note" id="xsNote"></p>';
-  var xX=$('#xX',el),xP=$('#xP',el),xS=$('#xS',el),xO=$('#xO',el),xsO=$('#xsO',el),curXS=0;
+   '<h4>XSLT: rebuild the XML into another shape</h4><div class="chips" id="xsPre"></div><textarea id="xS" spellcheck="false" style="min-height:260px" aria-label="XSLT stylesheet"></textarea><div class="row"><button type="button" class="on" id="xsRun">Run XSLT</button></div><pre class="out" id="xmlOutput"></pre><p class="note" id="xsNote"></p>';
+  var xX=$('#xX',el),xP=$('#xP',el),xS=$('#xS',el),xO=$('#xO',el),xsO=$('#xmlOutput',el),curXS=0;
   xX.value=XML;xP.value=XP[1][1];xS.value=XS[0][1];
   $('#xPre',el).innerHTML=XP.map(function(p,i){return '<button type="button" class="chip" data-i="'+i+'">'+esc(p[0])+'</button>'}).join('');
   $('#xsPre',el).innerHTML=XS.map(function(p,i){return '<button type="button" class="chip" data-i="'+i+'">'+esc(p[0])+'</button>'}).join('');
@@ -652,7 +652,7 @@ BUILD['l-xslt']=function(el){
     }catch(e){out.textContent='';msg.textContent='Could not run: '+e.message}
   }
   sel.onchange=load;$('#xsR',el).onclick=run;
-  $('#xsC',el).onclick=function(){try{navigator.clipboard.writeText($('#xsO',el).textContent)}catch(x){}this.textContent='Copied';var b=this;setTimeout(function(){b.textContent='Copy output'},1400)};
+  $('#xsC',el).onclick=function(){window.copyText($('#xsO',el).textContent,this)};
   load();
 };
 
@@ -773,8 +773,8 @@ BUILD['l-cf-picker']=function(el){
       ['esi','Pick ONE single winner from the list (latest, earliest, first)','Extract Single Instance (ESI)','#t-extract-single-instance-esi',
        'When your column only has room for 1 value, ESI filters, sorts, and picks the first or last occurrence.',
        'On Worker: Source = Job History, Condition = Promotion, Sort = Effective Date descending, Occurrence = First.'],
-      ['ari','Turn the list into one number (Count, Sum, Min, Max)','Aggregate Related Instances (ARI)','#t-aggregate-related-instances-ari',
-       'ARI collapses many related rows into a single number.',
+      ['count','Count the matching records','Count Related Instances','#t-count-related-instances',
+       'Count Related Instances counts the records that match your rule. Use Sum Related Instances to add amounts.',
        'On Worker: Source = Dependents, Condition = Active, Operation = Count -> returns number of active dependents.']
     ],
     twohop:[
@@ -787,7 +787,7 @@ BUILD['l-cf-picker']=function(el){
     ['Manager\'s Email on a Worker report','Worker','one','lrv'],
     ['Only active Additional Jobs for a Worker','Worker','many','emi'],
     ['Most recent promotion date from Job History','Worker','many','esi'],
-    ['Count how many active Dependents a Worker has','Worker','many','ari'],
+    ['Count how many active Dependents a Worker has','Worker','many','count'],
     ['If Country = Singapore show NRIC, else National ID','Worker','same','ee'],
     ['Format Hire Date as YYYYMMDD for a vendor','Worker','same','fmt_d'],
     ['Multi-hop: Case -> Worker -> active Additional Jobs','Case','twohop','case_aj']
@@ -811,7 +811,7 @@ BUILD['l-cf-picker']=function(el){
       '<tr><td>Manager\'s Email on Worker report</td><td>1-to-1</td><td><b>LRV</b></td></tr>'+
       '<tr><td>Only active Additional Jobs</td><td>1-to-many (keep list)</td><td><b>EMI</b></td></tr>'+
       '<tr><td>Most recent promotion date</td><td>1-to-many (1 winner)</td><td><b>ESI</b></td></tr>'+
-      '<tr><td>Count active dependents</td><td>1-to-many (number)</td><td><b>ARI</b></td></tr>'+
+      '<tr><td>Count active dependents</td><td>1-to-many (number)</td><td><b>Count Related Instances</b></td></tr>'+
       '<tr><td>If Singapore NRIC else National ID</td><td>Same card (If/Else)</td><td><b>T/F + EE</b></td></tr>'+
       '<tr><td>Vendor needs YYYYMMDD</td><td>Same card (format)</td><td><b>Format Date</b></td></tr>'+
       '<tr><td>Case -> Worker -> Additional Jobs</td><td>2 hops (inside-out)</td><td><b>EMI/ESI on Worker + LRV on Case</b></td></tr>'+
@@ -918,137 +918,94 @@ BUILD['l-tool-picker']=function(el){
 /* ---------- report field hunter & rbo hop planner ---------- */
 BUILD['l-report-hunter']=function(el){
   el.innerHTML=
-    '<p class="muted">Stop clicking through endless RBOs! Pick your report type, where your field lives, and what you need to do with it.</p>'+
-    '<div class="card" style="display:grid;gap:10px">'+
-      '<div><b>1. What kind of Custom Report are you building?</b><div class="row" style="margin-top:6px"><select id="rhRpt">'+
-        '<option value="adv">Advanced Report (reaches 1 hop directly!)</option>'+
-        '<option value="mat">Matrix or Simple Report (0 hops — PBO only)</option>'+
-      '</select></div></div>'+
-      '<div><b>2. Where does the field live? (Check Business Object Details)</b><div class="row" style="margin-top:6px"><select id="rhHop">'+
-        '<option value="0">0 hops — Already on my Primary Business Object (PBO)</option>'+
-        '<option value="1_11">1 hop — On a 1:1 Single Instance RBO (e.g., Worker -> Manager)</option>'+
-        '<option value="1_1m">1 hop — On a 1:M Multi-Instance RBO (e.g., Worker -> Payroll Results / Dependents)</option>'+
-        '<option value="2_11_11">2 hops — PBO -> 1:1 RBO -> 1:1 RBO (e.g., Case -> Worker -> Manager -> Email)</option>'+
-        '<option value="2_11_1m">2 hops — PBO -> 1:1 RBO -> 1:M RBO (e.g., Case -> Worker -> Additional Jobs)</option>'+
-        '<option value="2_1m_11">2 hops — PBO -> 1:M RBO -> field/1:1 RBO (e.g., Worker -> Last Payroll Result -> Gross Pay)</option>'+
-      '</select></div></div>'+
-      '<div><b>3. What do you want to do with the value?</b><div class="row" style="margin-top:6px"><select id="rhAct">'+
-        '<option value="show">Just show it as a column as-is</option>'+
-        '<option value="one">Pick 1 single winner (latest, earliest, first, last)</option>'+
-        '<option value="list">Keep a filtered list of matching rows</option>'+
-        '<option value="num">Count, Sum, Average, Min, or Max it</option>'+
-        '<option value="cond">If / Else-If / Else label or Yes/No check</option>'+
-        '<option value="fmt">Reformat date, text, or math (YYYYMMDD, concat, divide)</option>'+
-      '</select></div></div>'+
+    '<p>Start with what one result represents, such as one worker or one case. A business object is a kind of record. A hop is a link to another record.</p>'+
+    '<p><a href="#fields">Find a field by what you need</a> if you do not know where it lives.</p>'+
+    '<div class="card" style="display:grid;gap:12px;grid-template-columns:minmax(0,1fr)">'+
+      '<label for="rhRpt">1. Which report are you building?</label><select id="rhRpt" style="width:100%">'+
+        '<option value="adv">Advanced • detail columns</option>'+
+        '<option value="mat">Matrix • grouped summaries</option>'+
+        '<option value="simple">Simple • basic list</option>'+
+      '</select>'+
+      '<label for="rhHop">2. Where is the field?</label><select id="rhHop" style="width:100%">'+
+        '<option value="unknown">I am still looking</option>'+
+        '<option value="0">On the starting record</option>'+
+        '<option value="1_11">One link • one record</option>'+
+        '<option value="1_1m">One link • a list</option>'+
+        '<option value="2_11_11">Two links • one then one</option>'+
+        '<option value="2_11_1m">Two links • one then a list</option>'+
+        '<option value="2_1m_11">Two links • a list then one</option>'+
+      '</select>'+
+      '<label for="rhAct">3. What do you need?</label><select id="rhAct" style="width:100%">'+
+        '<option value="show">Show the available values</option>'+
+        '<option value="one">Choose one from a list</option>'+
+        '<option value="list">Keep all matches from a list</option>'+
+        '<option value="num">Count records or sum amounts</option>'+
+        '<option value="cond">Test a rule or return a label</option>'+
+        '<option value="fmt">Change the display format</option>'+
+      '</select>'+
     '</div>'+
-    '<div id="rhOut" class="card"></div>'+
-    '<div class="card wide"><h4>The 4 Built-In Workday X-Ray Tools (Use Before Guessing!)</h4><table class="tbl">'+
-      '<tr><th>Tool</th><th>How to open</th><th>What it solves</th></tr>'+
-      '<tr><td><b>Data Sources</b></td><td>Search bar -> Data Sources</td><td>Pick PBO closest to your columns + check Indexed & Security</td></tr>'+
-      '<tr><td><b>Report Fields and Values</b></td><td>Priya (E1001) -> Related Actions -> Reporting -> Report Fields and Values</td><td>Ctrl+F the value you see on screen -> get exact field name in 30s!</td></tr>'+
-      '<tr><td><b>Business Object Details</b></td><td>Search bar -> Business Object Details</td><td>See Fields + Related Business Objects + whether link is 1:1 or 1:M</td></tr>'+
-      '<tr><td><b>Report Fields</b></td><td>Search bar -> Report Fields</td><td>Search all BOs + check Authorized Usage (Default Areas)</td></tr>'+
-    '</table></div>';
+    '<div id="rhOut" class="card" aria-live="polite"></div>'+
+    '<p class="note">Reference • Reporting and Analytics, June 2024, pp. 13–14, 19, 112 and 119–120. Calculated Fields v28, pp. 98–100, 109–110 and 159–160.</p>';
 
   var rpt=$('#rhRpt',el),hop=$('#rhHop',el),act=$('#rhAct',el),out=$('#rhOut',el);
   function paint(){
     var r=rpt.value,h=hop.value,a=act.value;
-    var needCF='YES',badge='chk',headline='',steps=[],tip='';
-    if(h==='0'&&a==='show'){
-      needCF='NO — Zero Calculated Fields needed!';badge='ok';
-      headline='Add the field directly from your Primary Business Object (PBO).';
-      steps=[
-        'Open one dummy record (Priya E1001) -> Related Actions -> Reporting -> Report Fields and Values -> Ctrl+F the value to confirm the exact field name.',
-        'In Edit Custom Report -> Columns tab -> leave Business Object = your PBO -> pick the field.'
-      ];
-      tip='Always check Report Fields and Values first so you do not pick a similarly named blank field.';
-    }else if(h==='0'){
-      headline='Same card (0 hops) — build 1 simple Calculated Field on your PBO.';
-      if(a==='cond'){
-        steps=['Build a True/False Condition (CF_TF_...) on your PBO.','If you only need Yes/No, stop there! If you need custom labels (If/Else), create Global Text Constants and wrap with Evaluate Expression (or Lookup Range Band for numeric ranges).'];
-      }else if(a==='fmt'){
-        steps=['Build Format Date (YYYYMMDD), Concatenate Text, Substring Text, Date Difference, or Arithmetic Calculation directly on your PBO.','Remember: Format Date and Format Number output Text—always format LAST, never before sorting or math.'];
-      }else{
-        steps=['Since the field is already on your PBO (not a 1:M list), just use it directly—or check Business Object Details to verify if it is actually a Multi-Instance (1:M) field.'];
-      }
-      tip='No LRV hop needed when the field already lives on your PBO.';
-    }else if(h==='1_11'&&r==='adv'&&a==='show'){
-      needCF='NO — Advanced Report reaches 1 hop directly!';badge='ok';
-      headline='Skip LRV! Pick the 1:1 RBO directly in the report\'s Business Object column.';
-      steps=[
-        'Confirm in Business Object Details that the RBO link is Single Instance (1:1).',
-        'In your Advanced Report Columns tab, change the row\'s Business Object column to that RBO (e.g., Manager) and pick the field (e.g., Work Email).',
-        'Only build an LRV if you later need to Group, Sort, Total, or combine this field with a PBO field.'
-      ];
-      tip='Avoiding unnecessary 1-hop LRV fields keeps your Advanced Report fast!';
-    }else if(h==='1_11'){
-      headline='1-hop (1:1) -> Promote to PBO with Lookup Related Value (LRV).';
-      steps=[
-        'Confirm the link is Single Instance (1:1) in Business Object Details.',
-        'On your PBO, create LRV (CF_LRV_...): Lookup Field = the 1:1 RBO link, Return Value = target field.'
-      ];
-      if(a==='cond') steps.push('Then wrap your LRV in True/False Condition + Evaluate Expression on your PBO.');
-      if(a==='fmt') steps.push('Then wrap your LRV in Format Date / Concatenate / Arithmetic on your PBO (or format on the RBO first, then LRV).');
-      tip='Simple and Matrix reports cannot read RBO columns directly—LRV promotes the field onto your PBO.';
-    }else if(h==='1_1m'){
-      headline='1-hop (1:M list) -> Tame the list with ESI, EMI, or ARI.';
-      if(a==='one'){
-        steps=[
-          'Step 1 (on the RBO): Build a True/False Condition if you only want certain rows (e.g., Status = Completed).',
-          'Step 2 (on your PBO): Build Extract Single Instance (ESI) -> Source = 1:M field, Condition = your T/F, Sort = Date Descending, Occurrence = 1st.',
-          'Step 3 (optional, on your PBO): If you need a specific field off that winner (like Gross Pay), build an LRV with Lookup Field = your ESI!'
-        ];
-      }else if(a==='num'){
-        steps=[
-          'Step 1 (on the RBO): Build a True/False Condition (e.g., Active = True) so you don\'t count/sum inactive rows.',
-          'Step 2 (on your PBO): Build Aggregate Related Instances (ARI) -> Source = 1:M field, Condition = your T/F, Operation = Count / Sum / Min / Max / Avg.'
-        ];
-      }else if(a==='list'||a==='show'){
-        steps=[
-          'Step 1 (on the RBO): Build a True/False Condition for the rows you want to keep.',
-          'Step 2 (on your PBO): Build Extract Multi-Instance (EMI) -> Source = 1:M field, Condition = your T/F.',
-          'Warning: If your report or vendor CSV only has room for ONE value per row, switch to Extract Single Instance (ESI) instead of EMI!'
-        ];
-      }else{
-        steps=[
-          'First collapse the 1:M list on your PBO using ESI (1 winner) or ARI (count/sum).',
-          'Then apply True/False + Evaluate Expression or Format Date/Text on the resulting single value.'
-        ];
-      }
-      tip='Never try to LRV directly across a 1:M list—Workday hides 1:M links in the LRV Lookup dropdown!';
-    }else if(h==='2_11_11'){
-      headline='2 hops (1:1 -> 1:1) -> Chain TWO LRVs inside-out!';
-      steps=[
-        'Draw the chain: PBO (e.g., Case) --1:1--> Middle RBO (Worker) --1:1--> Target RBO (Manager) -> Field (Work Email).',
-        'Step 1 (on Middle RBO = Worker): Build LRV #1 -> Lookup Field = Manager, Return Value = Work Email.',
-        'Step 2 (on PBO = Case): Build LRV #2 -> Lookup Field = Worker, Return Value = LRV #1.'
-      ];
-      tip='Always build RIGHT to LEFT (inside-out): Middle RBO first, then hop back to your PBO.';
-    }else if(h==='2_11_1m'){
-      headline='2 hops (1:1 -> 1:M) -> Tame 1:M on Middle RBO first, then LRV back to PBO!';
-      steps=[
-        'Draw the chain: PBO (Case) --1:1--> Middle RBO (Worker) --1:M--> Target List (Additional Jobs).',
-        'Step 1 (on Target RBO = Position/Job): Build True/False Condition (e.g., Active = True).',
-        'Step 2 (on Middle RBO = Worker): Build '+(a==='one'?'ESI (1 winner)':a==='num'?'ARI (count/sum)':'EMI (filtered list)')+' on Worker.',
-        'Step 3 (on PBO = Case): Build LRV on Case -> Lookup Field = Worker, Return Value = your Step 2 field.'
-      ];
-      tip='Build inside-out! Once your EMI/ESI/ARI lives on Worker, a single LRV on Case pulls it straight onto your report.';
+    var many=h==='1_1m'||h==='2_11_1m'||h==='2_1m_11';
+    var heading={
+      unknown:'Find a candidate before choosing a calculation',
+      '0':'Check the starting field',
+      '1_11':'Worker → manager • at most one match',
+      '1_1m':'Worker → dependents • zero or more matches',
+      '2_11_11':'Case → worker → manager • check both links',
+      '2_11_1m':'Case → worker → additional jobs • keep the list in view',
+      '2_1m_11':'Worker → jobs → location • check each job'
+    }[h];
+    var steps=[];
+    if(h==='unknown'){
+      steps.push('Write one example, such as “Priya’s manager’s work email”. Ask which manager and which date. Confirm the data source and its starting record type, called the primary business object.');
+      steps.push('On an authorized test record, look under Related Actions → Reporting → Report Fields and Values. Search for a known value. Several fields may show the same text.');
+      steps.push('Use Report Fields to look for names and descriptions. In Business Object Details, trace each link from the starting record. Check whether each link returns at most one record or a list. Then update question 2.');
     }else{
-      headline='2 hops (1:M -> field / 1:1) -> ESI converts 1:M into 1:1, then LRV grabs the field!';
-      steps=[
-        'Draw the chain: PBO (Worker) --1:M--> Middle RBO (Payroll Results) -> Field (Gross Pay) or 1:1 RBO.',
-        'Step 1 (on Middle RBO = Payroll Result): Build True/False Condition (Status = Completed).',
-        'Step 2 (on PBO = Worker): Build Extract Single Instance (ESI) -> Source = Payroll Results, Condition = Completed, Sort = Pay Period End Date Desc, Occurrence = 1st. (Now it is a 1:1 bridge!)',
-        'Step 3 (on PBO = Worker): Build LRV -> Lookup Field = your ESI field, Return Value = Gross Pay.'
-      ];
-      tip='ESI is the magic adapter that turns any 1:M list into a 1:1 link so LRV can pull any field off the winner!';
+      steps.push('Confirm this example fits your tenant in Business Object Details. A single-instance link may be empty. A multi-instance link is a list even when Priya has only one match.');
+      if(h==='2_11_11'){
+        steps.push('If both links are single, look for an existing manager email field on Worker. Otherwise use Lookup Related Value (LRV) on Worker with Manager as the lookup and the agreed work email as the return field. Verify the address type.');
+      }else if(h==='2_11_1m'){
+        steps.push('Confirm which worker the case concerns. On Worker, locate the additional jobs list and check what each item represents. Apply any job selection there before using the result on Case.');
+      }else if(h==='2_1m_11'){
+        steps.push('On Job, check the location link and the field you need. If necessary, use Lookup Related Value (LRV) on Job to read a value from a single location. Decide whether two jobs in the same location should count once or twice.');
+      }
+      if(many){
+        if(a==='one'){
+          steps.push('Use Extract Single Instance (ESI) on the record that owns the list. Define eligible items and a sort rule. For latest, sort the agreed date newest first and return the first match. Resolve ties with the owner. Use Lookup Related Value (LRV) on that result for one field.');
+        }else if(a==='list'){
+          steps.push('Use Extract Multi-Instance (EMI) with Subset on the record that owns the list. Apply a True/False Condition defined on each item. For Advanced report display only, also check whether a related-record subfilter meets the need.');
+        }else if(a==='num'){
+          steps.push('On the record that owns the list, use Count Related Instances for a count or Sum Related Instances for an amount. Check units and currency. Aggregate Related Instances collects distinct related records and can change what you count.');
+        }else{
+          steps.push('Keep every required item. Decide whether the output should repeat detail rows or show a summary. If a rule or format applies to each item, define it on that item before displaying the results.');
+        }
+      }else if(a==='one'||a==='list'){
+        steps.push('Choosing or filtering items needs a list. Recheck the field type. If the starting field itself is a list, choose “One link • a list”. For one existing record, check the value or filter the report instead.');
+      }else if(a==='num'){
+        steps.push('For a count or sum across report rows, check the report’s summary options. Verify that each row represents the intended unit and that amounts use the same currency.');
+      }
+      if(a==='cond')steps.push('Use True/False Condition for a yes or no question. Use Evaluate Expression for labels, ordering conditions by priority and testing the default case.');
+      if(a==='fmt')steps.push('Check the report’s display options first. If a text result is required, format after sorting or arithmetic. Keep the original date or number for checks.');
     }
-    out.innerHTML=
-      '<p><span class="'+badge+'">Need Calculated Field? '+esc(needCF)+'</span></p>'+
-      '<h3 style="margin-top:6px">'+esc(headline)+'</h3>'+
-      '<ol style="margin:8px 0 8px 20px;line-height:1.55">'+steps.map(function(s){return '<li>'+esc(s)+'</li>'}).join('')+'</ol>'+
-      '<p class="note"><b>Pro tip:</b> '+esc(tip)+'</p>'+
-      '<div class="row" style="margin-top:8px"><a class="b lv3" href="#a-report-hunting">Watch 7-Step Field Hunting Animation</a><a class="b lv2" href="#l-cf-picker">Open 3-Question CF Picker</a></div>';
+    if(r==='adv'){
+      steps.push('In Advanced → Columns, try the starting field or an available related link under Business Object, then choose Field. Single and list links can both appear. Check repeated rows before totaling.');
+    }else if(r==='mat'){
+      steps.push('On the Matrix tab choose a grouping and measure available on the primary business object. For a detail list, try an Advanced report. Compare each group with its source rows.');
+    }else{
+      steps.push('In a Simple report, check fields offered on the primary business object. For related detail rows, consider Advanced. For grouped totals, consider Matrix.');
+    }
+    if(h==='2_11_11'||h==='2_11_1m'||(r!=='adv'&&h==='1_11')){
+      steps.push('If the result must be on the starting object, check Lookup Related Value (LRV) through the first single link. Choose the verified field on the linked record as the return value. Check that the report accepts its type.');
+    }
+    steps.push('Test zero, one and several matches with the intended account. For blanks, compare dates, filters, allowed field usage and access with the report owner. Keep existing permissions in place while investigating.');
+    out.innerHTML='<h3>'+esc(heading)+'</h3><ol style="margin:8px 0 8px 20px;line-height:1.55">'+
+      steps.map(function(s){return '<li>'+esc(s)+'</li>'}).join('')+'</ol>'+
+      '<div class="row"><a href="#fields">Find a field</a><a href="#a-report-hunting">Watch the seven steps</a><a href="#l-cf-picker">Choose a calculated field</a></div>';
   }
   rpt.onchange=hop.onchange=act.onchange=paint;
   paint();
@@ -1071,33 +1028,33 @@ BUILD['l-error-decoder']=function(el){
         who:'Vendor SFTP admin or Control-M / Integration admin',
         msg:'Hi team, SFTP login for user <user> on <host> failed with Auth Fail at <timestamp>. Could you check if the account is locked/expired or if the SSH public key on file matches ours?'},
       {k:'hostkey',l:'Host key verification failed / Mismatched RSA fingerprint',
-        ind:'The remote SFTP server was rebuilt or rotated its SSH Host Key—your client blocked the connection to prevent spoofing.',
+        ind:"The server identity differs from the one on record. This could be a planned change or the wrong server.",
         where:'Control-M: CCM -> Agent -> MFT Settings -> Authorize SSH Host. Workday: SFTP Transport SSH Host Key.',
-        fix:['FIRST confirm with the vendor that they intentionally rotated/rebuilt the server key.','Get their official new fingerprint.','Re-authorize the SSH host in Control-M CCM (or update in Workday) and retest.'],
+        fix:["Stop the transfer. Keep verification enabled.","Confirm the host and full new fingerprint with a known vendor contact through an independent channel.","Only after approval should the administrator update the trusted key and test with dummy data."],
         who:'Vendor SFTP admin (to confirm key change) + Control-M / Workday admin',
         msg:'Hi team, we hit Host Key Verification Failed connecting to <host> at <timestamp>. Did you recently rotate the SFTP server host key? Please confirm the new SHA256 fingerprint so we can re-authorize it.'},
       {k:'algo',l:'Algorithm negotiation fail (jschProposal vs serverProposal)',
-        ind:'Target SFTP server disabled older ssh-rsa ciphers and requires modern algorithms (like rsa-sha2-512) not enabled in your MFT/client config.',
+        ind:"The client and server could not agree on a security algorithm. The log may identify a signature, cipher or key exchange mismatch.",
         where:'Control-M Agent: $CONTROLM/cm/AFT/data/aft_configurable.properties & ctmaft.log (debug level 4/5).',
-        fix:['Check Control-M MFT version (9.0.21+ / Java 17 recommended).','Back up and update com.bmc.aft.configurable.sftp.Signatures in aft_configurable.properties to include rsa-sha2-512, rsa-sha2-256, ssh-ed25519.','Restart MFT container and retest.'],
+        fix:["Collect the proposed algorithms and client version from sanitized logs.","Ask the administrators to compare supported options and test an approved match outside production. Keep weak algorithms disabled."],
         who:'Control-M Admin / Infrastructure team',
-        msg:'Hi team, Control-M MFT failed with Algorithm Negotiation Fail connecting to <host> (server requires modern rsa-sha2-512/256). Could we align the allowed SFTP signatures in aft_configurable.properties?'},
+        msg:"Hi team, algorithm negotiation failed for <host> at <time>. Can you compare the client and server proposals and confirm a supported secure option?"},
       {k:'nofile',l:'No such file (SFTP Status 2)',
         ind:'File has not arrived yet, wrong directory path (relative vs full path), capitalization mismatch, or bad wildcard.',
         where:'Check upstream Workday Integration Events first, then verify the exact path on SFTP.',
-        fix:['Use the FULL directory path starting with / (and trailing / if needed).','Check exact uppercase/lowercase filename (Linux SFTP is case-sensitive).','In Workday retrieval, use only * and ? wildcards and NEVER start a pattern with *.'],
+        fix:["Confirm the agreed folder. Use a leading slash only for a full path.","Match the exact capitalization of the file and folder.","Compare the retrieval pattern with a confirmed filename."],
         who:'Upstream sender team (Workday or Vendor)',
         msg:'Hi team, our job failed with SFTP No Such File (Status 2) looking for <pattern> in <full_path> at <timestamp>. Could you confirm if the file was delivered and verify the exact folder path and filename?'},
       {k:'perm',l:'Permission denied (SFTP Status 3) / Write error',
-        ind:'SFTP user is read-only or lacks rename/delete permission—very commonly triggered by Workday\'s "Use Temp File" writing .tmp and trying to rename it!',
+        ind:"The account may lack permission for a specific action. With Use Temp File enabled, the upload may succeed and the final rename may fail.",
         where:'Workday: Delivery/Retrieval Integration Service -> "Use Temp File" checkbox. SFTP server folder permissions.',
-        fix:['In Workday Delivery/Retrieval settings, UNCHECK "Use Temp File" if the server forbids renames or immediately moves uploaded files.','Ask the SFTP admin to grant write, rename, and delete permissions on the target folder.'],
+        fix:["Ask the server owner which action failed and confirm the account and folder.","Request only the permissions required for that action. Before changing temporary file handling, agree how the receiver will avoid reading a partial file."],
         who:'Workday Integration admin (Use Temp File) or SFTP server admin',
         msg:'Hi team, SFTP upload to <full_path> failed with Permission Denied / Write Error (Status 3). Could you confirm user <user> has write and rename permissions on this folder (or if temp-file rename is blocked)?'},
       {k:'partial',l:'0-Byte or Half-Written (Truncated) File / PGP Decryption Failed',
         ind:'File was grabbed while still being written, remote disk is full (Status 4), or wrong/expired PGP key was used.',
         where:'SFTP file size & timestamp; Control-M File Watcher stability settings; Workday PGP Public/Private Key expiry.',
-        fix:['In Control-M File Watcher, enable Minimum File Size + File Stable wait (15-30 seconds).','For PGP errors: confirm Vendor Public Key (Outbound) or Workday Private Key (Inbound) is active and not expired.'],
+        fix:["Compare file sizes and the time of pickup with the end of the upload. Check the agreed completion signal.","For decryption errors, confirm the recipient fingerprint and availability of the matching private key. Never send a private key in a ticket."],
         who:'Sender team + Integration/Security admin',
         msg:'Hi team, the file <filename> at <timestamp> arrived 0-byte/truncated (or failed PGP decryption). Could you verify the file finished writing before pickup and confirm the active PGP key fingerprint?'}
     ],
@@ -1246,7 +1203,7 @@ BUILD['l-screen-finder']=function(el){
       path:'Active targets: Compensation -> Compensation. Actual payouts: Related Actions -> Compensation -> View Compensation History (Bonus Payments / Stock Grant History)',
       see:'Current eligible targets/plans on Compensation vs actual paid bonuses, one-time payments, and stock grants in Compensation History.',
       gotcha:'The main Compensation tab shows TARGETS, not actual payouts! Also, an Allowance\'s Expected End Date is only an estimate—it keeps paying until an Actual End Date is entered!',
-      rep:'Worker is 1:M to Allowances, Bonuses, One-Time Payments, Stock -> use ESI + LRV (latest payout) or ARI/SRI (sum).'},
+      rep:'Worker is 1:M to Allowances, Bonuses, One-Time Payments, Stock -> use ESI + LRV (latest payout) or Sum Related Instances (total).'},
     {d:'pay',l:'Pay Change History & As-of-Date Salary Comparisons',
       path:'Worker -> Compensation -> Pay Change History (or Employee Timeline report)',
       see:'Chronological log of every pay event (Hire -> Merit -> Promotion) with Effective Date, Reason, and old vs new amounts.',

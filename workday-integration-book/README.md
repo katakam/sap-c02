@@ -8,7 +8,7 @@ A plain-English, searchable, offline-friendly book for Workday integration work.
 - Search: click the box at the top, or press `/`.
 
 ## Facts and limits
-Facts about Workday were checked against three Workday product-summary PDFs (Integrations, Human Capital Management, Manage Workday). Things not in those PDFs (Singapore payroll rules, tenant definitions, Studio internals) are marked as company-dependent. Verify details in your own tenant. All names and data in the book are dummy.
+The new lessons cite the relevant Workday training or administration guide by edition and page. Access, available tasks and delivery settings vary by organization. Verify details in your own tenant. All names and data in the book are dummy.
 
 ## Host on GitHub Pages
 Settings > Pages > Deploy from a branch > `main` / root. The `.nojekyll` file is included.
@@ -20,3 +20,17 @@ Edit the files in `content/` and call the helpers from `assets/book.js`:
 - `BOOK.PB`, `BOOK.PH`, `BOOK.TP`, `BOOK.CK`, `BOOK.JD`, `BOOK.Q` add playbooks, phrases, templates, checklists, job-map lines and quiz questions.
 
 Then run `python3 build.py` to rebuild `dist/`.
+
+## Find a field
+
+Open the [Field finder](https://katakam.github.io/sap-c02/workday-integration-book/#fields) and type “manager email” or “additional jobs”. Leave the starting object open to compare routes. For a list, choose whether to keep, filter, select, count or total the results. Conditional routes need verification in your own environment.
+
+## Learning paths
+
+[Start with IT](https://katakam.github.io/sap-c02/workday-integration-book/#g-it) or choose [Workday foundations](https://katakam.github.io/sap-c02/workday-integration-book/#g-foundations), [reports and calculated fields](https://katakam.github.io/sap-c02/workday-integration-book/#g-reports), [integration delivery](https://katakam.github.io/sap-c02/workday-integration-book/#g-delivery) or [troubleshooting](https://katakam.github.io/sap-c02/workday-integration-book/#g-fixes). Each lesson has a shareable address. The Glossary includes the original Library.
+
+## Check a release
+
+Run `python3 build.py` then `uv run --no-project --with playwright python verify.py` with Chromium installed. The verifier checks the source site and downloaded book without network access. The original Markdown reference links in the downloaded book require a connection.
+
+The four offline diagrams are generated from the flow definitions in `render_diagrams.py`. To change them, download [Mermaid 11.12.2](https://cdn.jsdelivr.net/npm/mermaid@11.12.2/dist/mermaid.min.js) outside this repository. Run `uv run --no-project --with playwright python render_diagrams.py /path/to/mermaid.min.js` before rebuilding. The script verifies the renderer checksum.

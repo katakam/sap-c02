@@ -26,7 +26,7 @@ function hl(text,toks){
 }
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
 
-var TABS=[['start','Start'],['library','Library'],['movie','Movie'],['animations','Animations'],['playbooks','Playbooks'],['meetings','Meetings and email'],['labs','Labs'],['jobmap','Job map'],['quiz','Quiz']];
+var TABS=[['start','Start'],['fields','Field finder'],['guides','Guides'],['library','Glossary'],['movie','Movie'],['animations','Animations'],['playbooks','Playbooks'],['meetings','Meetings and email'],['labs','Labs'],['jobmap','Job map'],['quiz','Quiz']];
 var cur='start',rendered={};
 var S={q:'',part:'',lv:0,kd:'',hide:false,open:false,sort:'chapter',known:new Set(store.get('known',[]))};
 var PN={},PI={};
@@ -68,7 +68,7 @@ var GLOSS={
   'LRV':['Lookup Related Value — steps across a 1-to-1 link and brings back 1 field.','Walking next door to Priya\'s 1 Manager and grabbing their email.','Lookup Related Value'],
   'ESI':['Extract Single Instance — picks ONE single winner (latest, earliest, 1st) from a multi-row list.','Sorting Priya\'s pay stubs newest-first and pulling ONLY the top one.','Extract Single Instance'],
   'EMI':['Extract Multi-Instance — filters a multi-row list to keep only matching rows.','Keeping only Priya\'s ACTIVE extra jobs from her list of jobs.','Extract Multi-Instance'],
-  'ARI':['Aggregate Related Instances — turns a multi-row list into ONE number (Count, Sum, Min, Max).','Counting how many active dependents are listed on Priya\'s card.','Aggregate Related Instances'],
+  'ARI':['Aggregate Related Instances collects distinct related records.','Use Count Related Instances for a number.','Aggregate Related Instances'],
   'RaaS':['Report as a Service — turns a Workday Custom Report into a live web link other apps can pull.','Like a live drive-through window serving fresh report data on demand.','RaaS'],
   'EIB':['Enterprise Interface Builder — Workday\'s no-code tool for simple 1-source exports or bulk Excel uploads.','Outbound EIB = simple export; Inbound EIB = safe bulk Excel uploader.','EIB'],
   'ISU':['Integration System User — a robot Workday login account used by integrations (never a human!).','So the nightly job doesn\'t break when an employee goes on leave or changes teams.','ISU'],
@@ -145,7 +145,7 @@ function annotateDOM(root){
     if(!n.nodeValue||n.nodeValue.length<2)continue;
     var p=n.parentNode,bad=false;
     while(p&&p!==root){
-      if(SKIP.test(p.nodeName)||(p.classList&&(p.classList.contains('gt')||p.classList.contains('gt-pop')||p.classList.contains('b')))){bad=true;break}
+      if(SKIP.test(p.nodeName.toUpperCase())||(p.classList&&(p.classList.contains('gt')||p.classList.contains('gt-pop')||p.classList.contains('b')))){bad=true;break}
       p=p.parentNode;
     }
     if(!bad&&GLOSS_RE.test(n.nodeValue))nodes.push(n);
@@ -190,16 +190,16 @@ var PATH=[
  ['Week 6','Security, delivery, support','Access, privacy, Object Transporter (OX), project stages, testing, incidents, root cause.',['sc','dl'],['a-security','a-ox-migration','a-ox-ui-walkthrough','a-int-events','a-lifecycle','a-environments','a-troubleshoot'],'','Then: Playbooks and Meetings']
 ];
 var CURIOS=[
-  ['Why does a GREEN "Completed" Workday report sometimes have blank columns?','Because Workday hides fields instead of crashing when a security badge (ISSG) is missing! If you see blanks, check "View Security for Securable Item" and run "Activate Pending Security Policy Changes".','#l-error-decoder','Open Error Decoder'],
+  ['Why can a completed report have blank columns?','Check a test record with a known value. Compare the report date, filters and running account. Ask the security owner to review access before considering any change.','#g-fixes-1','Check a blank column'],
   ['Why do teams use BOTH SFTP and PGP on the same payroll file?','SFTP is the armored truck protecting the file while it travels on Port 22. PGP is a locked steel envelope around the file itself so nobody can peek at Priya\'s salary while it sits in the SFTP folder!','#a-sftp-controlm-errors','Watch 60s Error Hunt'],
   ['Why can\'t LRV hop across a list like Payroll Results or Additional Jobs?','Because LRV only knows how to walk to ONE card (1-to-1). If a worker has 12 pay stubs, Workday doesn\'t know which one you want! Use ESI first to pick ONE winner, then LRV works like magic.','#l-report-hunter','Open Report Field Hunter'],
   ['What is the 60-second trick to stop hunting through 4,000 Workday fields?','Open ONE test person (like Priya E1001) -> Related Actions (...) -> Reporting -> Report Fields and Values -> press Ctrl+F and search the exact value you see on screen!','#a-report-hunting','Watch Field Hunting'],
   ['Why does opening a CSV in Excel secretly break employee IDs?','Excel tries to be "helpful" and turns 00123 into 123 and swaps day/month in dates! Always check CSVs in a plain text editor or our CSV Checker Lab first.','#l-csv','Try CSV Checker Lab'],
-  ['What happens if you click Rerun on a "Completed with Errors" Inbound EIB?','Danger! On Inbound EIBs, Workday ALREADY loaded the 197 valid rows and only skipped the 3 bad rows. Reloading the whole file duplicates the good rows—fix and load ONLY the 3 failed rows!','#l-error-decoder','Open Error Decoder'],
-  ['Why does Workday SFTP sometimes fail with "Write error" even when login works?','Because the "Use Temp File" checkbox tries to upload a .tmp file and rename it. Many vendor SFTP folders forbid renames! Unchecking "Use Temp File" often fixes it in 10 seconds.','#l-error-decoder','Decode SFTP Errors'],
-  ['Do you ALWAYS need a Calculated Field to show an RBO column on an Advanced Report?','No! Advanced Reports reach 1 hop deep (PBO -> RBO) directly—just pick the RBO in the report\'s Business Object column. Save Calculated Fields for 2+ hops or 1:M lists!','#l-report-hunter','Plan Your RBO Hops'],
+  ['What happens if you click Rerun on a "Completed with Errors" Inbound EIB?','Check which rows actually posted. If 197 succeeded and 3 failed, agree how to retry just those 3. Replaying everything could create duplicates.','#l-error-decoder','Open Error Decoder'],
+  ['Why does Workday SFTP sometimes fail with "Write error" even when login works?','Because the "Use Temp File" checkbox tries to upload a .tmp file and rename it. Many vendor SFTP folders forbid renames! Ask the vendor to verify rename rights and how they avoid reading partial files before changing delivery settings.','#l-error-decoder','Decode SFTP Errors'],
+  ['Can I add a related field without a calculation?','In an Advanced report, check whether the linked object and field appear in Columns. Test one row first. A list can change how many rows you see.','#fields','Find a field'],
   ['Is a worker on Leave of Absence (LOA) considered Terminated in Workday?','No! A worker on Leave of Absence STILL has Active Status = Yes (with On Leave = True)—and she stays On Leave until someone runs "Return Worker from Leave"!','#l-screen-finder','Open Screen Finder'],
-  ['Why did granting View access to an ISSG still leave my integration column blank?','Because integrations NEVER use UI View/Modify permissions—they use Integration Permissions (Get/Put)! Switch the ISSG to Get and run "Activate Pending Security Policy Changes".','#l-screen-finder','Open Screen Finder'],
+  ['Why did granting View access to an ISSG still leave my integration column blank?','Compare the report owner and running account. Ask the security owner to check the field, domain and access needed for this operation before changing permissions.','#l-screen-finder','Open Screen Finder'],
   ['How can you prove whether a file actually landed on SFTP without leaving Workday?','Search intsys: <integration> -> Related Actions (...) -> Integration -> Test Transport -> List Files! It lists the remote SFTP folder directly from Workday in 5 seconds.','#l-error-decoder','Open Error Decoder']
 ];
 var curioIdx=Math.floor(Math.random()*CURIOS.length);
@@ -211,19 +211,8 @@ function renderStart(){
     return '<div><div class="row" style="justify-content:space-between"><a href="#library" data-gopart="'+p.id+'">'+esc(p.name)+'</a><span class="note">'+k+' of '+all.length+'</span></div><div class="bar2"><i style="width:'+(all.length?Math.round(100*k/all.length):0)+'%"></i></div></div>';
   }).join('');
   root.innerHTML=
-   '<div style="display:flex;flex-direction:column;gap:10px"><span class="b lv1" style="align-self:flex-start">Desk notes for non-IT beginners · Tap any dotted word for an instant hint</span><h1>Workday Integration Notes</h1>'+
-   '<p class="lead">No long textbook walls. Flip straight to what you are building or debugging right now—and tap any underlined technical word (like SFTP, LRV, RBO, or Control-M) for a 1-second plain-English hint without losing your place.</p>'+
-   '<div class="row"><button class="on" id="goSearch">Search any word</button><a href="#a-zero-to-workday" class="b lv1" style="padding:9px 14px;font-size:15px;text-decoration:none">60s: Start from zero</a><a href="#l-report-hunter" class="b lv3" style="padding:9px 14px;font-size:15px;text-decoration:none">Build a Report</a><a href="#l-error-decoder" class="b k-c" style="padding:9px 14px;font-size:15px;text-decoration:none">Decode an Error</a></div></div>'+
-   '<div class="card hero-zero"><h2>What are you doing right now?</h2><p class="muted" style="margin:4px 0 12px">Pick your exact task to jump straight to a quick, bite-sized guide:</p>'+
-    '<div class="grid3">'+
-     '<a class="card act-card" href="#l-screen-finder"><b>0. Which Workday Screen Do I Go To?</b><span class="note">Need Additional Jobs, Terminations, Pay, or IDs? Exact click path first!</span></a>'+
-     '<a class="card act-card" href="#l-report-hunter"><b>1. Building a Report / Hunting Fields</b><span class="note">PBO -> RBO -> RBO without going in circles + 60s Ctrl+F shortcut.</span></a>'+
-     '<a class="card act-card" href="#l-cf-picker"><b>2. Picking a Calculated Field</b><span class="note">3 easy questions -> LRV, ESI, EMI, ARI, True/False, or Format Date.</span></a>'+
-     '<a class="card act-card" href="#l-error-decoder"><b>3. Something Broke! (SFTP / Control-M / Workday)</b><span class="note">Pick the error -> plain-English meaning, exact fix &amp; copyable ticket note.</span></a>'+
-     '<a class="card act-card" href="#l-tool-picker"><b>4. Which Workday Tool Should We Use?</b><span class="note">EIB vs Core Connector vs Studio + exact words to say in a meeting.</span></a>'+
-     '<a class="card act-card" href="#a-ox-ui-walkthrough"><b>5. Moving Changes to Production (OX)</b><span class="note">8 calm steps—nothing changes in Production until the very last button.</span></a>'+
-     '<a class="card act-card" href="#meetings"><b>6. Confusing Email or Call?</b><span class="note">Copy-paste standup updates, calm "let me check" scripts &amp; phrase decoder.</span></a>'+
-    '</div></div>'+
+   B.home(esc)+
+   '<div class="row"><button id="goSearch">Search all notes</button><a href="#l-report-hunter">Build a report</a> · <a href="#l-cf-picker">Choose a calculated field</a> · <a href="#l-error-decoder">Decode an error</a></div>'+
    '<div class="card curio" id="curioBox"></div>'+
    '<details class="fold" open><summary>New to IT or computers? 4 everyday ideas (1-minute read)</summary><div class="foldb">'+
     '<div class="grid2">'+
@@ -282,7 +271,7 @@ function renderStart(){
 
 /* ---------- library ---------- */
 function libSkeleton(){
-  return '<div><h2>Library</h2><p class="muted" id="libBlurb"></p></div>'+
+  return '<div><h2>IT &amp; Workday glossary</h2><p class="muted" id="libBlurb"></p></div>'+
    '<div class="chips" id="libParts" role="group" aria-label="Choose a part"></div>'+
    '<div class="row" id="libFilters"></div>'+
    '<div id="libInfo" class="note"></div><div class="az" id="libAz"></div><div class="list" id="libList"></div>';
@@ -576,42 +565,46 @@ function renderQuiz(){
 
 /* ---------- search box ---------- */
 var qEl=$('#q'),sr=$('#sr'),timer=null;
-var LBL={term:'Terms',pb:'Playbooks',phrase:'Meeting phrases',tpl:'Templates and checklists',anim:'Animations',lab:'Labs',jd:'Job map'};
+var LBL={field:'Field paths',guide:'Guides',term:'Glossary',pb:'Playbooks',phrase:'Meeting phrases',tpl:'Templates and checklists',anim:'Animations',lab:'Labs',jd:'Job map'};
 function dropdown(q){
   var res=B.search(q);
   if(!res.length){sr.innerHTML='<div class="none">No match. Try a shorter word.</div>';sr.hidden=false;return}
   var g={};res.forEach(function(d){(g[d.type]=g[d.type]||[]).push(d)});
-  var h='';
-  Object.keys(LBL).forEach(function(k){
+  var h=res.partial?'<div class="none">No exact match. Showing results for some of your words.</div>':'';
+  Object.keys(g).forEach(function(k){
     if(!g[k])return;
     h+='<div class="g">'+LBL[k]+' ('+g[k].length+')</div>'+g[k].slice(0,5).map(function(d){
       return '<a class="r" href="#'+d.id+'"><span class="t">'+esc(d.title.length>70?d.title.slice(0,70)+'...':d.title)+'</span><span class="s">'+esc((d.sn||'').slice(0,100))+'</span></a>';
     }).join('');
   });
-  if(g.term&&g.term.length>5)h+='<button type="button" class="all" data-all="1">See all '+g.term.length+' terms in the Library</button>';
-  sr.innerHTML=h;sr.hidden=false;
+  if(g.term&&g.term.length>5)h+='<button type="button" class="all" data-all="1">See all '+g.term.length+' terms in the glossary</button>';
+  sr.innerHTML=h;sr.hidden=false;sr.scrollTop=0;
 }
 qEl.addEventListener('input',function(){
   clearTimeout(timer);
   var v=qEl.value.trim();
   timer=setTimeout(function(){
-    if(cur==='library'){if(v)S.part='';S.q=v;sr.hidden=true;libUpdate()}
-    else if(v)dropdown(v);else sr.hidden=true;
+    if(cur==='library'){if(v)S.part='';S.q=v;libUpdate()}
+    if(v)dropdown(v);else sr.hidden=true;
   },90);
 });
 qEl.addEventListener('keydown',function(ev){
-  if(ev.key==='Escape'){qEl.value='';sr.hidden=true;if(cur==='library'){S.q='';libUpdate()}qEl.blur()}
+  if(ev.key==='Escape'){clearTimeout(timer);qEl.value='';sr.hidden=true;if(cur==='library'){S.q='';libUpdate()}qEl.blur()}
   else if(ev.key==='Enter'){
     var v=qEl.value.trim();if(!v)return;
-    var first=$('a.r',sr);
-    if(cur!=='library'&&first){location.hash=first.getAttribute('href');sr.hidden=true}
+    clearTimeout(timer);dropdown(v);var first=$('a.r',sr);
+    if(first){first.click()}
     else{S.part='';S.q=v;location.hash='#library';if(cur==='library')libUpdate()}
-  }else if(ev.key==='ArrowDown'){var f=$('a.r',sr);if(f){ev.preventDefault();f.focus()}}
+  }else if(ev.key==='ArrowDown'&&!sr.hidden){var f=$('a.r',sr);if(f){ev.preventDefault();f.focus()}}
 });
 sr.addEventListener('click',function(ev){
   var b=ev.target.closest('[data-all]');
-  if(b){S.part='';S.q=qEl.value.trim();sr.hidden=true;location.hash='#library';if(cur==='library')libUpdate();return}
-  if(ev.target.closest('a.r'))sr.hidden=true;
+  if(b){S.part='';S.lv=0;S.kd='';S.hide=false;S.q=qEl.value.trim();sr.hidden=true;location.hash='#library';if(cur==='library')libUpdate();return}
+  var link=ev.target.closest('a.r');
+  if(link){
+    sr.hidden=true;
+    if(link.hash===location.hash){ev.preventDefault();route()}
+  }
 });
 sr.addEventListener('keydown',function(ev){
   var a=$$('a.r',sr),i=a.indexOf(document.activeElement);
@@ -619,7 +612,7 @@ sr.addEventListener('keydown',function(ev){
   else if(ev.key==='ArrowUp'){ev.preventDefault();if(i>0)a[i-1].focus();else qEl.focus()}
   else if(ev.key==='Escape'){sr.hidden=true;qEl.focus()}
 });
-document.addEventListener('click',function(ev){if(!ev.target.closest('.sw'))sr.hidden=true});
+document.addEventListener('click',function(ev){if(!ev.target.closest('.sw')){clearTimeout(timer);sr.hidden=true}});
 document.addEventListener('keydown',function(ev){
   if(ev.key==='/'&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName)){ev.preventDefault();qEl.focus();qEl.select()}
 });
@@ -633,13 +626,31 @@ document.addEventListener('click',function(ev){
 var R={start:renderStart,library:renderLibrary,movie:renderMovie,animations:renderAnims,playbooks:renderPlaybooks,meetings:renderMeetings,labs:renderLabs,jobmap:renderJobmap,quiz:renderQuiz};
 function show(tab,focus){
   cur=tab;
+  clearTimeout(timer);sr.hidden=true;
+  var crumb=$('#crumb');
+  crumb.hidden=tab==='start';
+  crumb.innerHTML='<a href="#start">Start</a> / '+TABS.find(t=>t[0]===tab)[1];
+  if(tab==='guides'){
+    B.showGuide(focus,esc);
+    crumb.innerHTML+=' / '+esc($('#v-guides h1').textContent);
+    focus=null;
+  }
   TABS.forEach(function(t){$('#v-'+t[0]).hidden=t[0]!==tab});
   $$('#tabs a').forEach(function(a){if(a.dataset.tab===tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(tab==='library'){
     if(focus){S.q='';S.part='';S.lv=0;S.kd='';S.hide=false;qEl.value=''}
     renderLibrary();
-  }else if(tab==='start'){renderStart()}
-  else if(!rendered[tab]){R[tab]();rendered[tab]=1}
+  }else if(tab==='fields'){B.showFields(esc)}
+  else if(tab==='start'){renderStart()}
+  else if(tab!=='guides'&&!rendered[tab]){R[tab]();rendered[tab]=1}
+  if(tab==='guides'){
+    var step=$('#v-guides [aria-current="step"]');
+    step.parentElement.scrollLeft=step.offsetLeft;
+  }
+  if(focus&&!document.getElementById(focus)){
+    if(tab==='animations')$('#anChips button').click();
+    if(tab==='playbooks')$('#pbChips button').click();
+  }
   gtPop.hidden=true;
   annotateDOM($('#v-'+tab));
   if(focus){
@@ -655,6 +666,8 @@ function show(tab,focus){
 function route(){
   var h=(location.hash||'#start').slice(1)||'start',tab='start',focus=null;
   if(TABS.some(function(t){return t[0]===h}))tab=h;
+  else if(/^f-/.test(h)){tab='fields';focus=h}
+  else if(/^g-/.test(h)){tab='guides';focus=h}
   else if(/^t-/.test(h)){tab='library';focus=h}
   else if(/^a-/.test(h)){tab='animations';focus=h}
   else if(/^p-/.test(h)){tab='playbooks';focus=h}
@@ -664,6 +677,11 @@ function route(){
   else if(/^j-/.test(h)){tab='jobmap';focus=h}
   show(tab,focus);
 }
+$('.skip').onclick=function(ev){
+  ev.preventDefault();
+  $('#main').focus({preventScroll:true});
+  window.scrollTo(0,0);
+};
 B.buildIndex();
 document.addEventListener('toggle',function(ev){
   if(ev.target&&ev.target.open)setTimeout(function(){annotateDOM(ev.target)},0);

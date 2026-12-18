@@ -16,13 +16,16 @@
     <button id="hintsBtn" type="button" aria-label="Toggle inline plain-English hints" title="Tap any underlined technical word for an instant plain-English explanation">Hints: ON</button>
     <button id="theme" type="button" aria-label="Change colour theme">Auto</button>
     <div class="sw">
-      <input id="q" type="search" placeholder="Search any word: SFTP, LRV, RBO, Control-M, OX, blank column..." autocomplete="off" spellcheck="false" aria-label="Search all notes">
-      <div id="sr" class="sr" hidden></div>
+      <input id="q" type="search" placeholder="Search guides, terms and errors" autocomplete="off" spellcheck="false" aria-label="Search all notes">
+      <div id="sr" aria-label="Search results" role="region" class="sr" hidden></div>
     </div>
   </div>
   <nav class="wrap tabs" id="tabs" aria-label="Sections"></nav>
 </header>
-<main id="main" class="wrap">
+<main tabindex="-1" id="main" class="wrap">
+  <nav aria-label="Breadcrumb" id="crumb" hidden></nav>
+  <section id="v-fields" class="view" hidden></section>
+  <section id="v-guides" class="view" hidden></section>
   <section id="v-start" class="view" hidden></section>
   <section id="v-library" class="view" hidden></section>
   <section id="v-movie" class="view" hidden></section>
@@ -70,6 +73,12 @@
 <script src="assets/anim.js"></script>
 <script src="assets/movie.js"></script>
 <script src="assets/labs.js"></script>
+<script src="content/paths.js"></script>
+<script src="content/delivery.js"></script>
+<script src="assets/figures.js"></script>
+<script src="content/field-paths.js"></script>
+<script src="assets/fields.js"></script>
+<script src="assets/guides.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>

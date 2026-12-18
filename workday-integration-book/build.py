@@ -8,6 +8,9 @@ scripts = re.findall(r'<script src="([^"]+)"></script>', html)
 js = "\n".join("/* ---- %s ---- */\n%s" % (s, (root / s).read_text(encoding="utf-8").replace("</script", "<\\/script")) for s in scripts)
 fonts = re.search(r'<link rel="stylesheet" href="(https://fonts[^"]+)">', html).group(1)
 body = re.search(r"<body>(.*?)<script src=", html, re.S).group(1)
+# A downloaded file has no repository-relative siblings.
+body = re.sub(r'href="([A-Z-]+[.]md)"', r'href="https://github.com/katakam/sap-c02/blob/main/workday-integration-book/\1"', body)
+body = re.sub(r' · <a href="dist/workday-integration-book.html".*?</a>', '', body)
 desc = re.search(r'<meta name="description" content="([^"]+)"', html).group(1)
 out = root / "dist"; out.mkdir(exist_ok=True)
 full = ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'

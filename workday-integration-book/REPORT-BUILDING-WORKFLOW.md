@@ -88,7 +88,9 @@ This is the #1 secret that makes multi-hop Calculated Fields effortless:
 - Every **`1:M`** arrow → tame it first:
   - Need **1 winner** (latest, earliest, first, last)? → **Extract Single Instance (ESI)** *(this converts `1:M` into `1:1`!)*
   - Need a **filtered list** (multiple rows)? → **Extract Multi-Instance (EMI)**
-  - Need a **single number** (count, sum, min, max, avg)? → **Aggregate Related Instances (ARI)**
+  - Need **distinct linked records**? → **Aggregate Related Instances (ARI)**
+  - Need **how many**? → **Count Related Instances**
+  - Need **how much**? → **Sum Related Instances**
 - Every **`1:1`** arrow → cross it with **Lookup Related Value (LRV)**!
 
 ### Step 7 — Test 3 Edge Cases & Check Security
@@ -123,7 +125,11 @@ Ignore all technical jargon and ask:
 | **Lookup Related Value (`LRV`)** | Step across a **1:1** link and bring back 1 field onto your current card. | `1:1` Single Instance link | Single Instance → Any field type | On `Worker`, hop via `Manager` (1:1) and return `Manager's Work Email`. | **Cannot** cross a `1:M` list! If your link is `1:M`, use `ESI` first. |
 | **Extract Single Instance (`ESI`)** | Pick **ONE single winner** from a `1:M` list (filter + sort + pick 1st/last). | `1:M` Multi-Instance list | Multi-Instance → Single Instance (`1:1`) | On `Worker`, from `Payroll Results` (1:M), filter `Completed`, sort newest-first, pick 1st → returns 1 Payroll Result. | Forgetting to set a **Sort Field** + direction, or picking a huge unfiltered source list (slow!). |
 | **Extract Multi-Instance (`EMI`)** | Filter a `1:M` list to keep **all rows** matching a True/False rule (or combine two lists: subset/union/intersect/except). | `1:M` Multi-Instance list | Multi-Instance → Filtered Multi-Instance | On `Worker`, filter `Additional Jobs` to keep only `Status = Active` (returns Priya's 2 active jobs). | Using `EMI` when your vendor CSV column only has room for **1** value (use `ESI` instead!). |
-| **Aggregate Related Instances (`ARI`)** *(also `Count` / `Sum Related Instances`)* | Turn a `1:M` list into **one single number**: Count, Sum, Average, Min, or Max. | `1:M` Multi-Instance list | Multi-Instance → Number / Currency | Count how many active `Dependents` Priya has (`2`), or sum her total `Allowances`. | Forgetting a `True/False` filter inside `ARI`, which accidentally counts terminated/inactive rows too. |
+| **Aggregate Related Instances (`ARI`)** | Collect distinct linked records. | Items that point to other records | Related records → List | Three jobs use two profiles. Show each profile once. | Expecting a number instead of a list. |
+| **Count Related Instances** | Count matching records. | Related list | List → Number | Priya has two meal lines and one taxi line. Count only meals to get 2. | Ignoring what the running account can see. |
+| **Sum Related Instances** | Add a value from each matching record. | Numeric or currency field on related records | List → Number or amount | Meal amounts of 12 and 18 Singapore dollars total 30 Singapore dollars. | Mixing currency codes. |
+
+See Calculated Fields v28, pp. 80–86, Count Related Instances and Sum Related Instances, and p. 159, Appendix C, Aggregate Related Instances.
 
 ---
 
@@ -197,8 +203,9 @@ Ignore all technical jargon and ask:
 ### Recipe 4: `Worker` (PBO) → Count of Active `Dependents` (1:M)
 - **Chain:** `Worker --(1:M)--> Dependents` → Single Number
 - **Build Inside-Out:**
-  1. On **`Dependent`**: Create `T/F Condition` (`CF_TF_Dependent_Active`) → `Active = True`.
-  2. On **`Worker`**: Create `ARI` (`CF_ARI_Active_Dep_Count`) → Source = `Dependents`, Condition = `CF_TF_Dependent_Active`, Operation = `Count`.
+  1. On **Dependent**, confirm what “active” means with the benefits owner. Use a True/False Condition called `CF_TF_Dependent_Active` based on the agreed fields.
+  2. On **Worker**, create **Count Related Instances**. Set Related Field to `Dependents` and count instances where `CF_TF_Dependent_Active` is true.
+  3. Test with two qualifying dependents and one excluded dependent. Expect 2. Check that the intended account can see both qualifying records.
 
 ### Recipe 5: Conditional Vendor Column (`If SG then NRIC, else National ID`)
 - **Chain:** Same card (`Worker`), no hop needed!
@@ -216,7 +223,9 @@ Prefix every Calculated Field with `CF_<Function>_<ShortMeaning>` so you can fin
 - `CF_LRV_...` (Lookup Related Value)
 - `CF_ESI_...` (Extract Single Instance)
 - `CF_EMI_...` (Extract Multi-Instance)
-- `CF_ARI_...` (Aggregate Related Instances)
+- `CF_ARI_...` (Aggregate Related Instances, a distinct list)
+- `CF_CRI_...` (Count Related Instances)
+- `CF_SRI_...` (Sum Related Instances)
 - `CF_EE_...` (Evaluate Expression)
 - `CF_FD_...` (Format Date)
 - `CF_TC_...` / `CF_NC_...` (Global Text / Numeric Constant)

@@ -140,6 +140,14 @@ B.buildIndex=function(){
   B.anims.forEach(function(a){D.push(mk('anim',a,a.title,'',a.tags||'',a.sum+' '+a.steps.map(function(s){return s.t+' '+s.p+' '+(s.k||'')}).join(' '),a.sum,'animations'))});
   B.labs.forEach(function(l){D.push(mk('lab',l,l.title,'',l.tags||'',l.desc,l.desc,'labs'))});
   B.jd.forEach(function(j){D.push(mk('jd',j,j.item,'',j.tags||'',j.plain,j.plain,'jobmap'))});
+  B.guides.forEach(function(g){
+    g.lessons.forEach(function(l){
+      D.push(mk('guide',l,l.title,g.title,g.role,l.steps.join(' ')+' '+(l.code||''),g.title,'guides'));
+    });
+  });
+  B.fieldPaths.forEach(function(f){
+    D.push(mk('field',f,f.title,f.aliases,f.from,f.check+' '+f.path.join(' '),f.path.join(' → '),'fields'));
+  });
   B.docs=D;
 };
 function hasPrefix(arr,t){for(var i=0;i<arr.length;i++){if(arr[i].indexOf(t)===0)return true}return false}

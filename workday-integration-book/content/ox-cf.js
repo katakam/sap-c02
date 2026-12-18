@@ -18,7 +18,7 @@ E("rp","Lookup Related Value (LRV)",
   "Use LRV when the link has exactly one matching record. In multi-hop problems (Case to Worker to Additional Jobs), build the helper on Worker first, then use LRV on Case to pull it back.",
   1,"w","reports calc lrv objects","LRV").D([
   "Needs a 1-to-1 Lookup Field (such as Worker on a Case, or Manager on a Worker).",
-  "Cannot hop directly across a 1-to-many list—use EMI, ESI, or ARI on the list first.",
+  "If the link is a list, agree which one record you need. Extract Single Instance can select it before the lookup.",
   "Returns blank if the related record is empty or if your security group lacks access to the target field."
 ]);
 
@@ -42,12 +42,23 @@ E("rp","Extract Single Instance (ESI)",
 ]);
 
 E("rp","Aggregate Related Instances (ARI)",
-  "A calculated field that turns a 1-to-many list of rows into a single number: Count, Sum, Average, Minimum, or Maximum.",
-  "Count how many active Dependents Priya (E1001) has, or sum her total allowance amounts.",
-  "Use ARI when your business question starts with 'How many...', 'Total...', 'Highest...', or 'Lowest...'.",
-  2,"w","reports calc ari objects","ARI").D([
-  "Can filter the list first with a True/False Condition before counting or summing.",
-  "Returns 0 (or blank) if no related rows match the condition."
+  "Collects linked records from a set of items and keeps each distinct record once. Think of making a guest list from several invitation lists.",
+  "Three jobs in Priya’s team point to two job profiles. Two jobs share the same Analyst profile. The result lists Analyst and Designer once each.",
+  "Use this for a list of distinct records. To count rows, choose Count Related Instances. To add amounts, choose Sum Related Instances.",
+  2,"w","reports calc ari objects distinct","ARI").D([
+  "Check which record identifies a duplicate. Two separate profiles can have similar names.",
+  "You can use a condition to limit the records collected. Compare the output with a small list that has a known repeat.",
+  "Reference · Calculated Fields v28, p. 159, Appendix C, Aggregate Related Instances."
+]);
+
+E("rp","Sum Related Instances",
+  "Adds a number or amount from each matching record. Think of adding the prices on a receipt.",
+  "Priya’s expense report includes two meal lines of 12 and 18 Singapore dollars. Their total is 30 Singapore dollars. The count is 2.",
+  "Choose the related list, any condition and the field to add. Check that all amounts use the same currency.",
+  2,"w","reports calc sri total currency","SRI").D([
+  "On Expense Report, choose Expense Report Lines. Use a condition on each line to include meals only.",
+  "Pick the amount field. Test with two meals and one taxi fare. Verify the taxi fare stays out of the total.",
+  "Reference · Calculated Fields v28, pp. 82, 86, Sum Related Instances and meal expense example."
 ]);
 
 E("rp","Format Date (Calculated Field)",
@@ -81,7 +92,8 @@ E("rp","Calculated Field 3-Question Method",
   1,"w","reports calc pbo lrv emi esi ari","which calculated field").D([
   "Same card: True/False, Evaluate Expression, Format Date, Concatenate Text, Substring Text.",
   "1-to-1 hop: Lookup Related Value (LRV).",
-  "1-to-many list: EMI (filter list), ESI (pick 1 winner), ARI (count/sum/min/max).",
+  "For a list, use EMI to filter, ESI to pick one or ARI to collect distinct linked records.",
+  "For a number, use Count Related Instances to count records or Sum Related Instances to add amounts.",
   "Try the interactive 'Which Calculated Field Do I Need?' helper in the Labs tab."
 ]);
 
@@ -172,12 +184,12 @@ E("dl","Tenant Compare & Post Migration Report",
 /* ---------- Playbooks for Calculated Fields & OX ---------- */
 P({area:"Reports and calculated fields",
   title:"How do I pick the right Calculated Field? (3-question method)",
-  sym:"You need a value on a report or integration, and you are not sure whether to use LRV, EMI, ESI, ARI, True/False, or Evaluate Expression.",
-  may:["The field already lives on your Primary Business Object (no hop needed)","The field lives 1 hop away on a 1-to-1 related card (needs LRV)","The field lives on a 1-to-many list (needs EMI, ESI, or ARI)","The field is 2 hops away, like Case to Worker to Additional Jobs (needs inside-out building)"],
+  sym:"You need a value on a report or integration, and you are not sure whether to use a lookup, a list, a count, a total or a yes-or-no rule.",
+  may:["The field already lives on your Primary Business Object (no hop needed)","The field lives 1 hop away on a 1-to-1 related card (needs LRV)","The answer comes from a list. Decide whether you need one item, several items, a count or a total.","The field is 2 hops away, like Case to Worker to Additional Jobs (needs inside-out building)"],
   check:[
     "Question 1 — Where am I standing? Check your report's Primary Business Object (PBO), such as Worker or Case.",
     "Question 2 — Where does the answer live, and how many answers could exist? Same card, 1-to-1 linked card, or 1-to-many list?",
-    "Question 3 — What do I need to do with it? Grab as-is (LRV), filter a list (EMI), pick 1 winner (ESI), count/sum/min/max (ARI), Yes/No check (T/F), If/Else (T/F + Evaluate Expression), or reshape text/date (Format Date, Concatenate, Substring).",
+    "Question 3 — What do I need to do with it? Grab as-is (LRV), filter a list (EMI), pick 1 winner (ESI), collect distinct linked records (ARI), count records (Count Related Instances), add amounts (Sum Related Instances), Yes/No check (T/F), If/Else (T/F + Evaluate Expression), or reshape text/date (Format Date, Concatenate, Substring).",
     "Multi-hop rule (example: PBO = Case #C-401, need Priya E1001's active Additional Jobs): build inside-out! First build a T/F filter + EMI (or ESI for 1 winner) on Worker. Then build an LRV on Case with Lookup Field = Worker and Return Value = your Worker EMI/ESI field.",
     "Test the new field on 2–3 dummy workers (including one with 0 rows and one with 2+ rows) and check blank results for missing security access."
   ],
@@ -215,7 +227,7 @@ Q({part:"pc",q:"Why do teams prefer UTF-8 encoding for integration text files?",
 
 Q({part:"rp",q:"Standing on Worker, you want the Worker's Manager's Email (1-to-1 link). Which Calculated Field do you pick?",o:["Lookup Related Value (LRV)","Extract Multi-Instance (EMI)","Aggregate Related Instances (ARI)","Format Date"],a:0,w:"Each worker has one direct manager (1-to-1), so Lookup Related Value (LRV) hops to Manager and grabs Email."});
 Q({part:"rp",q:"You want ONLY the single most recent promotion from a Worker's Job History (1-to-many list). Which Calculated Field do you pick?",o:["Lookup Related Value (LRV)","Extract Single Instance (ESI)","Concatenate Text","Aggregate Related Instances (ARI)"],a:1,w:"Extract Single Instance (ESI) filters and sorts a 1-to-many list to return one single winner."});
-Q({part:"rp",q:"You want to count how many active dependents a Worker has. Which Calculated Field do you pick?",o:["Aggregate Related Instances (ARI)","Format Date","Substring Text","Lookup Related Value (LRV)"],a:0,w:"Aggregate Related Instances (ARI) turns a 1-to-many list into a single number: Count, Sum, Min, Max, or Average."});
+Q({part:"rp",q:"You want to count how many active dependents a Worker has. Which Calculated Field do you pick?",o:["Count Related Instances","Aggregate Related Instances (ARI)","Sum Related Instances","Lookup Related Value (LRV)"],a:0,w:"Count Related Instances counts the dependents that meet the active rule and are visible to the running account. Aggregate Related Instances returns a list of distinct linked records."});
 Q({part:"rp",q:"Your report's Primary Business Object is Case, and you need the Worker's active Additional Jobs. How do you build it?",o:["Build an EMI on Worker first, then an LRV on Case to pull that field from Worker","Use one LRV directly from Case to Additional Jobs","Use Format Date on Case","Delete the Primary Business Object"],a:0,w:"Always build multi-hop Calculated Fields inside-out: build the helper (EMI) on Worker first, then hop from Case to Worker with LRV."});
 
 Q({part:"tl",q:"Which tenant migration path is NOT supported by Object Transporter (OX)?",o:["Implementation to Sandbox","Sandbox to Production","Implementation directly to Production","Sandbox to Preview"],a:2,w:"Workday does not allow migrating directly from Implementation to Production—changes must go through Sandbox first."});
