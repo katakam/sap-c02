@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent
 # suffices for collections such as the glossary that render all entries at once.
 CHECK = r"""async () => {
   const B = window.BOOK
-  const errors = [], seen = new Set(), links = new Set()
+  const errors = [], seen = new Set(), links = new Set(Array.from(document.querySelectorAll('a[href]'),a=>a.href))
   const all = s => Array.from(document.querySelectorAll(s))
   const tabs = all('#tabs a').map(a => a.hash.slice(1))
   const lessons = B.guides.flatMap(g => g.lessons.map((lesson,i) =>
@@ -31,8 +31,10 @@ CHECK = r"""async () => {
   unique(B.quiz.map(q=>q.id || q.q), 'quiz')
   unique(B.guides.map(g=>g.id), 'guides')
   unique(B.fieldPaths.map(f=>f.id), 'field paths')
+  unique(B.reports.map(r=>r.id), 'reports')
   for (const item of [...B.entries,...B.anims,...B.playbooks,...B.templates,
-                      ...B.checks,...B.phrases,...B.jd,...B.labs,...lessons,...B.fieldPaths]) {
+                      ...B.checks,...B.phrases,...B.jd,...B.labs,...lessons,
+                      ...B.fieldPaths,...B.reports]) {
     if (!indexed.has(item.id)) errors.push('Missing search result '+item.id)
   }
   for (const l of lessons) {
@@ -61,7 +63,7 @@ CHECK = r"""async () => {
     }
     unique(all('[id]').map(e=>e.id),id)
     for (const e of view.querySelectorAll('[id]')) seen.add(e.id)
-    for (const a of all('a[href]')) links.add(a.href)
+    for (const a of view.querySelectorAll('a[href]')) links.add(a.href)
     return view
   }
   let seeAlso=0
@@ -107,6 +109,19 @@ CHECK = r"""async () => {
   Object.defineProperty(navigator, 'clipboard', {value:{
     writeText: async text=>{copied=text}
   }})
+  for (const report of B.reports) {
+    const view=await visit(report.id)
+    const article=view.querySelector('article#'+report.id)
+    if (view.id!=='v-reports' || !article?.offsetWidth ||
+        !article.textContent.includes(report.title))
+      errors.push('Wrong report '+report.id)
+    if (!B.search(report.title).some(d=>d.id===report.id))
+      errors.push('Unsearchable report '+report.id)
+    copied=null
+    view.querySelector('#copyPlan')?.click()
+    if (!copied?.includes(report.title) || !copied.includes(report.from))
+      errors.push('Incomplete copied report plan '+report.id)
+  }
   for (const lesson of lessons) {
     const view=await visit(lesson.id)
     if (view.querySelector('article')?.id!==lesson.id ||
@@ -152,8 +167,44 @@ CHECK = r"""async () => {
   }
   await visit('start')
   return {errors, links:[...links], docs:indexed.size, lessons:lessons.length,
-          diagrams:diagrams.size, fields:B.fieldPaths.length, seeAlso}
+          diagrams:diagrams.size, fields:B.fieldPaths.length, reports:B.reports.length, seeAlso}
 }"""
+
+
+def check_reports(page):
+    """Filter by starting object, then open the other route via global search."""
+    page.locator('#tabs a[href="#reports"]').click()
+    query = page.locator("#reportQuery")
+    query.wait_for(timeout=3000)
+    origin = page.locator("#reportFrom")
+    initial = origin.input_value()
+    links = page.locator("#reportList a:visible")
+    report_ids = page.evaluate("BOOK.reports.map(r=>'#'+r.id)")
+    assert sorted(links.evaluate_all("els=>els.map(e=>e.hash)")) == sorted(report_ids)
+    origin.select_option(label="Worker")
+    query.fill("termination")
+    shown = links.evaluate_all("els=>els.map(e=>e.hash)")
+    assert "#r-worker-termination" in shown and "#r-termination" not in shown
+    query.fill("qzx-nonexistent-attribute")
+    page.locator("#reportEmpty").wait_for(timeout=3000)
+    assert links.count() == 0
+    page.locator("#reportReset").click()
+    assert not query.input_value() and origin.input_value() == initial
+    assert links.count() == len(report_ids)
+    origin.select_option(label="Worker")
+    query.fill("qzx-nonexistent-attribute")
+    page.fill("#q", "how to get termination data for a wokers from staffing event")
+    first = page.locator("#sr a.r").first
+    first.wait_for(timeout=3000)
+    assert first.get_attribute("href") == "#r-termination", first.inner_text()
+    first.click()
+    for current, other in [("r-termination", "r-worker-termination"),
+                           ("r-worker-termination", "r-termination")]:
+        article = page.locator("article#" + current)
+        article.wait_for(timeout=3000)
+        assert not page.locator("#reportEmpty").is_visible()
+        article.locator(f'a[href="#{other}"]').first.click(timeout=3000)
+    page.locator("article#r-termination").wait_for(timeout=3000)
 
 
 def check_field_finder(page):
@@ -212,7 +263,13 @@ def check(browser, path, width):
         url = urlsplit(href)
         if url.scheme == "file" and not Path(unquote(url.path)).is_file():
             errors.append(f"Missing file {href}")
+    check_reports(page)
     check_field_finder(page)
+    page.locator("#directory summary").click()
+    page.locator("#directory").get_by_role("button", name="Try sample").click()
+    assert "Relationship" in page.locator("#directory [role=status]").inner_text()
+    page.locator("#directory").get_by_role("button", name="Clear directory").click()
+    assert not page.locator("#directory textarea").input_value()
     page.goto(path.as_uri() + "#g-delivery-11")
     page.wait_for_selector("#g-delivery-11")
     page.locator(".skip").evaluate("a => a.click()")

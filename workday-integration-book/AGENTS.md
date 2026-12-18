@@ -26,6 +26,7 @@ Live site: `https://katakam.github.io/sap-c02/workday-integration-book/`
 | Explain a word or file | `#library` and `#g-it` | Show one example and ask what the reader sees. |
 | Find a worker, field, approval or permission | `#g-foundations` | Which record, account and effective date? |
 | Find which object holds a value | `#fields` and `content/field-paths.js` | Confirm each link, the list step, and the intended row. |
+| Build a specific report | `#reports` and the matching `#r-…` plan | Compare row definitions before recommending a field or filter. |
 | Build a report or calculated field | `#g-reports` | What should one row represent? Is the answer one value or a list? |
 | Configure a feed or rotate a key | `#g-delivery` | Confirm direction, test environment, recipient and recovery plan. |
 | Diagnose an incident | `#g-fixes`, then `#playbooks` | Identify the last successful step. Confirm what posted before considering a retry. |

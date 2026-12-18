@@ -148,6 +148,9 @@ B.buildIndex=function(){
   B.fieldPaths.forEach(function(f){
     D.push(mk('field',f,f.title,f.aliases,f.from,f.check+' '+f.path.join(' '),f.path.join(' → '),'fields'));
   });
+  B.reports.forEach(function(r){
+    D.push(mk('report',r,r.title,r.aliases,r.from,[r.row,...r.path,...r.steps,...r.filters,...r.columns.flat()].join(' '),r.from+' · '+r.row,'reports'));
+  });
   B.docs=D;
 };
 function hasPrefix(arr,t){for(var i=0;i<arr.length;i++){if(arr[i].indexOf(t)===0)return true}return false}
@@ -167,6 +170,7 @@ function sc(d,t){
 }
 B.search=function(q,type){
   var toks=B.tokens(q);var out=[];out.partial=false;
+  if(!type&&toks.length>2&&B.intent(q).length)toks=B.intent(q);
   if(!toks.length)return out;
   if(!B.docs.length)B.buildIndex();
   var i,j,d,s,tot,ok;
@@ -174,6 +178,10 @@ B.search=function(q,type){
     d=B.docs[i];if(type&&d.type!==type)continue;
     tot=0;ok=true;
     for(j=0;j<toks.length;j++){s=sc(d,toks[j]);if(!s){ok=false;break}tot+=s}
+    if(ok&&d.type==='report'){
+      if(toks.includes('termination')&&d.id===(toks.includes('staffing')||toks.includes('event')?'r-termination':'r-worker-termination'))tot+=200;
+      if(toks.length>1&&B.matchReport(d.ref,q))tot+=25;
+    }
     if(ok)out.push({d:d,s:tot,n:toks.length});
   }
   if(!out.length&&toks.length>1){

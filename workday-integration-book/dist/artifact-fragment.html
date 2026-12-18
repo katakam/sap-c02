@@ -322,6 +322,37 @@ main{overflow-wrap:anywhere}
 .field-card summary .note{margin:0}
 .field-card[open]{border-color:var(--accent)}
 .field-controls input{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);padding:.45rem .6rem;border-radius:.45rem}
+#directory textarea{display:block;width:100%;margin-bottom:.75rem}
+#directory .row{margin-top:1rem}
+#directory{order:-1}
+#v-fields>div:first-child{order:-2}
+#v-reports{--rp-bg:var(--surface);--rp-fg:var(--ink);--rp-mute:var(--muted);--rp-line:var(--line);--rp-acc:var(--accent);--rp-warn:var(--amber-bg);--rp-alt:var(--accent-soft)}
+#v-reports .field,#v-reports .rp-tools select,#v-reports .rp-tools input{min-width:0;max-width:100%}
+#v-reports #reportList ul{grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))}
+#v-reports #reportList a:hover{background:var(--accent-soft)}
+#v-reports .card{background:var(--rp-bg);border:1px solid var(--rp-line);border-radius:10px;padding:1rem;margin:0 0 1rem}
+#v-reports h2{margin:.2rem 0 .5rem;font-size:1.3rem}#v-reports h3{font-size:1rem;margin:1rem 0 .4rem}
+#v-reports a{color:var(--rp-acc)}#v-reports a:focus-visible,#v-reports button:focus-visible,#v-reports input:focus-visible,#v-reports select:focus-visible,#v-reports summary:focus-visible{outline:3px solid var(--rp-acc);outline-offset:2px}
+#v-reports .row{color:var(--rp-mute);margin:.2rem 0}
+#v-reports .note{border-left:4px solid var(--rp-acc);background:var(--rp-alt);padding:.6rem .8rem;border-radius:6px}
+#v-reports .rp-warn{border-left-color:#b7791f;background:var(--rp-warn)}
+#v-reports .rp-alt{font-weight:600}
+#v-reports .rp-tools{display:flex;flex-wrap:wrap;gap:.6rem;align-items:end}
+#v-reports .field{display:flex;flex-direction:column;gap:.2rem;font-size:.9rem;flex:1 1 12rem}
+#v-reports input,#v-reports select,#v-reports button{font:inherit;padding:.5rem .6rem;border:1px solid var(--rp-line);border-radius:6px;background:var(--rp-bg);color:var(--rp-fg);min-height:2.75rem}
+#v-reports button{cursor:pointer;background:var(--rp-acc);color:var(--on-accent);border-color:transparent;font-weight:600}
+#v-reports #reportList ul{list-style:none;padding:0;margin:.5rem 0;display:grid;gap:.4rem}
+#v-reports #reportList a{display:block;padding:.6rem .7rem;border:1px solid var(--rp-line);border-radius:8px;text-decoration:none}
+#v-reports #reportList a span{display:block;color:var(--rp-mute);font-size:.85rem}
+#v-reports #reportList a[aria-current]{border-color:var(--rp-acc);border-width:2px}
+#v-reports .rp-scroll{overflow-x:auto}
+#v-reports table{border-collapse:collapse;width:100%;font-size:.92rem}
+#v-reports th,#v-reports td{border:1px solid var(--rp-line);padding:.4rem .5rem;text-align:left;vertical-align:top}
+#v-reports .field-route{display:flex;flex-wrap:wrap;gap:.3rem;list-style:none;padding:0;margin:0}
+#v-reports .field-route li{border:1px solid var(--rp-acc);border-radius:999px;padding:.25rem .7rem}
+#v-reports .field-route li+li::before{content:"→ ";color:var(--rp-mute)}
+#v-reports details>summary{cursor:pointer;font-weight:600;padding:.5rem 0}
+@media (max-width:480px){#v-reports .card{padding:.75rem}#v-reports table{font-size:.85rem}}
 
 </style>
 
@@ -340,6 +371,7 @@ main{overflow-wrap:anywhere}
 </header>
 <main tabindex="-1" id="main" class="wrap">
   <nav aria-label="Breadcrumb" id="crumb" hidden></nav>
+  <section id="v-reports" class="view" hidden></section>
   <section id="v-fields" class="view" hidden></section>
   <section id="v-guides" class="view" hidden></section>
   <section id="v-start" class="view" hidden></section>
@@ -508,6 +540,9 @@ B.buildIndex=function(){
   B.fieldPaths.forEach(function(f){
     D.push(mk('field',f,f.title,f.aliases,f.from,f.check+' '+f.path.join(' '),f.path.join(' → '),'fields'));
   });
+  B.reports.forEach(function(r){
+    D.push(mk('report',r,r.title,r.aliases,r.from,[r.row,...r.path,...r.steps,...r.filters,...r.columns.flat()].join(' '),r.from+' · '+r.row,'reports'));
+  });
   B.docs=D;
 };
 function hasPrefix(arr,t){for(var i=0;i<arr.length;i++){if(arr[i].indexOf(t)===0)return true}return false}
@@ -527,6 +562,7 @@ function sc(d,t){
 }
 B.search=function(q,type){
   var toks=B.tokens(q);var out=[];out.partial=false;
+  if(!type&&toks.length>2&&B.intent(q).length)toks=B.intent(q);
   if(!toks.length)return out;
   if(!B.docs.length)B.buildIndex();
   var i,j,d,s,tot,ok;
@@ -534,6 +570,10 @@ B.search=function(q,type){
     d=B.docs[i];if(type&&d.type!==type)continue;
     tot=0;ok=true;
     for(j=0;j<toks.length;j++){s=sc(d,toks[j]);if(!s){ok=false;break}tot+=s}
+    if(ok&&d.type==='report'){
+      if(toks.includes('termination')&&d.id===(toks.includes('staffing')||toks.includes('event')?'r-termination':'r-worker-termination'))tot+=200;
+      if(toks.length>1&&B.matchReport(d.ref,q))tot+=25;
+    }
     if(ok)out.push({d:d,s:tot,n:toks.length});
   }
   if(!out.length&&toks.length>1){
@@ -6574,6 +6614,992 @@ BOOK.figures = {
   ];
 })(BOOK);
 
+/* ---- content/fields-people.js ---- */
+// Row format: stable slug, question, field (or steps after the starting object),
+// search synonyms, fictional result, check, optional list flag.
+// A documented connector output is only a candidate for a custom report.
+(function(B){
+  const reporting='Reporting and Analytics, June 2024, ';
+  const integrations='Integrations Admin Guide, January 2026, ';
+  const hcm='HCM Admin Guide, October 2026, ';
+  const staffing='Position and Job - All Staffing Models';
+  function group(from,source,rows,conditional=false){
+    B.fieldPaths.push(...rows.map(([slug,title,field,aliases,example,check,many=false])=>({
+      id:'f-people-'+slug,title,from,path:[from].concat(field),many,aliases,example,check,source,conditional
+    })));
+  }
+  function connector(from,page,section,rows){
+    group(from,integrations+'p. '+page+', '+section+'. These are connector output labels. Confirm the matching report field and number of values in Business Object Details.',rows,true);
+  }
+
+  group('Worker',reporting+'pp. 198–199, Export Workers Using a Search Report, Columns.',[
+    ['legal-full','Full legal name','Full Legal Name','employee full name surname official registered','Priya Rao','Compare the complete name with the legal record. Test a multi-part surname before splitting names into columns.'],
+    ['location','Worker location','Location','office work site base city workplace','Singapore Central','Compare the location for E1001 with her assigned workplace on the report date. If two sites are needed, look for the separate Locations list.'],
+    ['position','Worker position','Position','post job seat occupied current primary','P-201 · Data Analyst','Compare the returned position with Priya’s primary job. To list concurrent assignments, check which jobs the selected data source includes.']
+  ]);
+  group('Worker',reporting+'pp. 297–298, Create a Report Design with Multiple Data Sets, Columns.',[
+    ['legal-last','Legal last name','Legal Name - Last Name','surname family last name legal','Rao','Check which name the receiver uses. Keep the full family name when it contains spaces or a hyphen.'],
+    ['year-start','First day of the current year','First Day of This Calendar Year','calendar year beginning first january date','1 January 2026 for a run in 2026','Check whether the request uses the calendar year or the company’s financial year. Test a run just after the year changes.']
+  ]);
+  group('Worker',integrations+'pp. 1056–1057, Set Up Account Provisioning Integration Fields, report field mappings.',[
+    ['middle','Legal middle name','Legal Name - Middle Name','middle initial legal given name','Maya','Use a test person who has a middle name and one who has none. Keep a missing middle name blank unless the receiver specifies another rule.'],
+    ['work-email','Primary work email','Email - Primary Work','work email address work contact employee e-mail business mail corporate','priya@example.invalid','Compare the address with the work contact marked primary for E1001. Leave a missing work address blank until the owner agrees on a fallback. Never substitute personal email automatically.'],
+    ['work-phone','Primary work phone','Phone - Primary Work','telephone number office mobile business work contact','+65 0000 0000','Check whether the selected number is the primary work contact. Confirm the expected country code and extension format using dummy digits.'],
+    ['work-im','Work messaging account','Work IM','instant messenger IM employee chat handle contact','priya-demo','IM means instant messaging. Confirm whether the receiver wants a handle or the name of the messaging service. Preview the value before sharing it.'],
+    ['worker-position-id','Worker’s position ID','Position ID','staffing job position identifier number code primary post','P-201','Compare the code with Priya’s assigned position. Keep the employee ID E1001 in a separate column so the two can be checked independently.'],
+    ['business-title','Business title','Business Title','working title display title job designation','People Data Analyst','Compare this title with Job Title for the same person. Ask which wording belongs on the directory or letter.'],
+    ['manager-id','Manager ID','Manager ID','boss supervisor manager employee number line manager identifier','E2002','Confirm the manager for E1001 on the report date. Then compare the manager’s own identifier with the result. Check the expected identifier type.'],
+    ['first-work','First day of work','First Day of Work','joining date first working day actual start','3 June 2026','Compare First Day of Work with Hire Date for someone who started after a weekend. Ask which date triggers access to the new system.'],
+    ['active','Active status','Active Status','active employee worker current employment status','Active','Test E1001 on the intended date. A person may be employed while away on leave. Check leave separately if the question is who can work today.']
+  ]);
+  group('Worker','Advanced Reporting and Analytics v30, p. 48, Activity 1.5, Facet Filters and Field Values Groups.',[
+    ['worker-type','Worker type','Worker Type','employee contractor contingent worker employment category','Employee','Compare Priya with a test contractor. Check the data source allows both types before interpreting missing contractors.'],
+    ['management-level','Primary job management level','Management Level - Primary Position','management level supervisor job level primary position','Supervisor','Compare the level on the primary position with a second assignment. Ask which one should set the reporting group.'],
+    ['age-group','Age group','Age Group','age range band workforce demographics','30–39 in a practice grouping','Inspect how the ranges are defined. Check where a worker exactly 30 years old is counted. Share only approved group totals.']
+  ]);
+  group('Worker',reporting+'p. 13, Business Objects, Data Sources, and Fields, Worker example.',[
+    ['age','Worker age','Age','employee age years old birthday','32 years','Check which date the field uses and test the day before and after a fictional birthday. Use a range if exact ages are unnecessary.']
+  ]);
+  group('Worker','Calculated Fields v28, p. 50, Activity 2.2, Text Functions.',[
+    ['service','Length of service as text','Length of Service - Worker','tenure duration service years months','5 years, 3 months','Check the displayed wording for one short and one long period of service. Use a numeric field for a comparison such as at least five years.'],
+    ['service-years','Years of service including a partial year','Length of Service in Years Including Partial Year - Worker','tenure decimal numeric service length duration','5.25 years','Inspect the number before rounding. Compare workers just below and just above five years when testing an eligibility rule.']
+  ]);
+  group('Worker',reporting+'pp. 36–37, Set Up Sort Options for Custom Reports, Job History example.',[
+    ['change-effective','When a job change took effect',['Job History','Effective Date'],'effective date transfer promotion staffing job history','1 June 2026','Compare each date with the event it belongs to. To find the latest promotion, first limit the list to promotions, then sort by effective date.',true],
+    ['change-entered','When a job change was entered',['Job History','Entry Date'],'entry moment recorded date entered timestamp history','20 May 2026 at 09:15','A June change may have been entered in May. Compare both dates on the same event and check the time zone before filtering.',true],
+    ['change-process','Type of job change',['Job History','Process'],'business process event promotion transfer job history','Promotion','Read Process beside Effective Date. Check that a team reassignment on the same day does not get counted as another promotion.',true],
+    ['former-title','Job title at a past event',['Job History','Job Title'],'previous old job title promotion history historical title','Analyst, then Senior Analyst','Put the effective date beside each title and sort the rows. Check whether a change affected the title before treating a blank as missing information.',true]
+  ]);
+  group('Company',reporting+'pp. 301–302, Positions Vacant example, Companies data source and Columns.',[
+    ['company-name','Company name','Name','employing entity company business name','Example Services','Compare two companies with similar names. Keep their identifying codes when the receiver must tell them apart.'],
+    ['position-total','Total positions including lower organizations','Position Count - Total including Subordinate Organizations','company organization total jobs headcount subordinate teams','12 positions','Check which lower teams the company includes. Count positions separately from people because one worker can hold more than one.'],
+    ['filled','Filled position count','Positions Filled - Count','occupied filled seats number positions staffing','9 filled positions','Compare with a small list of occupied posts on the same date. A shared position can have more than one worker during a handover.'],
+    ['fillable','Fillable position count','Position Count - Fillable','available vacant open positions vacancies recruiting','2 fillable positions','Compare the total with positions the team may fill. Check for restrictions such as a hiring freeze before counting every empty seat as fillable.'],
+    ['average-age','Average employee age','Average Age','mean age workforce company demographics','36 years','Confirm which workers the company total includes. Use a fictional group and compare with a hand calculation. Avoid disclosing details from very small groups.']
+  ]);
+  group(staffing,'Integration System Fundamentals v30, pp. 26, 38–39, Activities 2.1–2.2, All Positions report.',[
+    ['post-id','Position identifier','Position ID','position id vacancy number post code job seat','P-201','Check the identifier against the position record. A vacancy can still have a position ID when it has no worker.'],
+    ['position-text','Position text','Position Text','title displayed position description post name','Data Analyst','Check the displayed text against the position ID. Two different seats can display the same title.'],
+    ['for-hire','Position available for hire','Available for Hire','vacancy available to hire open position staffing','Yes','Compare a position that is ready to fill with one that is on hold. Check the availability date as well.'],
+    ['available-date','Position availability date','Availability Date','vacancy opening date available for hire','1 July 2026','Compare the date with the hiring plan. A position can become available before the new employee’s planned start.'],
+    ['restrict-location','Allowed hiring location','Hiring Restrictions - Location','position restrictions hiring location office constraint','Singapore Central','Compare the hiring restriction with the current worker’s location. Ask the hiring team which value should appear on the vacancy report.'],
+    ['restrict-type','Allowed worker type','Hiring Restrictions - Worker Type','position restrictions permitted employee contractor hiring','Employee','Check the restriction even on an empty position. Compare with a position that permits a different category of worker.'],
+    ['position-org','Position supervisory organization','Supervisory Organization','reporting team hiring manager organization position org','People Operations','Use the team as a filter and test two positions belonging to different teams. Confirm the selected group matches the request.'],
+    ['occupant-location','Position holder’s location',['Worker','Location'],'incumbent workplace position occupied by worker office','Singapore Central','Check an occupied seat, a vacant seat and a handover. Confirm whether the worker link can return both people before relying on one location.'],
+    ['occupant-type','Position holder’s worker type',['Worker','Worker Type'],'incumbent worker type employee contractor filled by','Employee','Compare the holder’s actual worker type with the permitted type on the position. A vacancy may have no worker to inspect.']
+  ]);
+  group('Position - Position Management',hcm+'p. 964, Job Overlap Routing Exclusion Rules.',[
+    ['routing','Position excluded from routing','Is Excluded from Routing','overlap handover approval task job routing exclusion','Yes','During a handover, compare both position assignments and the approved routing rules. Ask the owner who should receive the next task.']
+  ]);
+  group('Candidate',hcm+'p. 295, Candidate Conversational Messaging, Reporting.',[
+    ['candidate-unread','Unread candidate messages','Unread Messages','recruiting unread count WhatsApp text SMS messages applicant','2 unread messages','Check an active conversation using the intended recruiter’s access. Closed conversations can show zero even when messages exist.'],
+    ['candidate-history','Candidate has a conversation','Has Conversation','applicant recruiting message history text WhatsApp SMS','Yes','Confirm the test candidate has message history. Check Active Conversation separately to learn whether the thread is still active.'],
+    ['candidate-active','Active candidate conversation','Active Conversation','candidate recruiting message thread current chat status','Active','Compare with a closed test conversation. A past conversation and an active thread answer different questions.'],
+    ['candidate-messages','Candidate message history','Messages','candidate communications recruiting applicant text WhatsApp messages','Two fictional messages','Check which messages the recruiter may see. If only the count is required, leave message contents out of the output.',true]
+  ]);
+  group('Candidate',hcm+'pp. 332–333, Duplicate Management Framework Report Fields for Recruiting.',[
+    ['candidate-duplicates','Possible duplicate candidate records','Duplicates for Candidate','duplicate person recruiting applicant matches','Two possible matches','Check each possible match using the recruiting team’s approved review process. Similar names alone cannot confirm a duplicate.',true],
+    ['candidate-flag','Possible duplicate candidate flag','Duplicates Found for Candidate','recruitment potential match duplicate candidate yes no','Yes','Compare with the possible matches. This flag excludes confidential candidates. Follow the guide’s performance cautions before using it in a custom calculation.']
+  ]);
+  group('Job Application',hcm+'p. 332, Duplicate Management Framework Report Fields for Recruiting.',[
+    ['application-duplicates','Possible matches for a job application','Duplicates for Prospect or Job Application','recruiting duplicate applicants prospect potential match','One potential match','Check the application identifier alongside the candidate. One person can apply for two jobs legitimately. Ask the recruiter to review possible matches.',true]
+  ]);
+  group('Worker',hcm+'p. 1964, Skills Cloud, report fields for skill types.',[
+    ['all-skills','All worker skills','All Skills','skills cloud crowdsourced internal skills employee profile','Reporting and team mentoring','Check whether the list should include skills suggested by users as well as skills maintained by the company.',true],
+    ['internal-skills','Internally maintained skills','Internal Skills','worker internal company skills maintained','Report testing','Compare with All Skills on the same profile. Check that the requested skill belongs to the company’s maintained list.',true],
+    ['skills','Worker skills from the catalog','Skills','worker skills cloud maintained skills catalog','Data analysis','Compare the catalog list with All Skills. User-suggested entries can explain why the two lists differ.',true]
+  ]);
+
+  // Only output labels are documented for these examples. A compatible custom
+  // report may use a different field, a related object or a calculation.
+  connector('Organization',1129,'Core Connector: Organization, Organization Data',[
+    ['org-id','Organization identifier','Organization ID','org id organization number department identifier','ORG-101','Match the identifier to the team record. Confirm which identifier the receiving system uses before replacing it with a short code.'],
+    ['org-code','Organization short code','Organization Code','department org code short name','PEOPS','Compare the short code with the organization ID. Check whether the code is unique across companies.'],
+    ['org-name','Organization name','Organization Name','team department organization display name','People Operations','Check a renamed team and keep its ID alongside the name. A name alone may match several teams.'],
+    ['org-type','Organization type','Organization Type','org type kind category supervisory cost center','Supervisory organization','Verify whether the request is about management teams, cost centers or another group. Filter by the expected type before counting.'],
+    ['org-parent','Parent organization','Superior Organization','parent org reporting hierarchy next level superior department','Corporate Services','Trace the team one level upward on the organization chart. At the top, a missing parent can be correct.'],
+    ['org-manager','Organization manager','Manager','team manager department leader organization head','Test manager E2002','Compare the manager assigned to the team with the manager of a particular worker. Verify which role is required and whether more than one assignment applies.'],
+    ['org-owner','Organization owner','Organization Owner','responsible owner department role organization','Test owner E3003','Confirm the person responsible for this organization. Ask whether the report needs the owner or the person managing day-to-day work.'],
+    ['org-inactive','Inactive organization','Inactive','closed disabled inactive department status','No','Check a current group and a retired group. Confirm whether the source already excludes inactive organizations.']
+  ]);
+  connector('Job Requisition',1104,'Core Connector: Job Requisitions, Job Requisition Data',[
+    ['req-id','Job requisition ID','Job Requisition ID','request to hire requisition number req id recruiting vacancy','JR-101','A requisition is a request to hire. Compare its number with the position ID. One request can cover several openings.'],
+    ['req-status','Hiring request status','Job Requisition Status','job requisition state open closed recruiting status','Open','Compare the request with its latest approved status. A candidate’s application has a separate status.'],
+    ['req-title','Advertised job title','Job Posting Title','job advert vacancy name posting title requisition','Data Analyst, Singapore','Compare the posting wording with the internal job profile. Ask which title belongs in the external file.'],
+    ['req-allocated','Positions assigned to a hiring request','Positions Allocated','requisition allocated openings number of seats recruiting','3 openings','Compare with the approved request. Keep the total assigned separate from the number still available.'],
+    ['req-available','Positions still available','Positions Available','job requisition openings remaining available recruiting','2 openings','Check the same request before and after one seat fills. Compare with the total number assigned to the request.'],
+    ['req-start','Recruiting start date','Recruiting Start Date','recruitment start opening date hiring request','1 June 2026','Compare the planned start of recruiting with the target hire date. Ask which date should trigger the recruiting feed.'],
+    ['req-target','Target hire date','Target Hire Date','planned start target hire date job request','1 August 2026','Check the date on the hiring request. Keep it separate from the date a chosen candidate actually joins.'],
+    ['req-site','Primary recruiting location','Primary Location','job requisition main office primary location work site','Singapore Central','Test a request with two sites. Verify that the main site appears here and secondary sites are handled separately.'],
+    ['req-other-sites','Other recruiting locations','Additional Location','secondary sites multiple offices additional hiring locations','London and Sydney','Try a request with two alternative sites. Check whether each site is returned separately and whether the primary site is excluded.',true],
+    ['req-hours','Weekly hours on the hiring request','Scheduled Weekly Hours','requisition weekly hours part time planned schedule','20 hours per week','Check whether the request is for a part-time schedule. Compare hours with the intended weekly pattern before using them as a percentage.']
+  ]);
+  connector('Position',1134,'Core Connector: Positions, Position Data',[
+    ['position-identifier','Position ID','Position ID','seat number vacancy code job identifier','P-201','Check the exact starting object. The All Positions report example uses Position and Job - All Staffing Models. Confirm the equivalent identifier on Position.'],
+    ['position-occupied','Worker filling a position','Filled By Worker','incumbent employee occupying position job holder','Priya (E1001)','Check a vacancy, an occupied post and a handover with overlapping workers. Confirm whether the field returns one person or a list in your setup.'],
+    ['position-freeze','Hiring freeze on a position','Hiring Freeze','frozen job vacancy hold staffing pause','Yes','Check who placed the hold and when it applies. A vacant post may still be unavailable for hiring.'],
+    ['position-earliest','Earliest hire date','Earliest Hire Date','position earliest start allowed hire','15 July 2026','Compare the earliest permitted date with the planned start. Flag a proposed start that falls before this date.'],
+    ['position-families','Job family for a position','Job Family','position job family occupational group','Analytics','Check whether the label is a family of similar jobs or a specific job profile. Confirm how multiple families would appear.'],
+    ['position-time','Position time type','Time Type','full time part time position work schedule','Part time','Compare this category with planned weekly hours. Ask for hours separately if the receiver needs a number.']
+  ]);
+  connector('Job Profile',1116,'Core Connector: Job Profile Data',[
+    ['profile-id','Job profile ID','Job Profile ID','job code profile identifier job catalog','JP-101','Compare two seats using the same job profile. The seats should have different position IDs even when the profile code matches.'],
+    ['profile-title','Job profile title','Job Title','job catalog standard title role name','Data Analyst','Compare the standard title with Priya’s business title. Confirm whether the report describes a kind of work or one worker’s displayed title.'],
+    ['profile-summary','Job profile summary','Job Profile Summary','role description duties summary job catalog','Prepares workforce reports','Check whether the recipient expects the short catalog description or the full text of a vacancy posting.'],
+    ['profile-level','Job level','Job Level','seniority job profile career level grade','Level 3','Compare the job level with the level on a familiar test profile. Ask whether the request is about career progression or management responsibility.']
+  ]);
+  connector('Location',1125,'Core Connector: Location, Location Data',[
+    ['site-country','Work site country','Country','site office country location address','Singapore','Check the site’s address and whether the receiving file needs a country name or a code. A worker’s home country is a separate question.'],
+    ['site-zone','Location time zone','Time zone','office timezone time zone regional clock','Asia/Singapore','Check a sample meeting against local time. Confirm whether the schedule follows the site time zone or the scheduler’s clock.'],
+    ['site-currency','Location default currency code','Default Currency Code','office currency code location money','SGD','SGD means Singapore dollars. Confirm the default for the site and check the actual transaction currency separately.']
+  ]);
+  connector('Worker',1159,'Core Connector: Worker, Worker Status Data',[
+    ['original-hire','Original hire date','Original Hire Date','first employment start date original joining date rehire','1 January 2021','Test someone who returned in 2026. Compare the first hire with the most recent hire and confirm the required date.'],
+    ['continuous','Continuous service date','Continuous Service Date','uninterrupted employment tenure start service date','1 September 2024','For a returning employee, ask which break in service matters. Compare with Hire Date before calculating years of service.'],
+    ['probation-end','Probation end date','Probation End Date','trial period probation review date','30 September 2026','Check one worker on probation and another with no probation period. Confirm any approved extension before triggering a reminder.'],
+    ['event-date','Staffing event date','Staffing Event Date','hire transfer employee change staffing date','1 June 2026','Read the event type beside the date. If the request covers every change over time, inspect the Job History list instead of relying on one status record.']
+  ]);
+})(BOOK);
+
+/* ---- content/fields-operations.js ---- */
+// Use the object shown in the source. A form label, data source or file header
+// alone is not proof of a report field. Mark those suggestions as conditional.
+(function(B){
+  const reporting='Reporting and Analytics, June 2024, ';
+  const hcm='HCM Admin Guide, October 2026, ';
+  const calc='Calculated Fields v28, ';
+  const payroll=calc+'pp. 96, 104–105, Activity 5.1, Payroll Result.';
+  const payRange=hcm+'pp. 1047 and 1063–1064, Compensation Grades and Worker Compensation Data. Verify the assignment and field names locally.';
+  const wage=hcm+'pp. 1146–1147, Report Fields for Minimum Wage.';
+  const benefits=reporting+'pp. 298–299, Employee Benefit Enrollment Letter, Columns and secondary data set.';
+  const elections=hcm+'p. 1331, Custom Validations for Benefits, Report Fields. Confirm availability outside the validation rule.';
+  const balances=hcm+'pp. 2736–2738, Time Off Results by Period Reporting and View Time Off Balance. These are report concepts. Check the actual object and field names.';
+  const bought=hcm+'p. 2630, Buy Time Off Event report fields.';
+  const position=hcm+'pp. 2588–2590, Identify Primary Position for Time Off Approval.';
+  const time=hcm+'pp. 2997–2998, Calculate Location-Based Overtime.';
+  const project=hcm+'p. 2905, Normalized Project Labor Costing. Project Time Blocks is a data source. Verify its primary object.';
+  const expense=calc+'pp. 44–46 and 101, Date Functions and Extract Single Instance, expense report examples.';
+  const lines=calc+'pp. 79, 85–87, Expense Report Related Instances.';
+  const ledger=reporting+'pp. 129–130, Ledger Account Details and Summary matrix reports.';
+  const goals=hcm+'pp. 1612 and 1616, Goal Template Rules and individual goal settings. Confirm available report fields. An in-progress employee review can omit changes.';
+  const rating=hcm+'pp. 1772–1773, Set Up Average Additional Reviewer Ratings Report.';
+  const inbound='Integrations Admin Guide, January 2026, pp. 1833–1836, External Payroll Results Inbound File Schema. This is an inbound file column, not a confirmed report field.';
+  function field(id,title,from,path,example,aliases,check,source,many=false,conditional=false){
+    return {id:'f-ops-'+id,title,from,path:[from].concat(path),example,aliases,check,source,many,conditional};
+  }
+  function external(id,title,name,example,aliases,check){
+    return field(id,title+' in an external payroll file','External payroll result line (file)',name,example,aliases,
+      'This is a column in a file arriving from the payroll provider. '+check+' For a Workday report, confirm the imported field and its object in Report Fields.',inbound,false,true);
+  }
+  B.fieldPaths.push(
+    field('payment','Payroll payment date','Payroll Result','Payment Date','30 June 2026','pay day check date paycheck paid on',
+      'Check the date money was due to be paid. Compare with the pay period end. For a period ending 28 June, the payment can be two days later.',payroll),
+    field('result-net','Net pay on one payroll result','Payroll Result','Net Pay','3,200 Singapore dollars','take home pay payroll after deductions net amount',
+      'Start from one test result for E1001. Compare the take-home amount and currency with the same payslip. A worker can have more than one payment on a date.',payroll),
+    field('worker-gross','Completed gross pay by worker','Worker',['Payroll Results (Completed)','Gross Pay'],'4,000 Singapore dollars before deductions','payroll earnings gross salary latest pay before tax',
+      'Show the payment dates alongside gross pay. For the latest result, sort completed results by payment date, newest first. Check how to handle an extra payment on the same date.',payroll,true),
+    field('worker-paid','Completed payroll payment dates','Worker',['Payroll Results (Completed)','Payment Date'],'30 June and 31 July 2026','payroll check pay dates last payday history',
+      'Keep all payment dates to check history. For a single latest date, compare the selected result with a test worker who has no completed pay and one with a correction.',payroll,true),
+
+    external('group','Pay group','Pay_Group','SG-MONTHLY','payroll group cycle frequency',
+      'Confirm which group processes E1001. Ask whether the provider sends the Workday group identifier or its own mapped code.'),
+    external('period','Pay period end','Period_End_Date','2026-06-28','pay period ending cutoff date payroll cycle',
+      'Check the final day covered by the pay run against the agreed calendar. Payment may occur later.'),
+    external('paycode','Earning or deduction code','Code','REG','pay component earning code deduction payroll wage type',
+      'Check the translation table. In this example REG means regular wages. The partner may use a different code.'),
+    external('paykind','Earning or deduction flag','Earning_or_Deduction','E for an earning, D for a deduction','pay component type earnings deductions payroll flag',
+      'Read this alongside Code. Check one earning and one deduction before interpreting the sign of an amount.'),
+    external('amount','Pay component amount','Amount','600.00','earnings deduction money payroll line amount',
+      'Check a single line and the pay group currency. Reconcile separate earning and deduction lines before comparing the overall result.'),
+    external('hours','Hours worked','Hours','20 hours','payroll earning hours worked quantity overtime',
+      'Compare the hours on one earning line with the approved time. A salaried amount may have no hours. Keep blank and zero distinct.'),
+    external('rate','Earning rate','Rate','30.00 per hour','hourly pay rate earning unit wage payroll',
+      'Ask which unit and currency apply. For the simple example, 20 hours at 30 gives 600. Check separate overtime rules before using the same calculation.'),
+    external('pay-currency','Pay group currency','Pay_Group_Currency_ID','SGD for Singapore dollars','payroll currency identifier pay group earnings',
+      'Compare the pay group and company currencies. Check the correct converted amount before combining lines from different countries.'),
+
+    field('base-pay','Annual base pay in US dollars','Worker','Total Base Pay Annualized in USD – Amount','60,000 US dollars per year','compensation annualized annualised salary yearly base wage usd',
+      'Compare the same job and effective date. Annualized means expressed as a full year. Check the currency conversion before comparing this figure with local monthly pay.',
+      'Simple Integrations v31, p. 26, Create a Custom RaaS Report, Columns.'),
+    field('grade','Compensation grade','Worker','Compensation Grade','Grade 6','pay grade salary band job grade compensation',
+      'A grade groups jobs for pay decisions. Verify the assigned grade for Priya’s intended job on the report date. A job profile default can differ from an assignment.',payRange,false,true),
+    field('grade-profile','Compensation grade profile','Worker','Compensation Grade Profile','Grade 6 • Singapore','salary range location pay grade profile compensation',
+      'A profile can refine a grade by region. Compare two workers with the same grade in different locations. Check whether a profile applies to each.',payRange,false,true),
+    field('ratio','Pay compared with the range midpoint','Worker','Compa-Ratio','0.90, displayed as 90%','compensation compa ratio salary range midpoint pay position',
+      'Check which pay basis and midpoint the report uses. If the selected pay is 45,000 and the matching midpoint is 50,000, their ratio is 90%.',payRange,false,true),
+    field('wage','Minimum wage on a plan assignment','Compensation Plan Assignment','Minimum Wage Amount','18.00 per hour','compensation minimum hourly rate wage salary plan',
+      'For a test hourly plan with calculated minimum wage, compare this rate with the amount actually assigned on the same date. The two can differ.',wage),
+    field('wage-current','Current minimum wage in a proposal','Compensation Assignment Proposal','Minimum Wage Amount Current','18.00 per hour','compensation change current hourly minimum wage',
+      'Check the current side of the proposal for the effective date. Keep the proposed figure in a separate column.',wage),
+    field('wage-proposed','Proposed minimum wage','Compensation Assignment Proposal','Minimum Wage Amount Proposed','19.00 per hour','compensation change proposed hourly minimum wage',
+      'Compare the current and proposed rates for the same assignment. A proposal alone does not prove that payroll used the new rate.',wage),
+
+    field('benefit-type','Benefit type','Worker',['Benefit Elections','Benefit Type'],'Medical and dental','insurance enrollment benefits plan election type',
+      'An election is a coverage choice. Show each choice for Priya and compare the type with the plan. Two types can share one provider.',benefits,true),
+    field('coverage','Benefit coverage','Worker',['Benefit Elections','Coverage'],'Employee plus family','benefits enrollment insurance elected coverage level',
+      'Check one election at a time. Compare a worker-only plan with a family plan. Confirm whether the plan uses a coverage level or an amount.',benefits,true),
+    field('coverage-start','Coverage start date','Worker',['Benefit Elections','Current Election Coverage Begin Date'],'1 July 2026','benefits effective date enrollment insurance start',
+      'Compare the date Priya made her choice with the date coverage actually begins. Confirm the correct election when she changes plans.',benefits,true),
+    field('group-number','Benefit group number','Worker',['Benefit Elections','Group Number'],'GRP-010','benefits insurance provider plan policy group id',
+      'Check the group number against the selected provider’s plan. Preserve leading zeros and avoid substituting an individual member number.',benefits,true),
+    field('covered-family','Dependents on a benefit election','Benefit Election','Dependents','Two covered dependents','benefits enrollment insurance family children covered dependants',
+      'Start from one plan selection. A worker can have three dependents on file but cover only two on this plan. Check the plan and coverage date.',benefits,true,true),
+    field('benefit-changed','Benefit plan changed','Benefit Election','Changed Benefit Plan Selection','Yes','benefits enrollment change flag changed plan selection',
+      'Compare a test event that switches plans with one that only changes the contribution. Check whether this validation field is offered for your report.',elections,false,true),
+    field('prior-election','Previously elected benefit','Benefit Election','Previously Elected','Yes','benefits previous insurance prior coverage election',
+      'Compare a renewed election with a first-time enrollment. Check which earlier selection the event uses for comparison.',elections,false,true),
+
+    field('absence-worker','Worker requesting time off','Time Off Event','Worker','Priya • E1001','absence leave employee worker requested time off',
+      'Compare the person taking time off with the person who entered the request. A manager can enter a request for someone else.',position),
+    field('absence-job','Position on a time off request','Time Off Event',['Time Off Entry','Position'],'P-204 on the second job','absence vacation leave job position request time off',
+      'A request can contain multiple entries. Check each position before using a primary job for approval. Flag blank positions for review.',position,true),
+    field('absence-positions','Worker positions at a time off event','Time Off Event',['Worker','All Positions'],'P-101 and P-204','absence time off leave all positions second jobs',
+      'Follow the worker link, then list the positions. Compare the position on the actual time off entry with the primary position.',position,true),
+    field('absence-table','Absence table for a coordinated entry','Coordinated Time Off Entry','Time Off/Absence Table','Sick leave tiers','absence time off plan tiers table coordinated leave',
+      'A table can route a request through several plans. Compare the table name with the request setup before assigning the entire request to one plan.',
+      hcm+'p. 2661, Absence Tables, report field for Coordinated Time Off Entry.'),
+    field('balance','Time off balance','Worker',['Time off plans','Balance as of date'],'6 days remaining','absence leave balance vacation pto remaining annual leave days',
+      'Check View Time Off Balance for the plan, date and units. Confirm whether pending requests count. Some plans do not track balances.',balances,true,true),
+    field('carryover','Time off carried forward','Worker',['Time off plans','Carryover balance'],'2 days brought forward','absence leave balance rollover carry over carryover vacation pto',
+      'Use the carryover date and plan. Compare the opening amount with what remains after any expiry or use. Keep it separate from new accruals.',balances,true,true),
+    field('accrued','Time off earned this year','Worker',['Time off plans','Year-to-date accruals'],'8 days earned','absence accrual accrued pto earned leave vacation balance',
+      'Accrual means time earned. Check whether the plan credits time at the start or end of each period. Compare two dates either side of that boundary.',balances,true,true),
+    field('taken','Time off taken by period','Worker',['Time off plans','Time off taken'],'4 days in June','absence used leave vacation time off taken pto',
+      'In Time Off Results by Period for Workers, specify the worker and period. Compare used days with approved entries. Check paid and unpaid time separately.',balances,true,true),
+    field('buy-qty','Time off purchased','Buy Time Off Event','Time Off Quantity Bought','8','absence purchased leave quantity days hours buy time off',
+      'Use the Buy Time Off Events for Workers source where available. Read the quantity beside Unit of Time before adding purchases.',bought),
+    field('buy-unit','Unit for purchased leave','Buy Time Off Event','Unit of Time','Hours','absence time off purchased unit days hours',
+      'A quantity of eight could mean a day’s hours or eight whole days. Confirm the unit recorded on this purchase.',bought),
+    field('buy-update','Purchased leave balance update date','Buy Time Off Event','Time Off Balance Updated Date','1 July 2026','absence time off purchased leave balance updated date',
+      'Check the day the balance changed against the request and payroll adjustment dates. A June request may first affect the July balance.',bought),
+    field('buy-rate','Rate used for purchased leave','Buy Time Off Event','Pay Rate for Adjustments','30 Singapore dollars per hour','absence time off bought purchase payroll rate adjustment',
+      'Compare the rate, effective date and unit with the payroll adjustment. Avoid substituting today’s rate for a past purchase.',bought),
+
+    field('time-worker','Worker on a time block','Time Block','Worker','Priya • E1001','timesheet employee time tracking hours worked',
+      'A time block is one stretch of recorded time. Verify whose hours these are, even if another person entered them.',time),
+    field('time-day','Calculated date for time worked','Time Block','Calculated Date','7 July 2026','time tracking timesheet time block date workday overtime',
+      'Test an overnight shift. Compare the calculated date with the dates of the clock-in and clock-out before grouping hours by day.',time),
+    field('time-state','Worker’s default state for a time block','Time Block',['Worker','Primary Address - State/Province'],'California','time tracking default state province location worker overtime',
+      'Check the worker address as of the calculated date. Compare an entry before a move with one after it. A work location override can differ.',time),
+    field('time-location','Location state for a time block','Time Block',['Location','Primary Address - State/Province'],'Nevada','time tracking override location state province overtime',
+      'Check whether the time block specifies a location. Compare its state with the worker’s default state. Keep missing overrides distinct from confirmed locations.',time),
+    field('project-hours','Reported project hours','Time Block','Reported Quantity','10 hours','project time tracking timesheet hours reported quantity',
+      'Try the Project Time Blocks source. Confirm the unit and compare entered time with scheduled time for the same day. Keep calculated overtime separate.',project,false,true),
+    field('project-factor','Project time normalization factor','Time Block','Normalization Factor','0.8 for 8 scheduled and 10 reported hours','time tracking project normalized labour cost normalization factor',
+      'This factor distributes cost across project time. Compare scheduled hours with all reported hours for the day, including time off. Check the approved project block.',project,false,true),
+
+    field('expense-date','Expense report date','Expense Report','Expense Report Date','2 June 2026','expense claim report date reimbursement',
+      'Compare the date on the claim with Created On. Priya can enter a report several days after its report date.',expense),
+    field('expense-created','Expense creation date','Expense Report','Created On','4 June 2026','expense submitted created on claim timestamp',
+      'Check when the record was created. Verify the submission event separately if the question asks when Priya sent it for approval.',expense),
+    field('expense-status','Expense report status','Expense Report','Status','Approved','expense reimbursement approval status cancelled canceled draft',
+      'Check a canceled claim as well as an approved one. A filter for everything except approved can include canceled records. Confirm payment separately.',expense),
+    field('expense-line-amount','Expense line amount in company currency','Expense Report',['Expense Report Lines','Extended Amount in Company Base Currency'],'12 and 18 Singapore dollars','meals expenses claim lines company base currency sum reimbursement',
+      'Use the amount on each line. Two meal lines of 12 and 18 give 30 in the same currency. Exclude a taxi line when calculating a meals-only total.',lines,true),
+    field('expense-item','Expense item on a claim line','Expense Report',['Expense Report Lines','Expense Item for Billable Transaction'],'Meals and taxi','expense category billable transaction expense items meals',
+      'Compare each line’s category with the receipt. If only meals count, check the exact category and exclude unrelated items before summing.',lines,true),
+    field('expense-days','Days from approval to payment','Expense Report','Date Difference using Approval Date and Paid Date','3 days','expense reimbursement elapsed days payment turnaround date difference',
+      'This is a calculation to create or reuse. Compare 5 June approval with 8 June payment. Decide how to display an unpaid report before calculating an average.',expense,false,true),
+
+    field('ledger-account','Ledger account','Journal Line','Ledger Account','6000 • Travel','finance accounting general ledger gl account journal posting',
+      'A journal line records one side of an accounting entry. Check the account number and name for the same company and period.',ledger),
+    field('account-type','Ledger account type','Journal Line','Ledger Account Type','Expense','finance accounting general ledger gl type expense asset liability',
+      'The type groups accounts. Compare Travel and Meals. Both can belong to Expense even though their account numbers differ.',ledger),
+    field('posting-rule','Account posting rule','Journal Line','Account Posting Rule','Travel expense rule','finance ledger account posting accounting rule journal',
+      'Check which rule directed this line to an account. Show the actual ledger account beside the rule and compare two test entries.',ledger),
+    field('debit','Debit amount','Journal Line','Ledger/Budget Debit Amount','120 Singapore dollars','finance accounting journal ledger debit dr amount',
+      'Show debit and credit separately. For one debit of 120, check that grouping by account leaves this line in the debit total exactly once.',ledger),
+    field('credit','Credit amount','Journal Line','Ledger/Budget Credit Amount','120 Singapore dollars','finance accounting journal ledger credit cr amount',
+      'Find the matching credit on a balanced sample journal. Confirm the same company, ledger and currency before comparing totals.',ledger),
+    field('debit-minus-credit','Debit less credit','Journal Line','Ledger/Budget Debit minus Credit','80 for 120 debit and 40 credit','finance net ledger debit minus credit journal difference',
+      'For a selected account, compare the sum of debits less credits with a hand calculation. Check the sign convention before labeling a total.',ledger),
+    field('accounting-date','Accounting date','Journal Line','Accounting Date','30 June 2026','finance ledger journal line accounting date fiscal period',
+      'Use the date that determines the accounting period. Compare a June accounting date with an entry created in July. Check the company’s fiscal calendar.',
+      calc+'p. 31, Maintain Calculated Fields, Journal Line and Fiscal Period.'),
+
+    field('competency','Competency name in an employee review','Employee Review',['Content - Review Competency','Competency Name'],'Communication and planning','talent performance appraisal competency skill review',
+      'A competency is a skill or behavior being assessed. Check the review template and cycle. Expect multiple rows if the review assesses several competencies.',rating,true,true),
+    field('peer-rating','Average rating by reviewer type','Review Component','Average Rating by Additional Reviewer Type','4.0 from two peer scores of 3 and 5','talent performance review peers feedback average numeric rating competency',
+      'A review component is one assessed item. Use Lookup Field with Prompts to choose a reviewer type, such as peers. Confirm the rating scale and authorized audience. Do not treat a missing score as zero.',rating),
+    field('goal-status','Goal completion status','Goal','Status','In progress','talent performance goal objective completion status',
+      'Compare Priya’s saved goal with a completed review. Check the status configured for the goal. An in-progress review can contain changes absent from the report.',goals,false,true),
+    field('goal-due','Goal due date','Goal','Due Date','30 September 2026','talent performance goal objective deadline due date',
+      'Confirm that due dates are enabled. Check the overall goal deadline against any earlier milestone dates. A blank date does not establish that the goal is overdue.',goals,false,true),
+    field('goal-category','Goal category','Goal','Category','Customer service','talent performance objective goal category grouping',
+      'Check the categories available in the organization. A goal can appear in multiple display sections. Verify whether those sections represent actual categories.',goals,false,true),
+    field('goal-weight','Goal weight','Goal','Weight','25%','talent performance goal priority weight percentage',
+      'Compare the importance assigned to the goal with its progress. A weight of 25% tells you about relative importance, not how much work is complete.',goals,false,true)
+  );
+  // For a request, Worker is a single link and All Positions is the list.
+  B.fieldPaths.find(f=>f.id==='f-ops-absence-positions').listIndex=2;
+})(BOOK);
+
+/* ---- content/report-examples.js ---- */
+BOOK.reportExamples = [
+  {
+    "id": "r-manager-email",
+    "title": "Worker to manager work email",
+    "from": "Worker",
+    "aliases": "manager email, supervisor email, boss contact, line manager work email, who does Priya report to",
+    "row": "One row = one worker. Each worker should show one manager and that manager's work email. Before you build anything, check in your tenant that the manager link returns a single person and not a list.",
+    "columns": [
+      [
+        "Employee ID",
+        "Worker business object, candidate ID field",
+        "E1001"
+      ],
+      [
+        "Worker Name",
+        "Worker business object, candidate name field",
+        "Priya"
+      ],
+      [
+        "Manager Name",
+        "Follow the candidate manager link from the worker, then pick a name field",
+        "Daniel"
+      ],
+      [
+        "Manager Employee ID",
+        "Manager's worker record, candidate ID field",
+        "E0420"
+      ],
+      [
+        "Manager Work Email",
+        "Manager's worker record, candidate work email field (check that the usage is Work and the email is marked primary)",
+        "daniel.manager@example.com"
+      ]
+    ],
+    "steps": [
+      "Start a report on Worker and add Priya's ID and name.",
+      "Find the manager link and confirm it returns one person.",
+      "From the manager, add the name, ID and primary work email.",
+      "Run it for E1001 and compare the result with Priya's profile."
+    ],
+    "filters": [
+      "Worker is active as of the report's effective date",
+      "Employee ID equals E1001 (while testing only, then remove)",
+      "Optional: only workers in one test supervisory organization",
+      "Optional: only email addresses with usage type Work and marked primary"
+    ],
+    "tests": [
+      "Priya E1001 returns exactly one row",
+      "Manager shown matches the manager on Priya's worker profile as of today",
+      "Email is a work address, not a home address",
+      "A worker whose manager role is empty or vacant shows a blank, and the report does not drop the row or error",
+      "A manager with two work emails still produces one value. If you see two, the email field is a list and you must choose primary.",
+      "Rerun with a past effective date and confirm the manager changes if Priya changed teams"
+    ],
+    "warning": "Treat 'Manager' as a single link only after you confirm it in your tenant. A worker can sit in more than one organization, have a vacant manager role, or have a manager who manages themselves at the top of the hierarchy. Email can also be a list. Never assume one value until a test proves it.",
+    "fieldId": "f-manager-email"
+  },
+  {
+    "id": "r-child-names",
+    "title": "Worker to child dependent names",
+    "from": "Worker",
+    "aliases": "children names, kids on file, dependents list, family members, benefit dependents, child dependents",
+    "row": "Decision required. Option A: one row per worker, with all child names joined into one cell. Option B: one row per child, so the worker repeats on each row. Pick B for benefits or carrier files and A for a simple headcount view.",
+    "columns": [
+      [
+        "Employee ID",
+        "Worker business object, candidate ID field",
+        "E1001"
+      ],
+      [
+        "Worker Name",
+        "Worker business object, candidate name field",
+        "Priya"
+      ],
+      [
+        "Dependent Name",
+        "Dependent record, candidate name field (Option B: one per row)",
+        "Aarav"
+      ],
+      [
+        "Relationship",
+        "Dependent record, candidate relationship field",
+        "Child"
+      ],
+      [
+        "All Child Names",
+        "Option A only: a candidate calculated field that filters the list to Child and joins the names",
+        "Aarav; Meera"
+      ],
+      [
+        "Child Count",
+        "Option A only: a candidate count of the filtered list",
+        "2"
+      ]
+    ],
+    "steps": [
+      "Decide: one row per worker, or one row per child.",
+      "Start from Worker and find the candidate dependents link.",
+      "Keep only dependents whose relationship is Child.",
+      "Run it for E1001 and compare the result with Priya's dependents page."
+    ],
+    "filters": [
+      "Relationship equals Child. Check which exact values your tenant uses, for example Child, Son, Daughter, Stepchild or Foster Child.",
+      "Worker is active",
+      "Optional: the dependent is currently enrolled or active as of the effective date",
+      "Employee ID equals E1001 (while testing only)"
+    ],
+    "tests": [
+      "Priya with two children: Option A gives one row showing 'Aarav; Meera', and Option B gives two rows",
+      "A worker with no children still appears in Option A with a blank, and does not appear in Option B. Confirm that this is what you want.",
+      "A spouse is excluded by the Child filter",
+      "Stepchild or foster child values are either included or excluded on purpose. Write the decision down.",
+      "The row count in Option B equals the total number of children, with no duplicates"
+    ],
+    "warning": "Dependents are a list, never a single value. Relationship labels vary by tenant, so filtering on the word 'Child' alone can silently miss stepchildren or include the wrong people. Dependent names are sensitive personal data. Test only with fictional records and check who has access to the report.",
+    "fieldId": "f-child-names"
+  },
+  {
+    "id": "r-case-additional-jobs",
+    "title": "Case to Worker to Additional Jobs",
+    "from": "Case",
+    "aliases": "case subject jobs, help case worker positions, case employee additional jobs, secondary jobs on a case, concurrent jobs for case",
+    "row": "Decision required. Option A: one row per case, with the additional jobs joined into one cell. Option B: one row per case per additional job. Use B if someone needs to act on each job, and A for a case summary.",
+    "columns": [
+      [
+        "Case ID",
+        "Case business object, candidate ID field",
+        "CASE-0001"
+      ],
+      [
+        "Case Opened By",
+        "Case, candidate initiator or creator field",
+        "Daniel (E0420)"
+      ],
+      [
+        "Case Subject Worker",
+        "Case, candidate subject or about-worker field",
+        "Priya (E1001)"
+      ],
+      [
+        "Primary Job Title",
+        "Subject worker, candidate primary job field",
+        "Payroll Analyst"
+      ],
+      [
+        "Additional Job Title",
+        "Subject worker, then the additional jobs list, then a candidate job title field (Option B: one per row)",
+        "Weekend Trainer"
+      ],
+      [
+        "All Additional Jobs",
+        "Option A only: a candidate calculated field that joins the job titles",
+        "Weekend Trainer; Mentor Coordinator"
+      ]
+    ],
+    "steps": [
+      "Decide: one row per case, or one row per additional job.",
+      "From Case, find the subject worker, not the opener.",
+      "From that worker, follow the candidate additional jobs list.",
+      "Run it for one test case and compare the result with Priya's job tabs."
+    ],
+    "filters": [
+      "Case status, for example Open or In Progress, depending on your purpose",
+      "Case created within a date range",
+      "Subject worker is active",
+      "Optional: additional job is active as of the effective date, which excludes ended jobs",
+      "Case ID equals one test case (while testing only)"
+    ],
+    "tests": [
+      "A case opened by Daniel about Priya shows Priya's jobs, not Daniel's",
+      "A case Priya opened about herself shows the same person as opener and subject",
+      "Priya with two additional jobs: Option A gives one row with both, and Option B gives two rows",
+      "A worker with no additional jobs: Option A shows a blank, and in Option B the case disappears. Confirm that this is acceptable.",
+      "The primary job never appears in the additional jobs column",
+      "An additional job that ended last month is excluded when the active filter is on"
+    ],
+    "warning": "The person who opened a case and the person the case is about can be different people. Linking through the wrong one gives you someone else's jobs. Additional jobs are a list that can be empty. Case data is also often restricted, so the report may show fewer cases to some users than to others.",
+    "fieldId": "f-case-additional-jobs"
+  },
+  {
+    "id": "r-net-pay",
+    "title": "Worker to Latest Completed Net Pay",
+    "from": "Worker",
+    "aliases": "latest net pay, most recent payslip, last paycheck take-home pay, worker payroll result, completed pay amount",
+    "row": "One row per Worker (for example, one row for Priya, E1001). Each row shows only her single newest completed pay result rather than her full pay history, so her name never repeats on extra rows.",
+    "columns": [
+      [
+        "Employee ID (candidate)",
+        "Worker — confirm exact field label in Report Fields and Values on Priya's record",
+        "E1001"
+      ],
+      [
+        "Worker Name (candidate)",
+        "Worker — confirm your tenant's Legal Name or Preferred Name field",
+        "Priya"
+      ],
+      [
+        "Latest Payment Date (candidate)",
+        "Candidate LRV Calculated Field reading Payment Date (not Payroll Completion or Approval Date) from your ESI-picked Payroll Result",
+        "2026-11-30"
+      ],
+      [
+        "Latest Net Pay (candidate)",
+        "Candidate LRV Calculated Field reading Net Pay from your ESI-picked Payroll Result (requires Payroll security access)",
+        "3,420.50"
+      ],
+      [
+        "Pay Currency (candidate)",
+        "Candidate LRV Calculated Field reading Currency from the same ESI-picked Payroll Result so pay amounts are never shown without a currency",
+        "USD"
+      ],
+      [
+        "Pay Run Type (candidate)",
+        "Candidate LRV Calculated Field reading Run Category or On-Cycle/Off-Cycle indicator from the picked Payroll Result to help spot bonus or adjustment ties",
+        "Regular (On-Cycle)"
+      ]
+    ],
+    "steps": [
+      "Check Business Object Details on Worker to confirm the candidate Payroll Results link and verify your security account can see Net Pay.",
+      "Build a True/False helper rule (Calculated Field) on the candidate Payroll Result object that keeps only completed, non-canceled pay runs.",
+      "Build an Extract Single Instance (ESI) rule on Worker to sort completed results by candidate Payment Date newest first and define a same-day tie rule.",
+      "Pull candidate Net Pay, Pay Currency, Payment Date, and Pay Run Type with Lookup Related Value (LRV) fields, then verify against Priya's (E1001) payslip."
+    ],
+    "filters": [
+      "Sub-filter inside the ESI rule (candidate status): Result Status equals Completed (or your tenant's finalized status) and excludes In Progress, Draft, Canceled, or Reversed runs.",
+      "Optional sub-filter inside the ESI rule (pay type): exclude Off-Cycle or zero-net adjustment runs only if stakeholders ask for regular paycheck pay; otherwise keep all completed runs and display the candidate Pay Run Type column.",
+      "Keep pay filtering inside the ESI rule instead of the main Report Filter so workers with zero completed pay results (like a brand-new hire) do not vanish silently from the report.",
+      "Optional report-level Worker filter: prompt for Worker Status, Company, or Pay Group to focus on the intended employee population.",
+      "Currency guard for totals: filter or group by candidate Pay Currency before summing across rows so USD, EUR, and INR paychecks are never added together."
+    ],
+    "tests": [
+      "Spot-check Priya (E1001): open her Payroll Results screen in a test tenant and verify the report's Net Pay, Pay Currency, and Payment Date match her newest completed payslip rather than a newer in-progress calculation.",
+      "Tie check (same-day pay runs): find a test worker with two completed pay results sharing one Payment Date (for example, Regular salary plus an Off-Cycle bonus on 2026-11-30). Because ESI returns only one card, verify which card wins and confirm with Payroll whether you need a tie-breaker sort or a Sum Related Instances (SRI) total for that date instead.",
+      "Zero-match check: test a brand-new hire or contractor with zero completed Payroll Results. Confirm the worker stays on the report with blank pay columns (not an error and not silently dropped unless you intentionally filtered out unpaid workers).",
+      "Currency check: run the report across workers paid in at least two currencies (for example, USD and EUR). Confirm each row displays its own Pay Currency next to Net Pay and that no summary row adds mixed currencies.",
+      "Date meaning check (approval or completion vs. paid date): test a pay run whose Payroll Completion or Approval Date differs from its Payment Date (payday).",
+      "Security check: run the report as a real end user, not only an administrator. If Net Pay appears blank for Priya (E1001) even though she has a completed payslip, ask your Security Administrator to check Payroll domain permissions."
+    ],
+    "warning": "Treat every Data Source, field label, status name, and Payroll Result link as a candidate until verified in your tenant—companies using an external payroll system may not have Workday Payroll Results at all. Watch three major traps: (1) ESI picks only one payslip, so a same-day bonus and regular paycheck create a silent tie that hides half the payout; (2) mixing Payment Date with Payroll Approval or Completion Date pulls the wrong pay run; and (3) a blank Net Pay cell can mean zero completed pay, a new hire, or missing Payroll security access—always check Priya's payslip screen before assuming zero.",
+    "fieldId": "f-net-pay"
+  },
+  {
+    "id": "r-expense-amount",
+    "title": "Worker to Approved Expense Amounts",
+    "from": "Worker",
+    "aliases": "worker expenses, total approved expenses, employee expense spend, reimbursement total by worker, expense summary",
+    "row": "One row per Worker (for example, one row for Priya, E1001). Each row adds up Priya's approved expense reports for your chosen period into one summary total instead of repeating her name on one row per expense report.",
+    "columns": [
+      [
+        "Employee ID (candidate)",
+        "Worker — confirm exact label in Report Fields and Values",
+        "E1001"
+      ],
+      [
+        "Worker Name (candidate)",
+        "Worker — confirm your tenant's Legal Name or Preferred Name field",
+        "Priya"
+      ],
+      [
+        "Approved Expense Count (candidate)",
+        "Candidate CRI (Count Related Instances) Calculated Field on Worker counting Expense Reports that pass your approved sub-filter",
+        "2"
+      ],
+      [
+        "Approved Expense Total (candidate)",
+        "Candidate SRI (Sum Related Instances) Calculated Field summing a candidate Total Amount or Reimbursement Amount (prefer a verified reporting-currency converted field if multi-currency reports exist)",
+        "485.00"
+      ],
+      [
+        "Currency (candidate)",
+        "Candidate Reporting/Functional Currency matching the converted amount you summed, or the single Currency code used in your filter",
+        "USD"
+      ],
+      [
+        "Latest Approved Date (candidate)",
+        "Optional candidate ESI + LRV Calculated Field reading Approved Date (not Payment Date) from matching Expense Reports to confirm the date window",
+        "2026-11-18"
+      ]
+    ],
+    "steps": [
+      "Check Business Object Details on Worker to confirm the candidate Expense Reports link, available status values, and whether a reporting-currency amount field exists.",
+      "Build a True/False helper rule (Calculated Field) on the candidate Expense Report object keeping only approved reports in your chosen date window and currency rule.",
+      "Build Sum Related Instances (SRI) and Count Related Instances (CRI) rules on Worker to total and count those matching expense reports.",
+      "Add the count, total, and currency columns to your Worker report, then hand-add Priya's (E1001) approved reports on screen to verify the total."
+    ],
+    "filters": [
+      "Sub-filter inside the SRI/CRI rule (candidate status): include Approved reports and check your tenant's exact status model—if paid expenses switch from Approved to Paid or Settled in your tenant, use a status list that includes both so paid approved expenses are not accidentally dropped.",
+      "Sub-filter inside the SRI/CRI rule (clear date basis): pick one explicit date field (for example, candidate Approved Date vs. Expense Report Date) and label the column clearly so readers never confuse when a manager approved the report with when money was paid.",
+      "Currency rule before summing: either sum a verified candidate Functional/Reporting Currency converted amount field OR filter the SRI rule to one single Currency (such as USD) so Workday never adds USD and EUR numbers into one meaningless total.",
+      "Amount type filter or field choice: confirm with Finance whether stakeholders want candidate Total Expense Amount (includes company credit card spend) or Reimbursement Amount (cash owed back to Priya).",
+      "Keep the expense filter inside the SRI/CRI rule instead of the main Report Filter so workers with zero approved expenses stay visible with 0 unless stakeholders ask to hide zero-spend workers."
+    ],
+    "tests": [
+      "Hand-check Priya (E1001): open Priya's Expense Reports screen in a test tenant, add her approved reports in the test window with a calculator, and confirm the SRI total and CRI count match exactly while Draft, In Progress, Sent Back, and Canceled reports are excluded.",
+      "Currency mixing check: test a worker with approved expense reports in two different currencies (for example, 100 USD and 100 EUR). Confirm your report never displays a blended '200'—it must either sum a verified reporting-currency converted amount, filter to one currency, or switch to one row per Expense Report and Currency.",
+      "Zero-match check: test a worker with zero approved expenses (or only Draft and In Progress reports) in the period. Confirm the worker still appears with a 0 count and 0.00 or blank total rather than disappearing unexpectedly.",
+      "Tie check (same-day approvals): test a worker with two approved expense reports sharing the exact same Approved Date (for example, two trips approved on 2026-11-18). Confirm SRI sums both amounts without dropping one, and note that any optional Latest Approved Date ESI column represents only one of the tied reports.",
+      "Approval vs. paid date and status check: test one expense report Approved on 2026-11-18 and Paid on 2026-12-02, plus one Approved report that is still Unpaid.",
+      "Corporate card vs. reimbursement check: test a report mixing corporate card charges and out-of-pocket receipts to confirm your summed candidate field matches what Finance expects."
+    ],
+    "warning": "Treat every Expense Report link, status value, and amount field as a candidate until verified in your tenant. Never sum expense amounts across mixed currencies—adding 100 USD and 100 EUR produces a false '200' unless you use a verified reporting-currency converted field or filter to one currency.",
+    "fieldId": "f-expense-amount"
+  },
+  {
+    "id": "r-expense-payment",
+    "title": "Expense Report to Payment Date",
+    "from": "Expense Report",
+    "aliases": "expense payment date, reimbursement paid date, when was expense paid, expense settlement date, expense payout tracking",
+    "row": "One row per Expense Report (for example, one row for Priya's trip report EXP-2026-041). Each row places approval details beside the actual payment date so nobody mistakes manager approval for money leaving the bank.",
+    "columns": [
+      [
+        "Expense Report Number (candidate)",
+        "Expense Report — confirm exact report ID or reference label in Report Fields and Values",
+        "EXP-2026-041"
+      ],
+      [
+        "Worker (candidate)",
+        "Expense Report — candidate link to Worker or Payee showing Priya's name and ID",
+        "Priya (E1001)"
+      ],
+      [
+        "Approved Date (candidate)",
+        "Expense Report header — candidate approval date kept in its own clearly labeled column separate from Payment Date",
+        "2026-11-18"
+      ],
+      [
+        "Reimbursement Amount (candidate)",
+        "Expense Report header — candidate employee reimbursement amount (check whether corporate card spend is separated)",
+        "320.00"
+      ],
+      [
+        "Expense Currency (candidate)",
+        "Expense Report header — candidate currency of Priya's submitted expense report",
+        "USD"
+      ],
+      [
+        "Payment Status (candidate)",
+        "Candidate Expense Report payment status field or linked Settlement Payment record (for example, Unpaid, In Progress, Paid, Voided)",
+        "Paid"
+      ],
+      [
+        "Payment Date (candidate)",
+        "Candidate LRV (or ESI + LRV if a list) reading the actual Settlement or Payment Date from the linked payment record — blank when unpaid",
+        "2026-11-25"
+      ],
+      [
+        "Payment Currency (candidate)",
+        "Candidate LRV (or ESI + LRV) reading Currency from the linked payment record to reveal cross-currency reimbursements",
+        "USD"
+      ]
+    ],
+    "steps": [
+      "Check Business Object Details on Expense Report to confirm how payments link in your tenant (Settlement vs. Payroll, and single link vs. list).",
+      "Add candidate Expense Report Number, Worker (Priya E1001), Approved Date, Reimbursement Amount, and Expense Currency from the report header.",
+      "Pull candidate Payment Date, Payment Status, and Payment Currency from the linked payment record, excluding voided or canceled payouts.",
+      "Test paid, approved-but-unpaid, corporate-card-only, and reissued-payment reports to confirm Approved Date and Payment Date never get mixed up."
+    ],
+    "filters": [
+      "Report-level approval filter: exclude Draft, Denied, and Canceled Expense Reports when tracking reimbursements so only valid approved or paid reports appear.",
+      "Payment-link sub-filter (when using ESI over a payment list): exclude Voided, Canceled, or Reversed payments so a failed bank transfer never appears as Priya's Payment Date.",
+      "Clear date prompt labeling: prompt explicitly on either candidate Approved Date or candidate Payment Date—never label a prompt simply 'Date'—and remember that filtering on a Payment Date range hides approved reports that have not been paid yet.",
+      "Optional reconciliation filters: filter or group by candidate Payment Currency when totaling payouts, and consider flagging corporate-card-only reports where employee Reimbursement Amount is 0.00 and no employee cash payout occurs."
+    ],
+    "tests": [
+      "Approval vs. paid date check on Priya (E1001): pick a paid expense report where Approved Date (for example, 2026-11-18) is earlier than Payment Date (for example, 2026-11-25).",
+      "Zero-match check (unpaid and corporate-card-only): test an approved Expense Report that is not paid yet and a 100% corporate-card report (0.00 employee reimbursement). Confirm both stay visible with a blank Payment Date and accurate status instead of showing Approved Date as a fake paid date.",
+      "Tie and multi-payment check: test an Expense Report with a voided payment followed by a reissued payment, or two payments settled on the same date (for example, an employee reimbursement plus a card issuer payment). Confirm voided payments are excluded and a same-day tie does not silently pick the wrong payment or hide a split payout.",
+      "Currency check (expense currency vs. payment currency): test a foreign-travel report submitted in one currency (for example, EUR) and reimbursed to Priya in another (for example, USD).",
+      "Payment channel check (Settlement vs. Payroll): ask Finance and Payroll whether expenses are paid via Workday Settlement Runs or pushed into Workday Payroll.",
+      "Security access check: test with a non-admin Finance or HR viewer account. Settlement Payment objects often sit in a separate Financials security domain, so a blank Payment Date can mean missing permission rather than 'unpaid'."
+    ],
+    "warning": "Treat every Expense Report field, status label, and payment link as a candidate until confirmed in your tenant—companies that reimburse expenses through Workday Payroll rather than Settlement Runs store the actual payout date in a different place. Never treat Approved Date, Submitted Date, or Accounting Date as Payment Date: an approved expense can stay unpaid for days or weeks.",
+    "fieldId": "f-expense-payment"
+  }
+];
+
+/* ---- content/terminations.js ---- */
+// The task documents these values. Exact report relationships depend on the tenant.
+(function(B){
+  const reference='HCM Admin Guide, October 2026, pp. 735–737, Terminate Employee, and pp. 754–755, data sources for terminated workers. Reporting and Analytics, June 2024, pp. 13–14 and 112, Business Objects and Advanced Report Columns.';
+  const fields=[
+    ['date','Termination Date','31 Dec 2026','Use the effective departure date. Compare it with the event date and keep the date the process finished separate.'],
+    ['reason','Primary Reason','Resignation','Use the reason on this departure. Do not substitute an earlier resignation request or a reason from another job.'],
+    ['last-day','Last Day of Work','28 Dec 2026','Compare the last day worked with the termination date. They may differ.'],
+    ['pay-through','Pay Through Date','15 Jan 2027','Check whether severance extends pay beyond termination. This is not necessarily a payday.'],
+    ['notice','Notification Date','1 Dec 2026','Confirm when notice was given. Availability depends on country settings.'],
+    ['notice-start','Notice Period Start Date','2 Dec 2026','Compare with Notification Date and check the work country settings.'],
+    ['notice-length','Notice Period','30 days','Verify units and whose notice period applies. Do not calculate it from the last day worked.'],
+    ['recommended','Recommended Termination Date','1 Jan 2027','A proposed date can differ from the date actually selected. Verify the final effective date.'],
+    ['resignation','Resignation Date','1 Dec 2026','Check whether an employee resignation initiated this process. An employer-initiated termination can be blank.'],
+    ['agreement','Agreement Signature Date','15 Dec 2026','Confirm the optional field is enabled and the agreement was signed.'],
+    ['secondary','Secondary Reasons','Relocation','Check whether several reasons are recorded. Keep the primary reason separate.',true],
+    ['local','Local Termination Reasons','Local category A','Verify the country configuration and whether more than one reason is available.',true],
+    ['close','Close Position','No','Check the position decision separately from the worker departure. A position can remain open.'],
+    ['status','Event status','Successfully Completed','Check the process status, not the current employment status. Exclude rescinded transactions.'],
+    ['employee','Employee ID','E1001','Verify the worker affected by the transaction. The person who submitted it may be different.']
+  ];
+  const warning='These are labels to look for. The guide describes the termination task. It does not guarantee a Staffing Event link or a particular status label in your environment.';
+  for(const worker of [false,true]){
+    const from=worker?'Worker':'Staffing Event';
+    const id=worker?'r-worker-termination':'r-termination';
+    const path=worker?['Worker','Staffing events · list','Latest valid termination']:['Staffing Event','Termination details'];
+    const steps=worker?[
+      'Decide whether you want the latest departure in a period or the latest through a cutoff. A rehired worker may be active today and still have a valid earlier termination.',
+      'In Create Custom Report, choose Advanced. Check a source such as All Active and Terminated Workers. Confirm Worker is the primary object, the kind of record each row starts from.',
+      'Try a delivered field first. For history, open Business Object Details for Worker. Find an accessible list of staffing events and inspect its related object. If there is no list, use the event report instead.',
+      'On the event object create a True/False Condition for an eligible termination using the filters below. Test it on a hire, an ended extra job and a real departure in your test environment.',
+      'On Worker create Extract Single Instance. Choose the confirmed event list, apply your condition, sort by termination effective date descending and take the first match. Resolve same-day ties with the report owner first.',
+      'Use Lookup Related Value on Worker with the selected event as the lookup. Return one available field at a time. If the reason is one link deeper, verify that link and build the lookup there first. Add the results in Columns.'
+    ]:[
+      'In Data Sources, inspect Terminations and available staffing event sources. Check the description, included workers and primary business object. Use this route only if one row represents a relevant event. Confirm the object name before continuing.',
+      'Open Business Object Details for the starting object. Look for the event type, status and effective date. Check Related Business Objects for the affected worker and termination details. Record which links return lists.',
+      'In a test environment, open Create Custom Report, choose Advanced and select your verified source. In Columns add an event identifier and the fields below. Use the Business Object column to select an eligible related link, then pick its field.',
+      'For a missing field, compare Report Fields and Values for an authorized test event with a known result. Check field usage and the running account’s access. If no link exists, try another verified event source.',
+      'Apply the conditions below. Run for E1001 first and compare each row with Worker History. Only add extra reasons after checking whether they multiply the event rows.'
+    ];
+    B.reportExamples.push({
+      id,from,other:worker?'r-termination':'r-worker-termination',fieldId:worker?'f-worker-termination-date':'f-termination-date',
+      title:worker?'Latest termination for each worker':'Termination data from a Staffing Event',
+      aliases:'termination terminated employee worker workers staffing event resignation leaver exit separation last day of work primary reason termination date',
+      row:worker?'One row per worker with their latest qualifying departure.':'One row per completed departure. A rehired worker can appear more than once.',
+      path,steps,warning,source:reference+(worker?' Calculated Fields v28, pp. 98–105, Lookup Related Value and Extract Single Instance.':''),
+      columns:[['Employee ID','Affected worker','E1001'],['Name','Affected worker','Priya'],['Event status','Selected event','Successfully Completed'],...fields.slice(0,4).map(a=>[a[1],'Termination details',a[2]])],
+      filters:['Event type is the employee termination process. Exclude End Additional Job and resignation requests that did not lead to termination.','Include completed, valid events only. Exclude pending, canceled and rescinded events. Use the corrected record once.','Use the termination effective date for the agreed window, for example 1 Jan through 31 Dec 2026 inclusive. Decide whether future dates belong.'],
+      tests:['Priya left in 2023, returned in 2024 and left again in 2026. Across both departures expect '+(worker?'one result dated 31 Dec 2026.':'two events. Restricting to 2026 should leave one.'),'Check the sample dates separately. Last day worked is 28 Dec, employment ends on 31 Dec and pay continues through 15 Jan.',worker?'With no match, agree whether to keep a blank worker row or exclude it. A missing date must not select a hire.':'A rescinded departure and a closed additional job should add no rows.']
+    });
+    for(const [slug,label,example,check,multi] of fields){
+      if(worker&&slug==='employee')continue;
+      B.fieldPaths.push({id:'f-'+(worker?'worker-':'')+'termination-'+slug,from,
+        title:(worker?'Latest worker termination · ':'Termination event · ')+label,
+        path:[...path,label],many:worker||!!multi,listIndex:worker?1:path.length,conditional:true,
+        aliases:'termination employee exit departure staffing event leaver '+label,example,check,source:reference,
+        reportId:id});
+    }
+  }
+})(BOOK);
+
+/* ---- assets/field-plan.js ---- */
+BOOK.makeFieldReport = function(f) {
+  var from = f.from || (f.path && f.path[0]) || 'Worker';
+  var path = Array.isArray(f.path) && f.path.length ? (f.path[0] === from ? f.path.slice() : [from].concat(f.path)) : [from];
+  var leaf = path[path.length - 1], many = !!f.many, cond = !!f.conditional;
+  var li = many ? Math.min(Math.max(typeof f.listIndex === 'number' ? f.listIndex : 1, 1), Math.max(0, path.length - 1)) : -1;
+  var direct = !many && path.length <= 2, before = many ? path.slice(1, li) : path.slice(1, -1);
+  var listParent = many ? path[Math.max(0, li - 1)] : path[Math.max(0, path.length - 2)];
+  var listObj = many ? path[li] : '', after = many ? path.slice(li + 1) : [];
+  var bos = path.slice(0, many && li === path.length - 1 ? path.length : Math.max(1, path.length - 1));
+  var sample = f.example || 'Sample value (confirm in tenant)', trail = path.join(' -> ');
+  var source = f.source + ' Reporting and Analytics, June 2024, pp. 13–14 and 112, Business Objects and Advanced Report Columns.';
+  var file = from.endsWith('(file)');
+  var row = file ? 'One incoming payroll line.' : 'One record of type ' + from + (many ? ' before expanding the list.' : '.');
+  var columns = [[from + ' identifier', 'Check the unique identifier on your starting record', from==='Worker'?'E1001':'Test record 01']];
+  var location = direct ? from : many ? listParent+' → '+listObj : before.join(' → ');
+  columns.push([leaf,location,sample]);
+  var steps = [
+    'Open Business Object Details for '+from+'. Check each label in '+trail+'. Confirm which links return a list.',
+    'In Create Custom Report choose Advanced. Pick a data source whose main record is '+from+'. Check which records it excludes before adding filters.'
+  ];
+  if (direct) steps.push('In Columns, keep Business Object set to '+from+'. Look for '+leaf+'. If available, add it beside the identifier.');
+  else if (!many) steps.push('In Columns, look for '+before.join(' → ')+'. If it gives one record, try selecting '+leaf+' there. If necessary, use Lookup Related Value to read the field through a verified single link.');
+  else {
+    if(before.length)steps.push('Follow '+before.join(' → ')+' first. Confirm you reached the intended '+listParent+' record.');
+    steps.push('Check '+listObj+' on '+listParent+'. To keep several matches, use Extract Multi-Instance with a True/False Condition on each item.');
+    steps.push('For one result, use Extract Single Instance with a condition, sort order and first or last occurrence.'+(after.length?' Then use Lookup Related Value to read '+after.join(' → ')+'.':'')+' For a count use Count Related Instances.');
+  }
+  steps.push('Test on the agreed date. Ask the report owner to confirm the account running the report can read the fields.');
+  var filters = ['Start with one known test record. Check the date range and the source restrictions before widening the selection.'];
+  if(many)filters.push('Apply the item condition to '+listObj+'. Decide whether a '+from+' record with no matches should still appear.');
+  var tests = [f.check, many?'Compare records with zero, one and two matches. Check for duplicates and tied dates.':'Compare a populated record and a blank one. Verify access before concluding the value is missing.'];
+  var warning = cond?'Candidate path only. A label on a form or in a connector file may have a different report name or no report equivalent. Confirm the object, field and number of values before building.':'Confirm this path in your own environment. Dates, source restrictions and access can change the results.';
+  if(file){
+    columns=[[leaf,'Incoming file column',sample]];
+    steps=['Locate '+leaf+' in the approved sample file layout. Check its position and format.', 'Ask the integration owner where this value is loaded. Check the destination in Report Fields and Business Object Details.', 'Only after confirming a reportable destination, select a matching data source and compare its report column with the test file.'];
+    filters=['Compare a single payroll period, worker and result line.'];
+    warning='This is a file column. It is not a verified business object or report field.';
+  }
+  return {id:'r-'+f.id.slice(2),fieldId:f.id,title:f.title,from,aliases:f.aliases,row,path,columns,steps,filters,tests,warning,source};
+};
+
+/* ---- assets/catalog.js ---- */
+(function(B){
+  const examples=new Map(B.reportExamples.map(r=>[r.id,r]));
+  B.reports=B.reportExamples.filter(r=>r.other);
+  for(const f of B.fieldPaths){
+    if(f.reportId)continue;
+    const plan=B.makeFieldReport(f);
+    f.reportId=plan.id;
+    const example=examples.get(plan.id);
+    if(example)Object.assign(plan,example,{source:f.source+' Reporting and Analytics, June 2024, pp. 13–14, 112. Calculated Fields v28, pp. 98–114.'});
+    B.reports.push(plan);
+  }
+  const ignore=new Set('how do i get find show the a an my me of from for to on data build create report what which where is are can in want need'.split(' '));
+  B.intent=function(q){
+    return q.toLowerCase().replace(/e-mail/g,'email').replace(/\bwokers?\b|\bworkers\b/g,'worker')
+      .replace(/\b(terminations|terminated|terminate)\b/g,'termination')
+      .split(/[^a-z0-9]+/).filter(w=>w&&!ignore.has(w));
+  };
+  const terms=new Map(B.reports.map(r=>[r,B.intent([r.title,r.aliases,r.from,...r.path,...r.columns.map(c=>c[0])].join(' '))]));
+  B.matchReport=(r,q)=>B.intent(q).every(w=>terms.get(r).some(t=>t.startsWith(w)));
+})(BOOK);
+
+/* ---- assets/reports.js ---- */
+(function () {
+  var A = function (x) { return x || []; };
+  function plan(r) {
+    return [r.title, "Start from: " + r.from, "Row definition " + r.row, "Path: " + A(r.path).join(" → "), "", "Where to look (field | where | sample):"]
+      .concat(A(r.columns).map(function (c) { return "- " + c[0] + " | " + c[1] + " | " + c[2]; }), ["", "Build steps:"],
+        A(r.steps).map(function (s, i) { return (i + 1) + ". " + s; }), ["", "Filters:"], A(r.filters).map(function (s) { return "- " + s; }),
+        ["", "Tests:"], A(r.tests).map(function (s) { return "- " + s; }), ["", "Confirm in your tenant: " + r.warning, "Source: " + r.source],
+        r.fieldId ? ["Field: #" + r.fieldId] : [], r.other ? ["Alternative: #" + r.other] : []).join("\n");
+  }
+  function article(r, esc) {
+    var li = function (a) { return A(a).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join(""); };
+    var alt = r.other && BOOK.reports.find(function (x) { return x.id === r.other; });
+    return '<article class="card" id="' + esc(r.id) + '" aria-labelledby="' + esc(r.id) + '-h"><p><a href="#reports">← All reports</a></p>' +
+      '<h2 id="' + esc(r.id) + '-h" tabindex="-1">' + esc(r.title) + '</h2><p class="row"><strong>Start from:</strong> ' + esc(r.from) + ' · <strong>Row definition</strong> ' + esc(r.row) + '</p>' +
+      (alt ? '<p class="note rp-alt">Need something different? Try <a href="#' + esc(alt.id) + '">' + esc(alt.title) + '</a>.</p>' : "") +
+      '<section aria-labelledby="rs1"><h3 id="rs1">1. Sample results: where to look</h3><div class="rp-scroll"><table aria-labelledby="rs1"><thead><tr><th scope="col">Field</th><th scope="col">Where</th><th scope="col">Sample</th></tr></thead><tbody>' +
+      A(r.columns).map(function (c) { return "<tr><th scope=\"row\">" + esc(c[0]) + "</th><td>" + esc(c[1]) + "</td><td>" + esc(c[2]) + "</td></tr>"; }).join("") + "</tbody></table></div></section>" +
+      '<section aria-labelledby="rs2"><h3 id="rs2">2. Object path</h3><ol class="field-route">' + li(r.path) + "</ol></section>" +
+      '<section aria-labelledby="rs3"><h3 id="rs3">3. Build steps</h3><ol>' + li(r.steps) + "</ol></section>" +
+      '<section aria-labelledby="rs4"><h3 id="rs4">4. Filters</h3><ul>' + li(r.filters) + "</ul></section>" +
+      '<section aria-labelledby="rs5"><h3 id="rs5">5. Tests</h3><ul>' + li(r.tests) + "</ul></section>" +
+      '<section class="note rp-warn" aria-labelledby="rs6"><h3 id="rs6">6. Warning: confirm in your tenant</h3><p>' + esc(r.warning) + "</p></section>" +
+      '<section aria-labelledby="rs7"><h3 id="rs7">7. References</h3><ul><li>' + esc(r.source) + "</li>" +
+      (r.fieldId ? '<li>Field: <a href="#' + esc(r.fieldId) + '">' + 'Inspect the field path' + "</a></li>"  : "") + '<li><a href="#fields">Find which object holds a value</a></li></ul></section>' +
+      '<button type="button" id="copyPlan">Copy full plan</button></article>';
+  }
+  BOOK.showReports = function (focus, esc) {
+    var v = document.getElementById("v-reports"); if (!v) return;
+    var R = A(BOOK.reports), hit = R.find(function (r) { return r.id === focus; }) || null;
+    var froms = Array.from(new Set(R.map(function (r) { return r.from; }))).sort();
+    var cat = '<section class="card" aria-labelledby="rpH"><h2 id="rpH">Report catalog</h2><div class="rp-tools">' +
+      '<label class="field">Search<input type="search" id="reportQuery" autocomplete="off" placeholder="Try termination or manager email"></label>' +
+      '<label class="field">Starting object<select id="reportFrom"><option value="">Any starting object</option>' +
+      froms.map(function (f) { return '<option value="' + esc(f) + '">' + esc(f) + "</option>"; }).join("") + "</select></label>" +
+      '<button type="button" id="reportReset">Reset</button></div><p id="reportStatus" class="row" role="status" aria-live="polite"></p>' +
+      '<nav id="reportList" aria-label="Report catalog"></nav><p id="reportEmpty" class="note" hidden>No report matches. Try fewer words or choose “Any starting object”.</p></section>';
+    v.innerHTML = hit ? article(hit, esc) + '<details><summary>Browse all reports</summary>' + cat + "</details>" : cat;
+    var q = v.querySelector("#reportQuery"), f = v.querySelector("#reportFrom"), list = v.querySelector("#reportList"),
+      empty = v.querySelector("#reportEmpty"), st = v.querySelector("#reportStatus"), cp = v.querySelector("#copyPlan");
+    function draw() {
+      var s = R.filter(function (r) { return (!f.value || r.from === f.value) && BOOK.matchReport(r, q.value); });
+      list.innerHTML = s.length ? "<ul>" + s.map(function (r) {
+        return '<li><a href="#' + esc(r.id) + '"' + (r === hit ? ' aria-current="page"' : "") + "><strong>" + esc(r.title) + "</strong><span>" + esc(r.from) + " · " + esc(r.row) + "</span></a></li>";
+      }).join("") + "</ul>" : "";
+      empty.hidden = s.length > 0; st.textContent = s.length + " of " + R.length + " report" + (R.length === 1 ? "" : "s") + " shown";
+    }
+    q.oninput = draw; f.onchange = draw;
+    v.querySelector("#reportReset").onclick = function () { q.value = ""; f.value = ""; draw(); q.focus(); };
+    if (cp) cp.onclick = function () { window.copyText(plan(hit), cp); };
+    if(hit)v.querySelector('details').addEventListener('toggle',draw,{once:true});
+    else draw();
+    if (hit) { var h = document.getElementById(hit.id + "-h"); if (h) { h.focus({ preventScroll: true }); h.scrollIntoView({ block: "start" }); } }
+  };
+})();
+
+/* ---- assets/trace.js ---- */
+/* BOOK.traceFields: finds field paths in a local Workday field directory.
+   This runs offline: no network, DOM or storage. The input is untrusted, so the caller must escape any text it displays. */
+(function (root) {
+  'use strict';
+  var BOOK = root.BOOK = root.BOOK || {};
+  var MAX_CHARS = 2000000, MAX_ERRORS = 50, MAX_DEPTH = 4, MAX_PATHS = 50, BUDGET = 10000;
+
+  function words(s) {
+    return String(s).replace(/(\p{Ll}|\p{N})(\p{Lu})/gu, '$1 $2').toLowerCase()
+      .split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  }
+  function clip(s) { return s.length > 60 ? s.slice(0, 57) + '...' : s; }
+
+  BOOK.traceFields = function (text, start, query) {
+    var errors = [], paths = [], truncated = false, extra = 0;
+    function err(msg) { if (errors.length < MAX_ERRORS) errors.push(msg); else extra++; }
+    text = typeof text === 'string' ? text.replace(/^\uFEFF/, '') : '';
+    start = typeof start === 'string' ? start.trim() : '';
+    query = typeof query === 'string' ? query.slice(0, 200) : '';
+    if (!text.trim()) {
+      return { errors: ['The field directory is empty. Add one line per field: Object, Field, Related Object, Type, separated by tabs.'], paths: [], truncated: false };
+    }
+    if (text.length > MAX_CHARS) {
+      err('The directory is very large, so only the first 2 million characters were read.');
+      text = text.slice(0, Math.max(0, text.lastIndexOf('\n', MAX_CHARS)));
+    }
+
+    var graph = new Map(), firstLine = new Map();
+    text.split(/\r\n|\r|\n/).forEach(function (raw, i) {
+      var n = i + 1;
+      if (!raw.trim()) return;
+      var c = raw.split('\t');
+      if (c.length !== 4) return err('Line ' + n + ': expected 4 columns separated by tabs (Object, Field, Related Object, Type), but found ' + c.length + '.');
+      var o = c[0].trim(), f = c[1].trim(), r = c[2].trim(), t = c[3].trim().toLowerCase();
+      if (!o || !f) return err('Line ' + n + ': the Object and Field columns cannot be blank.');
+      if (!/^(one|many|value)$/.test(t)) return err('Line ' + n + ': the Type must be one, many or value, not "' + clip(c[3].trim()) + '".');
+      if (t === 'value' && r) return err('Line ' + n + ': "' + clip(f) + '" is a value, so its Related Object column must be empty.');
+      if (t !== 'value' && !r) return err('Line ' + n + ': "' + clip(f) + '" is type ' + t + ', so it needs a Related Object.');
+      var key = o + '\t' + f;
+      if (firstLine.has(key)) return err('Line ' + n + ': ' + clip(o) + ' > ' + clip(f) + ' is listed twice (first on line ' + firstLine.get(key) + '). The first line was kept.');
+      firstLine.set(key, n);
+      if (!graph.has(o)) graph.set(o, []);
+      graph.get(o).push({ object: o, field: f, related: r, type: t, words: words(f) });
+    });
+
+    var q = words(query), maxDepth = (q.length && start) ? MAX_DEPTH : 1;
+    function hit(e) {
+      return q.every(function (w) { return e.words.some(function (x) { return x.indexOf(w) === 0; }); });
+    }
+    var queue = [], head = 0, scanned = 0;
+    if (start) {
+      if (graph.has(start)) queue.push({ obj: start, steps: [], seen: [start] });
+      else err('The start object "' + clip(start) + '" is not in the directory. Check the spelling and capital letters, or leave it blank to search every object.');
+    } else {
+      graph.forEach(function (_, o) { queue.push({ obj: o, steps: [], seen: [o] }); });
+    }
+
+    outer: while (head < queue.length) {
+      var cur = queue[head++], edges = graph.get(cur.obj) || [];
+      for (var k = 0; k < edges.length; k++) {
+        if (++scanned > BUDGET) { truncated = true; break outer; }
+        var e = edges[k];
+        var steps = cur.steps.concat([{ object: e.object, field: e.field, related: e.related, type: e.type }]);
+        if (hit(e)) {
+          if (paths.length >= MAX_PATHS) { truncated = true; break outer; }
+          paths.push({ from: cur.seen[0], steps: steps });
+        }
+        if (e.type !== 'value' && steps.length < maxDepth && graph.has(e.related) && cur.seen.indexOf(e.related) < 0) {
+          queue.push({ obj: e.related, steps: steps, seen: cur.seen.concat([e.related]) });
+        }
+      }
+    }
+    if (extra) errors.push('...and ' + extra + ' more problem' + (extra === 1 ? '' : 's') + '.');
+    return { errors: errors, paths: paths, truncated: truncated };
+  };
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+
+BOOK.mountDirectory=function(root,esc){
+  const sample='Worker\tDependents\tDependent\tmany\nDependent\tRelationship\t\tvalue\nWorker\tJob Title\t\tvalue';
+  const box=document.createElement('details');
+  box.className='card';
+  box.id='directory';
+  box.innerHTML='<summary>Trace your own fields from a spreadsheet</summary>'+
+    '<p>Copy only field definitions you are allowed to use. Leave out worker records, IDs and secrets. This lookup runs in this tab and does not upload or save the directory.</p>'+
+    '<p>In Business Object Details, check each link. Arrange four spreadsheet columns in this order, then paste the rows without a header.</p>'+
+    '<p><b>Starting object · Field · Related object · Type</b></p>'+
+    '<p>Use <b>one</b> for a link to one record, <b>many</b> for a list, or <b>value</b> for a field such as a date. Leave the third cell empty for a value.</p>'+
+    '<textarea rows="5" autocomplete="off" spellcheck="false" aria-label="Tab-separated field definitions"></textarea>'+
+    '<div class="field-controls"><label>Start from<input placeholder="Worker"></label><label>Find a field<input placeholder="Relationship"></label></div>'+
+    '<div class="row"><button>Trace paths</button><button>Try sample</button><button>Clear directory</button></div><div role="status"></div>';
+  root.append(box);
+  const text=box.querySelector('textarea'),[start,query]=box.querySelectorAll('input');
+  const [go,example,clear]=box.querySelectorAll('button'),out=box.querySelector('[role=status]');
+  function run(){
+    const result=BOOK.traceFields(text.value,start.value,query.value);
+    out.innerHTML=result.errors.map(e=>'<p>'+esc(e)+'</p>').join('')+
+      result.paths.map(p=>'<p><b>'+esc(p.from)+'</b> → '+p.steps.map(s=>esc(s.field)+(s.related?' ('+esc(s.related)+', '+s.type+')':'')).join(' → ')+'</p>').join('')+
+      (!result.paths.length?'<p>No path found. Check spelling and add any missing links. The search follows up to four steps.</p>':'')+
+      (result.truncated?'<p>Search limit reached. Narrow the starting object or field.</p>':'');
+  }
+  go.onclick=run;
+  example.onclick=()=>{text.value=sample;start.value='Worker';query.value='Relationship';run()};
+  clear.onclick=()=>{text.value=start.value=query.value=out.textContent=''};
+  box.oninput=()=>out.textContent='';
+};
+
 /* ---- assets/fields.js ---- */
 /* The catalog is illustrative. Never infer an unverified link between objects. */
 (function(B){
@@ -6601,17 +7627,24 @@ BOOK.figures = {
       (f.conditional?'<p><strong>Possible route.</strong> Confirm each link in your Workday environment before using it.</p>':'')+
       '<p>'+esc(f.check)+'</p>'+(extra?'<p>'+esc(extra)+'</p>':'')+
       (f.many?'<label>What should the report show? <select>'+Object.entries(goals).map(([k,v])=>'<option value="'+k+'">'+v[0]+'</option>').join('')+'</select></label><p class="answer" aria-live="polite">'+goals.all[1]+'</p>':'')+
-      '<div class="row"><a href="#'+f.id+'">Link to this path</a><a href="#g-reports-1">Advanced custom report</a>'+
+      '<div class="row"><a href="#'+f.reportId+'"><strong>Build this report →</strong></a><a href="#'+f.id+'">Link to this path</a><a href="#g-reports-1">Advanced custom report</a>'+
       (f.many?'<a href="#g-reports-5">Filter a list</a><a href="#g-reports-6">Choose one record</a>':'')+
       '<a href="#l-report-hunter">Plan the report</a></div><p class="note">'+esc(f.source)+'</p></details>';
   }
   B.showFields=function(esc){
     const root=document.getElementById('v-fields');
+    if(root.querySelector('#fieldReset')){
+      root.querySelectorAll('.field-card[open]').forEach(card=>card.open=false);
+      root.querySelector('#fieldQuery').value='';
+      root.querySelector('#fieldFrom').value='';
+      root.querySelector('#fieldFrom').onchange();
+      return;
+    }
     root.innerHTML='<div><h1>Find a Workday field</h1><p>What do you need to show? A business object is a kind of record. Your report’s primary business object is where you start. Leave it blank to compare starting points.</p></div>'+
       '<div class="card field-controls"><label>Information you need<input type="search" id="fieldQuery" placeholder="Manager email, hire date, additional jobs…"></label>'+
       '<label>Starting object (optional)<select id="fieldFrom"><option value="">All starting points</option>'+origins.map(o=>'<option>'+esc(o)+'</option>').join('')+'</select></label><button id="fieldReset">Clear</button></div>'+
       '<div class="row"><span id="fieldCount" role="status"></span><a href="#g-foundations-1">Business objects and data sources</a></div>'+
-      '<section class="card" id="fieldEmpty" hidden><h2>No matching example</h2><p>Try fewer words or clear the starting object. A missing example does not mean the field is unavailable.</p></section>'+
+      '<section class="card" id="fieldEmpty" hidden><h2>No matching example</h2><p>Try fewer words or clear the starting object. Use “Trace your own fields” below to search your own directory. A missing example does not mean the field is unavailable.</p></section>'+
       '<div class="field-results">'+records.map(r=>card(r.f,esc)).join('')+'</div>'+
       '<section class="card"><h2>How to trace any field</h2><ol>'+
       '<li>Decide what one row means. In Data Sources, check the primary object and which records the source includes.</li>'+
@@ -6638,6 +7671,7 @@ BOOK.figures = {
       el.closest('details').querySelector('.answer').textContent=goals[el.value][1];
     });
     filter();
+    B.mountDirectory(root,esc);
   };
 })(BOOK);
 
@@ -6650,7 +7684,8 @@ BOOK.figures = {
 
   B.home = function(esc){
     return '<div class="intro"><h1>Learn Workday integrations</h1><p>Choose a starting point or search for a word, task or error.</p></div>'+
-      '<a class="card path" href="#fields"><strong>Which object has the information I need? →</strong>Find a field by name or start with your report’s primary object. Try manager email or additional jobs.</a>'+
+      '<div class="grid2"><a class="card path" href="#reports"><strong>How do I build this report? →</strong>Explore '+B.reports.length+' plans with sample columns, filters and tests. Try termination data from a staffing event.</a>'+
+      '<a class="card path" href="#fields"><strong>Which object has the information I need? →</strong>Find a field by name or start with your report’s primary object. Try manager email or additional jobs.</a></div>'+
       '<div class="paths">'+B.guides.map((g,i)=>
         '<a class="path card" href="#'+g.id+'"><span>'+esc(i===4?'Troubleshooting':g.role)+'</span>'+
         '<strong>'+esc(g.title)+' →</strong>'+esc(g.summary)+'</a>').join('')+
@@ -6681,7 +7716,7 @@ BOOK.figures = {
 
   // Labs and animation examples appear on demand. Copy the current value, including edits.
   function addCopy(el){
-    if(el.dataset.copyReady||el.closest('.tpl')||el.id==='xsO')return;
+    if(el.dataset.copyReady||el.closest('.tpl,#directory')||el.id==='xsO')return;
     el.dataset.copyReady='1';
     const button=document.createElement('button');
     button.type='button';
@@ -6728,7 +7763,7 @@ function hl(text,toks){
 }
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
 
-var TABS=[['start','Start'],['fields','Field finder'],['guides','Guides'],['library','Glossary'],['movie','Movie'],['animations','Animations'],['playbooks','Playbooks'],['meetings','Meetings and email'],['labs','Labs'],['jobmap','Job map'],['quiz','Quiz']];
+var TABS=[['start','Start'],['reports','Report catalog'],['fields','Field finder'],['guides','Guides'],['library','Glossary'],['movie','Movie'],['animations','Animations'],['playbooks','Playbooks'],['meetings','Meetings and email'],['labs','Labs'],['jobmap','Job map'],['quiz','Quiz']];
 var cur='start',rendered={};
 var S={q:'',part:'',lv:0,kd:'',hide:false,open:false,sort:'chapter',known:new Set(store.get('known',[]))};
 var PN={},PI={};
@@ -7267,7 +8302,7 @@ function renderQuiz(){
 
 /* ---------- search box ---------- */
 var qEl=$('#q'),sr=$('#sr'),timer=null;
-var LBL={field:'Field paths',guide:'Guides',term:'Glossary',pb:'Playbooks',phrase:'Meeting phrases',tpl:'Templates and checklists',anim:'Animations',lab:'Labs',jd:'Job map'};
+var LBL={report:'Report build guides',field:'Field paths',guide:'Guides',term:'Glossary',pb:'Playbooks',phrase:'Meeting phrases',tpl:'Templates and checklists',anim:'Animations',lab:'Labs',jd:'Job map'};
 function dropdown(q){
   var res=B.search(q);
   if(!res.length){sr.innerHTML='<div class="none">No match. Try a shorter word.</div>';sr.hidden=false;return}
@@ -7342,7 +8377,8 @@ function show(tab,focus){
   if(tab==='library'){
     if(focus){S.q='';S.part='';S.lv=0;S.kd='';S.hide=false;qEl.value=''}
     renderLibrary();
-  }else if(tab==='fields'){B.showFields(esc)}
+  }else if(tab==='reports'){B.showReports(focus,esc);focus=null}
+  else if(tab==='fields'){B.showFields(esc)}
   else if(tab==='start'){renderStart()}
   else if(tab!=='guides'&&!rendered[tab]){R[tab]();rendered[tab]=1}
   if(tab==='guides'){
@@ -7354,7 +8390,7 @@ function show(tab,focus){
     if(tab==='playbooks')$('#pbChips button').click();
   }
   gtPop.hidden=true;
-  annotateDOM($('#v-'+tab));
+  if(tab!=='fields')annotateDOM($('#v-'+tab));
   if(focus){
     var el=document.getElementById(focus);
     if(el){
@@ -7368,6 +8404,7 @@ function show(tab,focus){
 function route(){
   var h=(location.hash||'#start').slice(1)||'start',tab='start',focus=null;
   if(TABS.some(function(t){return t[0]===h}))tab=h;
+  else if(/^r-/.test(h)){tab='reports';focus=h}
   else if(/^f-/.test(h)){tab='fields';focus=h}
   else if(/^g-/.test(h)){tab='guides';focus=h}
   else if(/^t-/.test(h)){tab='library';focus=h}

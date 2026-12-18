@@ -26,7 +26,7 @@ function hl(text,toks){
 }
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
 
-var TABS=[['start','Start'],['fields','Field finder'],['guides','Guides'],['library','Glossary'],['movie','Movie'],['animations','Animations'],['playbooks','Playbooks'],['meetings','Meetings and email'],['labs','Labs'],['jobmap','Job map'],['quiz','Quiz']];
+var TABS=[['start','Start'],['reports','Report catalog'],['fields','Field finder'],['guides','Guides'],['library','Glossary'],['movie','Movie'],['animations','Animations'],['playbooks','Playbooks'],['meetings','Meetings and email'],['labs','Labs'],['jobmap','Job map'],['quiz','Quiz']];
 var cur='start',rendered={};
 var S={q:'',part:'',lv:0,kd:'',hide:false,open:false,sort:'chapter',known:new Set(store.get('known',[]))};
 var PN={},PI={};
@@ -565,7 +565,7 @@ function renderQuiz(){
 
 /* ---------- search box ---------- */
 var qEl=$('#q'),sr=$('#sr'),timer=null;
-var LBL={field:'Field paths',guide:'Guides',term:'Glossary',pb:'Playbooks',phrase:'Meeting phrases',tpl:'Templates and checklists',anim:'Animations',lab:'Labs',jd:'Job map'};
+var LBL={report:'Report build guides',field:'Field paths',guide:'Guides',term:'Glossary',pb:'Playbooks',phrase:'Meeting phrases',tpl:'Templates and checklists',anim:'Animations',lab:'Labs',jd:'Job map'};
 function dropdown(q){
   var res=B.search(q);
   if(!res.length){sr.innerHTML='<div class="none">No match. Try a shorter word.</div>';sr.hidden=false;return}
@@ -640,7 +640,8 @@ function show(tab,focus){
   if(tab==='library'){
     if(focus){S.q='';S.part='';S.lv=0;S.kd='';S.hide=false;qEl.value=''}
     renderLibrary();
-  }else if(tab==='fields'){B.showFields(esc)}
+  }else if(tab==='reports'){B.showReports(focus,esc);focus=null}
+  else if(tab==='fields'){B.showFields(esc)}
   else if(tab==='start'){renderStart()}
   else if(tab!=='guides'&&!rendered[tab]){R[tab]();rendered[tab]=1}
   if(tab==='guides'){
@@ -652,7 +653,7 @@ function show(tab,focus){
     if(tab==='playbooks')$('#pbChips button').click();
   }
   gtPop.hidden=true;
-  annotateDOM($('#v-'+tab));
+  if(tab!=='fields')annotateDOM($('#v-'+tab));
   if(focus){
     var el=document.getElementById(focus);
     if(el){
@@ -666,6 +667,7 @@ function show(tab,focus){
 function route(){
   var h=(location.hash||'#start').slice(1)||'start',tab='start',focus=null;
   if(TABS.some(function(t){return t[0]===h}))tab=h;
+  else if(/^r-/.test(h)){tab='reports';focus=h}
   else if(/^f-/.test(h)){tab='fields';focus=h}
   else if(/^g-/.test(h)){tab='guides';focus=h}
   else if(/^t-/.test(h)){tab='library';focus=h}

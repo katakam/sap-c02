@@ -69,3 +69,9 @@ After making edits:
    - Zero duplicate IDs across terms, animations, playbooks, and quiz items.
    - Every `See also` link resolves to an existing term ID.
 4. Preview `index.html` on desktop and mobile widths to verify Search, Quiz, Animations, Movie layout, and Labs work cleanly.
+
+## Report catalog
+
+Search `#reports` for the requested outcome and confirm what one row represents. Link the exact plan and the field path. For termination, compare `#r-termination` (event history) and `#r-worker-termination` (latest qualifying event). Distinguish the employment end date, last day worked and pay-through date.
+
+The catalog combines `content/field-paths.js`, `fields-people.js`, `fields-operations.js` and `terminations.js` through `assets/catalog.js`. A field normally maps to the same slug prefixed with `r-`. Use its explicit `reportId` for shared plans. Add detailed overrides in `content/report-examples.js`. Verify the source pages, preserve conditional flags and test search, copy and both links. A connector label or task input alone cannot establish a report field. For tenant-specific questions suggest the local field directory, using only approved metadata.

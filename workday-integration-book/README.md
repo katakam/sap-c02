@@ -21,6 +21,12 @@ Edit the files in `content/` and call the helpers from `assets/book.js`:
 
 Then run `python3 build.py` to rebuild `dist/`.
 
+## Build a report
+
+Open the [Report catalog](https://katakam.github.io/sap-c02/workday-integration-book/#reports) and search by result or starting object. Compare [one row per termination](https://katakam.github.io/sap-c02/workday-integration-book/#r-termination) with [the latest departure per worker](https://katakam.github.io/sap-c02/workday-integration-book/#r-worker-termination). Copy the plan for a test run. The catalog combines worked examples with instructions generated from documented and conditional field paths. File columns are labeled separately and require a verified destination.
+
+To look beyond the examples, open **Field finder → Trace your own fields**. Paste approved metadata only, without headers or worker values. Use four tab-separated columns in this order — object, field, related object, type. Use `one`, `many` or `value`. Leave the third column blank for a value. The local search follows up to four steps, scans up to 10,000 links and shows up to 50 results. Clear the directory after use. It does not connect to Workday.
+
 ## Find a field
 
 Open the [Field finder](https://katakam.github.io/sap-c02/workday-integration-book/#fields) and type “manager email” or “additional jobs”. Leave the starting object open to compare routes. For a list, choose whether to keep, filter, select, count or total the results. Conditional routes need verification in your own environment.

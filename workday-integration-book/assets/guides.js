@@ -6,7 +6,8 @@
 
   B.home = function(esc){
     return '<div class="intro"><h1>Learn Workday integrations</h1><p>Choose a starting point or search for a word, task or error.</p></div>'+
-      '<a class="card path" href="#fields"><strong>Which object has the information I need? →</strong>Find a field by name or start with your report’s primary object. Try manager email or additional jobs.</a>'+
+      '<div class="grid2"><a class="card path" href="#reports"><strong>How do I build this report? →</strong>Explore '+B.reports.length+' plans with sample columns, filters and tests. Try termination data from a staffing event.</a>'+
+      '<a class="card path" href="#fields"><strong>Which object has the information I need? →</strong>Find a field by name or start with your report’s primary object. Try manager email or additional jobs.</a></div>'+
       '<div class="paths">'+B.guides.map((g,i)=>
         '<a class="path card" href="#'+g.id+'"><span>'+esc(i===4?'Troubleshooting':g.role)+'</span>'+
         '<strong>'+esc(g.title)+' →</strong>'+esc(g.summary)+'</a>').join('')+
@@ -37,7 +38,7 @@
 
   // Labs and animation examples appear on demand. Copy the current value, including edits.
   function addCopy(el){
-    if(el.dataset.copyReady||el.closest('.tpl')||el.id==='xsO')return;
+    if(el.dataset.copyReady||el.closest('.tpl,#directory')||el.id==='xsO')return;
     el.dataset.copyReady='1';
     const button=document.createElement('button');
     button.type='button';

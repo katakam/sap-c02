@@ -24,17 +24,24 @@
       (f.conditional?'<p><strong>Possible route.</strong> Confirm each link in your Workday environment before using it.</p>':'')+
       '<p>'+esc(f.check)+'</p>'+(extra?'<p>'+esc(extra)+'</p>':'')+
       (f.many?'<label>What should the report show? <select>'+Object.entries(goals).map(([k,v])=>'<option value="'+k+'">'+v[0]+'</option>').join('')+'</select></label><p class="answer" aria-live="polite">'+goals.all[1]+'</p>':'')+
-      '<div class="row"><a href="#'+f.id+'">Link to this path</a><a href="#g-reports-1">Advanced custom report</a>'+
+      '<div class="row"><a href="#'+f.reportId+'"><strong>Build this report →</strong></a><a href="#'+f.id+'">Link to this path</a><a href="#g-reports-1">Advanced custom report</a>'+
       (f.many?'<a href="#g-reports-5">Filter a list</a><a href="#g-reports-6">Choose one record</a>':'')+
       '<a href="#l-report-hunter">Plan the report</a></div><p class="note">'+esc(f.source)+'</p></details>';
   }
   B.showFields=function(esc){
     const root=document.getElementById('v-fields');
+    if(root.querySelector('#fieldReset')){
+      root.querySelectorAll('.field-card[open]').forEach(card=>card.open=false);
+      root.querySelector('#fieldQuery').value='';
+      root.querySelector('#fieldFrom').value='';
+      root.querySelector('#fieldFrom').onchange();
+      return;
+    }
     root.innerHTML='<div><h1>Find a Workday field</h1><p>What do you need to show? A business object is a kind of record. Your report’s primary business object is where you start. Leave it blank to compare starting points.</p></div>'+
       '<div class="card field-controls"><label>Information you need<input type="search" id="fieldQuery" placeholder="Manager email, hire date, additional jobs…"></label>'+
       '<label>Starting object (optional)<select id="fieldFrom"><option value="">All starting points</option>'+origins.map(o=>'<option>'+esc(o)+'</option>').join('')+'</select></label><button id="fieldReset">Clear</button></div>'+
       '<div class="row"><span id="fieldCount" role="status"></span><a href="#g-foundations-1">Business objects and data sources</a></div>'+
-      '<section class="card" id="fieldEmpty" hidden><h2>No matching example</h2><p>Try fewer words or clear the starting object. A missing example does not mean the field is unavailable.</p></section>'+
+      '<section class="card" id="fieldEmpty" hidden><h2>No matching example</h2><p>Try fewer words or clear the starting object. Use “Trace your own fields” below to search your own directory. A missing example does not mean the field is unavailable.</p></section>'+
       '<div class="field-results">'+records.map(r=>card(r.f,esc)).join('')+'</div>'+
       '<section class="card"><h2>How to trace any field</h2><ol>'+
       '<li>Decide what one row means. In Data Sources, check the primary object and which records the source includes.</li>'+
@@ -61,5 +68,6 @@
       el.closest('details').querySelector('.answer').textContent=goals[el.value][1];
     });
     filter();
+    B.mountDirectory(root,esc);
   };
 })(BOOK);
