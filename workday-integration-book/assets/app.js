@@ -204,17 +204,19 @@ var CURIOS=[
 ];
 var curioIdx=Math.floor(Math.random()*CURIOS.length);
 
-function renderStart(){
-  var root=$('#v-start'),tot=B.entries.length,kn=S.known.size;
+var moreOpen=false;
+function renderStart(qid){
+  var root=$('#v-start'),tot=B.entries.length,kn=S.known.size,Qk=B.quick;
   var pr=B.parts.map(function(p){
     var all=B.entries.filter(function(e){return e.part===p.id}),k=all.filter(function(e){return S.known.has(e.id)}).length;
     return '<div><div class="row" style="justify-content:space-between"><a href="#library" data-gopart="'+p.id+'">'+esc(p.name)+'</a><span class="note">'+k+' of '+all.length+'</span></div><div class="bar2"><i style="width:'+(all.length?Math.round(100*k/all.length):0)+'%"></i></div></div>';
   }).join('');
-  root.innerHTML=
+  /* The calm question-first home comes first; the earlier home lives under More resources. */
+  root.innerHTML=(Qk?Qk.home()+'<details class="fold qmore" id="moreResources"'+(moreOpen?' open':'')+'><summary>More resources: guides, glossary, learning path and progress</summary><div class="foldb">':'')+
    B.home(esc)+
    '<div class="row"><button id="goSearch">Search all notes</button><a href="#l-report-hunter">Build a report</a> · <a href="#l-cf-picker">Choose a calculated field</a> · <a href="#l-error-decoder">Decode an error</a></div>'+
    '<div class="card curio" id="curioBox"></div>'+
-   '<details class="fold" open><summary>New to IT or computers? 4 everyday ideas (1-minute read)</summary><div class="foldb">'+
+   '<details class="fold"><summary>New to IT or computers? 4 everyday ideas (1-minute read)</summary><div class="foldb">'+
     '<div class="grid2">'+
      '<div class="card"><h3>A · Laptop, Browser &amp; Cloud</h3><p style="margin-top:6px">You open Chrome/Edge and log in to Workday—just like online banking. Workday runs in the <b>Cloud</b> (big locked computers owned by Workday).</p></div>'+
      '<div class="card"><h3>B · Files, Folders &amp; Databases</h3><p style="margin-top:6px">A <b>File</b> is one digital sheet (like a CSV). A <b>Database</b> (Workday) is a giant filing room where Priya (E1001) has linked index cards for her job, manager, and pay.</p></div>'+
@@ -246,7 +248,9 @@ function renderStart(){
      [[tot,'bite-sized notes (search, don\'t memorize!)'],[B.anims.length,'step-by-step animations'],[B.playbooks.length,'calm fix-it playbooks'],[B.quiz.length,'quick self-check quiz questions']].map(function(s){return '<div class="card stat"><b>'+s[0]+'</b><span class="muted">'+s[1]+'</span></div>'}).join('')+'</div>'+
     '<div class="bar2"><i style="width:'+Math.round(100*kn/Math.max(1,tot))+'%"></i></div><div class="grid2">'+pr+'</div>'+
     '<div class="row"><button id="cpProg">Copy my progress</button></div>'+
-   '</div></details>';
+   '</div></details>'+(Qk?'</div></details>':'');
+  var mr=$('#moreResources',root);
+  if(mr)mr.addEventListener('toggle',function(){moreOpen=mr.open});
 
   function paintCurio(){
     var c=CURIOS[curioIdx%CURIOS.length],box=$('#curioBox',root);
@@ -267,6 +271,7 @@ function renderStart(){
     lines.push('Job map self-rating: '+Math.round(100*s/Math.max(1,3*n))+'%');
     copy(lines.join('\n'),ev.target);
   };
+  if(Qk)Qk.bind(root,{esc:esc,sel:qid||'',annotate:annotateDOM});
 }
 
 /* ---------- library ---------- */
@@ -566,17 +571,30 @@ function renderQuiz(){
 /* ---------- search box ---------- */
 var qEl=$('#q'),sr=$('#sr'),timer=null;
 var LBL={report:'Report build guides',field:'Field paths',guide:'Guides',term:'Glossary',pb:'Playbooks',phrase:'Meeting phrases',tpl:'Templates and checklists',anim:'Animations',lab:'Labs',jd:'Job map'};
+/* Quick answers rank first only for a natural question with a confident match.
+   An exact title or a matching report plan keeps its existing first place. */
+function quickGroup(q,res){
+  var qm=B.quick?B.quick.match(q).slice(0,3):[];
+  if(!qm.length)return {html:'',first:false};
+  var top=res[0],keep=top&&(top.tl===q.toLowerCase()||(top.type==='report'&&B.matchReport(top.ref,q)));
+  return {first:B.quick.natural(q)&&qm[0].strong&&!keep,
+    html:'<div class="g">Quick answers ('+qm.length+')</div>'+qm.map(function(m){
+      return '<a class="qa" href="#'+esc(m.item.id)+'"><span class="t">'+esc(m.item.question)+'</span><span class="s">'+esc(m.item.answer.slice(0,100))+'</span></a>';
+    }).join('')};
+}
 function dropdown(q){
-  var res=B.search(q);
-  if(!res.length){sr.innerHTML='<div class="none">No match. Try a shorter word.</div>';sr.hidden=false;return}
+  var res=B.search(q),qg=quickGroup(q,res);
+  if(!res.length&&!qg.html){sr.innerHTML='<div class="none">No match. Try a shorter word.</div>';sr.hidden=false;return}
   var g={};res.forEach(function(d){(g[d.type]=g[d.type]||[]).push(d)});
-  var h=res.partial?'<div class="none">No exact match. Showing results for some of your words.</div>':'';
+  var h=qg.first?qg.html:'';
+  if(res.partial)h+='<div class="none">No exact match. Showing results for some of your words.</div>';
   Object.keys(g).forEach(function(k){
     if(!g[k])return;
     h+='<div class="g">'+LBL[k]+' ('+g[k].length+')</div>'+g[k].slice(0,5).map(function(d){
       return '<a class="r" href="#'+d.id+'"><span class="t">'+esc(d.title.length>70?d.title.slice(0,70)+'...':d.title)+'</span><span class="s">'+esc((d.sn||'').slice(0,100))+'</span></a>';
     }).join('');
   });
+  if(!qg.first)h+=qg.html;
   if(g.term&&g.term.length>5)h+='<button type="button" class="all" data-all="1">See all '+g.term.length+' terms in the glossary</button>';
   sr.innerHTML=h;sr.hidden=false;sr.scrollTop=0;
 }
@@ -592,22 +610,22 @@ qEl.addEventListener('keydown',function(ev){
   if(ev.key==='Escape'){clearTimeout(timer);qEl.value='';sr.hidden=true;if(cur==='library'){S.q='';libUpdate()}qEl.blur()}
   else if(ev.key==='Enter'){
     var v=qEl.value.trim();if(!v)return;
-    clearTimeout(timer);dropdown(v);var first=$('a.r',sr);
+    clearTimeout(timer);dropdown(v);var first=$('a.r,a.qa',sr);
     if(first){first.click()}
     else{S.part='';S.q=v;location.hash='#library';if(cur==='library')libUpdate()}
-  }else if(ev.key==='ArrowDown'&&!sr.hidden){var f=$('a.r',sr);if(f){ev.preventDefault();f.focus()}}
+  }else if(ev.key==='ArrowDown'&&!sr.hidden){var f=$('a.r,a.qa',sr);if(f){ev.preventDefault();f.focus()}}
 });
 sr.addEventListener('click',function(ev){
   var b=ev.target.closest('[data-all]');
   if(b){S.part='';S.lv=0;S.kd='';S.hide=false;S.q=qEl.value.trim();sr.hidden=true;location.hash='#library';if(cur==='library')libUpdate();return}
-  var link=ev.target.closest('a.r');
+  var link=ev.target.closest('a.r,a.qa');
   if(link){
     sr.hidden=true;
     if(link.hash===location.hash){ev.preventDefault();route()}
   }
 });
 sr.addEventListener('keydown',function(ev){
-  var a=$$('a.r',sr),i=a.indexOf(document.activeElement);
+  var a=$$('a.r,a.qa',sr),i=a.indexOf(document.activeElement);
   if(ev.key==='ArrowDown'&&i<a.length-1){ev.preventDefault();a[i+1].focus()}
   else if(ev.key==='ArrowUp'){ev.preventDefault();if(i>0)a[i-1].focus();else qEl.focus()}
   else if(ev.key==='Escape'){sr.hidden=true;qEl.focus()}
@@ -642,7 +660,7 @@ function show(tab,focus){
     renderLibrary();
   }else if(tab==='reports'){B.showReports(focus,esc);focus=null}
   else if(tab==='fields'){B.showFields(esc)}
-  else if(tab==='start'){renderStart()}
+  else if(tab==='start'){renderStart(focus);focus=null}
   else if(tab!=='guides'&&!rendered[tab]){R[tab]();rendered[tab]=1}
   if(tab==='guides'){
     var step=$('#v-guides [aria-current="step"]');
@@ -663,6 +681,7 @@ function show(tab,focus){
       el.classList.add('flash');setTimeout(function(){el.classList.remove('flash')},2200);
     }
   }else window.scrollTo(0,0);
+  if(tab==='start'&&B.quick)B.quick.afterShow();
 }
 function route(){
   var h=(location.hash||'#start').slice(1)||'start',tab='start',focus=null;
@@ -677,6 +696,7 @@ function route(){
     var isT=/^m-t-/.test(h),isC=/^m-c-/.test(h);M.sub=isT?'templates':isC?'checks':'phrases';M.theme='';rendered.meetings=0}
   else if(/^l-/.test(h)){tab='labs';focus=h}
   else if(/^j-/.test(h)){tab='jobmap';focus=h}
+  else if(/^q-/.test(h)){tab='start';focus=h}
   show(tab,focus);
 }
 $('.skip').onclick=function(ev){

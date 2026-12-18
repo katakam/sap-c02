@@ -349,3 +349,60 @@ main{overflow-wrap:anywhere}
 #v-reports .field-route li+li::before{content:"→ ";color:var(--rp-mute)}
 #v-reports details>summary{cursor:pointer;font-weight:600;padding:.5rem 0}
 @media (max-width:480px){#v-reports .card{padding:.75rem}#v-reports table{font-size:.85rem}}
+
+/* Question-first home. One calm column, one question box, nothing moves on its own. */
+.vh{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.qhome{width:100%;max-width:46rem;margin:0 auto;display:flex;flex-direction:column;gap:16px;padding-block:8px 4px}
+.qhome h1{font-size:clamp(28px,5.5vw,40px)}
+.qlead{color:var(--muted);font-size:18px;margin-top:-6px}
+.qform{display:flex;gap:8px;align-items:stretch}
+#quickQuery{flex:1 1 auto;min-width:0;font:inherit;font-size:18px;padding:14px 16px;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)}
+#quickQuery:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-color:var(--accent)}
+.qform button{min-height:52px;padding:0 22px;border-radius:12px;font-size:17px}
+.qsamples{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.qsamples[hidden],#quickListBox[hidden],#quickAnswer[hidden],#quickFallback[hidden]{display:none}
+.qsamples .chip{text-align:left;max-width:100%}
+.qintents{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.qi{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px 14px;min-height:68px;border-radius:12px;min-width:0}
+.qi b{font:700 16px var(--f-display);color:var(--ink)}
+.qi span{font-size:14px;color:var(--muted);line-height:1.35}
+.qi[aria-pressed="true"]{border:2px solid var(--accent);background:var(--accent-soft)}
+.qstatus:empty{display:none}
+#quickResults{display:flex;flex-direction:column;gap:16px}
+.qh{font-size:19px;margin-bottom:10px}
+.qlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.qitem{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:12px 14px;min-height:50px;border-radius:10px;font-size:16px}
+.qitem>span:first-child{min-width:0}
+.qitem .b{flex:none;max-width:45%}
+#quickListMore{margin-top:10px}
+.qcard{background:var(--surface);border:2px solid var(--accent);border-radius:14px;padding:clamp(16px,3vw,24px);display:flex;flex-direction:column;gap:14px;scroll-margin-top:150px}
+.qkick{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.qcard h2{font-size:clamp(21px,3.6vw,26px);margin-top:-6px}
+.qcard h2:focus{outline:none}
+.qcard h2:focus-visible{outline:3px solid var(--accent);outline-offset:4px;border-radius:4px}
+.qans{font-size:18px;line-height:1.6}
+.qnext{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:10px;background:var(--accent-soft)}
+.qnl{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.qbtn{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:10px 16px;border-radius:10px;background:var(--accent);color:var(--on-accent);font-weight:700;text-decoration:none;max-width:100%}
+.qbtn:hover{filter:brightness(1.08)}
+details.qsteps{border:1px solid var(--line);border-radius:10px}
+details.qsteps>summary{padding:12px 14px;font-weight:700;color:var(--accent)}
+.qsteps ol{margin:0;padding:0 16px 14px 40px;display:grid;gap:8px}
+.qsteps li::marker{color:var(--accent);font-weight:700}
+.qctl{border-top:1px solid var(--line);padding-top:12px}
+.qfb{background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.qfbl{margin:0;padding-left:20px;display:grid;gap:4px}
+.sr a.qa{display:block;padding:8px;border-radius:6px;text-decoration:none;color:var(--ink);border-left:3px solid var(--accent)}
+.sr a.qa:hover,.sr a.qa:focus-visible{background:var(--accent-soft)}
+details.qmore{width:100%;max-width:46rem;margin:8px auto 0}
+details.qmore>summary{font-size:17px;color:var(--muted)}
+details.qmore[open]{max-width:none}
+@media(min-width:760px){.qintents{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:480px){
+  .qform{flex-direction:column}
+  .qform button{width:100%}
+  .qintents{gap:8px}
+  .qi{padding:10px 12px}
+  .qitem{flex-direction:column;align-items:flex-start}
+  .qitem .b{max-width:100%}
+}

@@ -5,7 +5,7 @@
   B.guides.forEach(g=>g.lessons.forEach((lesson,i)=>lesson.id=g.id+'-'+(i+1)));
 
   B.home = function(esc){
-    return '<div class="intro"><h1>Learn Workday integrations</h1><p>Choose a starting point or search for a word, task or error.</p></div>'+
+    return '<div class="intro"><h2>Learn Workday integrations</h2><p>Choose a starting point or search for a word, task or error.</p></div>'+
       '<div class="grid2"><a class="card path" href="#reports"><strong>How do I build this report? →</strong>Explore '+B.reports.length+' plans with sample columns, filters and tests. Try termination data from a staffing event.</a>'+
       '<a class="card path" href="#fields"><strong>Which object has the information I need? →</strong>Find a field by name or start with your report’s primary object. Try manager email or additional jobs.</a></div>'+
       '<div class="paths">'+B.guides.map((g,i)=>

@@ -359,6 +359,63 @@ main{overflow-wrap:anywhere}
 #v-reports details>summary{cursor:pointer;font-weight:600;padding:.5rem 0}
 @media (max-width:480px){#v-reports .card{padding:.75rem}#v-reports table{font-size:.85rem}}
 
+/* Question-first home. One calm column, one question box, nothing moves on its own. */
+.vh{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.qhome{width:100%;max-width:46rem;margin:0 auto;display:flex;flex-direction:column;gap:16px;padding-block:8px 4px}
+.qhome h1{font-size:clamp(28px,5.5vw,40px)}
+.qlead{color:var(--muted);font-size:18px;margin-top:-6px}
+.qform{display:flex;gap:8px;align-items:stretch}
+#quickQuery{flex:1 1 auto;min-width:0;font:inherit;font-size:18px;padding:14px 16px;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)}
+#quickQuery:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-color:var(--accent)}
+.qform button{min-height:52px;padding:0 22px;border-radius:12px;font-size:17px}
+.qsamples{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.qsamples[hidden],#quickListBox[hidden],#quickAnswer[hidden],#quickFallback[hidden]{display:none}
+.qsamples .chip{text-align:left;max-width:100%}
+.qintents{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.qi{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px 14px;min-height:68px;border-radius:12px;min-width:0}
+.qi b{font:700 16px var(--f-display);color:var(--ink)}
+.qi span{font-size:14px;color:var(--muted);line-height:1.35}
+.qi[aria-pressed="true"]{border:2px solid var(--accent);background:var(--accent-soft)}
+.qstatus:empty{display:none}
+#quickResults{display:flex;flex-direction:column;gap:16px}
+.qh{font-size:19px;margin-bottom:10px}
+.qlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.qitem{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:12px 14px;min-height:50px;border-radius:10px;font-size:16px}
+.qitem>span:first-child{min-width:0}
+.qitem .b{flex:none;max-width:45%}
+#quickListMore{margin-top:10px}
+.qcard{background:var(--surface);border:2px solid var(--accent);border-radius:14px;padding:clamp(16px,3vw,24px);display:flex;flex-direction:column;gap:14px;scroll-margin-top:150px}
+.qkick{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.qcard h2{font-size:clamp(21px,3.6vw,26px);margin-top:-6px}
+.qcard h2:focus{outline:none}
+.qcard h2:focus-visible{outline:3px solid var(--accent);outline-offset:4px;border-radius:4px}
+.qans{font-size:18px;line-height:1.6}
+.qnext{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:10px;background:var(--accent-soft)}
+.qnl{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.qbtn{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:10px 16px;border-radius:10px;background:var(--accent);color:var(--on-accent);font-weight:700;text-decoration:none;max-width:100%}
+.qbtn:hover{filter:brightness(1.08)}
+details.qsteps{border:1px solid var(--line);border-radius:10px}
+details.qsteps>summary{padding:12px 14px;font-weight:700;color:var(--accent)}
+.qsteps ol{margin:0;padding:0 16px 14px 40px;display:grid;gap:8px}
+.qsteps li::marker{color:var(--accent);font-weight:700}
+.qctl{border-top:1px solid var(--line);padding-top:12px}
+.qfb{background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.qfbl{margin:0;padding-left:20px;display:grid;gap:4px}
+.sr a.qa{display:block;padding:8px;border-radius:6px;text-decoration:none;color:var(--ink);border-left:3px solid var(--accent)}
+.sr a.qa:hover,.sr a.qa:focus-visible{background:var(--accent-soft)}
+details.qmore{width:100%;max-width:46rem;margin:8px auto 0}
+details.qmore>summary{font-size:17px;color:var(--muted)}
+details.qmore[open]{max-width:none}
+@media(min-width:760px){.qintents{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:480px){
+  .qform{flex-direction:column}
+  .qform button{width:100%}
+  .qintents{gap:8px}
+  .qi{padding:10px 12px}
+  .qitem{flex-direction:column;align-items:flex-start}
+  .qitem .b{max-width:100%}
+}
+
 </style>
 </head>
 <body>
@@ -7689,7 +7746,7 @@ BOOK.mountDirectory=function(root,esc){
   B.guides.forEach(g=>g.lessons.forEach((lesson,i)=>lesson.id=g.id+'-'+(i+1)));
 
   B.home = function(esc){
-    return '<div class="intro"><h1>Learn Workday integrations</h1><p>Choose a starting point or search for a word, task or error.</p></div>'+
+    return '<div class="intro"><h2>Learn Workday integrations</h2><p>Choose a starting point or search for a word, task or error.</p></div>'+
       '<div class="grid2"><a class="card path" href="#reports"><strong>How do I build this report? →</strong>Explore '+B.reports.length+' plans with sample columns, filters and tests. Try termination data from a staffing event.</a>'+
       '<a class="card path" href="#fields"><strong>Which object has the information I need? →</strong>Find a field by name or start with your report’s primary object. Try manager email or additional jobs.</a></div>'+
       '<div class="paths">'+B.guides.map((g,i)=>
@@ -7738,6 +7795,546 @@ BOOK.mountDirectory=function(root,esc){
       node.querySelectorAll('pre,textarea').forEach(addCopy);
     }
   }).observe(document.querySelector('main'),{subtree:true,childList:true});
+})(BOOK);
+
+/* ---- content/quick-answers.js ---- */
+// Quick answers for everyday questions. Each one reuses advice from an existing lesson
+// or report plan and points to it. Keep answers short, plain and free of markup.
+BOOK.quickAnswers = [
+  {
+    id:'q-who-left', group:'find', question:'Who left last month?',
+    phrases:['who left last month','leavers list','terminated employees','who resigned','exits this month','termination report'],
+    answer:'Start from staffing events. Keep completed employee terminations only, and filter by the termination effective date for the month. A rehired worker can appear more than once.',
+    steps:['Pick the exact date window, for example 1 to 30 November.','Exclude rescinded, canceled and ended extra jobs.','Run for E1001 first and compare with Worker History.'],
+    link:'#r-termination', action:'Open the termination plan'
+  },
+  {
+    id:'q-blank-report', group:'fix', question:'My report is blank',
+    phrases:['report is empty','no results','blank column','report shows nothing','missing worker in report','field is empty'],
+    answer:'First decide what is missing. A whole missing row usually points to the data source or filters. One blank field usually points to a link or permission.',
+    steps:['Compare the same prompts and date with a known good run.','Whole row missing? Check the source and filters.','One field blank? Check each linked record, then access.'],
+    link:'#g-fixes-1', action:'Fix a blank report'
+  },
+  {
+    id:'q-manager-email', group:'find', question:'How do I find a manager email?',
+    phrases:['manager email','boss email','supervisor contact','line manager work email','who does Priya report to','manager e-mail address'],
+    answer:'Start on the worker, follow the manager link, then pick the manager’s primary work email. Check the link returns one person, not a list.',
+    steps:['Add Priya’s ID and name.','Follow the manager link and confirm one person.','Add the manager’s work email and compare with her profile.'],
+    link:'#r-manager-email', action:'Build the manager email report'
+  },
+  {
+    id:'q-new', group:'learn', question:'I am completely new',
+    phrases:['where do I start','beginner','new to IT','no IT background','start here','total newbie'],
+    answer:'Start with files, folders and spreadsheets. Then learn XML, keys and test environments one small lesson at a time, always with the dummy worker Priya, E1001.',
+    steps:['Open lesson 1 and save the tiny CSV file.','Do one lesson a day.','Look up any new word in the glossary.'],
+    link:'#g-it', action:'Start the basics'
+  },
+  {
+    id:'q-latest-departure', group:'find', question:'What is each worker’s latest departure?',
+    phrases:['latest termination per worker','most recent exit','last termination date','one row per leaver','rehired worker termination','newest departure'],
+    answer:'This is a different report: one row per worker, showing only their newest valid termination. Use it when a rehired worker must not repeat.',
+    steps:['Start the report on Worker, not on events.','Keep valid terminations and sort newest first.','Test Priya, who left twice, and expect one row.'],
+    link:'#r-worker-termination', action:'Open the latest departure plan'
+  },
+  {
+    id:'q-file-missing', group:'fix', question:'The file never arrived',
+    phrases:['file missing','partner did not get the file','no file on SFTP','delivery failed','file not received','connection timed out'],
+    answer:'Follow one run step by step: schedule, file created, transfer, receipt. Stop at the first missing confirmation. Do not resend until the receiver checks.',
+    steps:['Note the run ID, time zone and masked file name.','Find the first step without a confirmation.','Ask the receiver before sending another copy.'],
+    link:'#g-fixes-3', action:'Trace the missing file'
+  },
+  {
+    id:'q-first-report', group:'build', question:'How do I build my first report?',
+    phrases:['first report','create custom report','make a report','new report','simple worker list','advanced report'],
+    answer:'In a test Workday environment, decide what one row means. Then create an Advanced custom report on a Worker source and add ID and location.',
+    steps:['Agree the question, for example three test workers.','Add Employee ID and location, then sort by ID.','Run it and check every expected person appears.'],
+    link:'#g-reports-1', action:'Build your first report'
+  },
+  {
+    id:'q-duplicates', group:'fix', question:'Why does a person appear twice?',
+    phrases:['duplicate rows','worker repeats','same person twice','totals too high','double counting','repeated rows'],
+    answer:'A column that returns a list, such as jobs, can repeat a worker. Compare the row count with the number of distinct IDs.',
+    steps:['Write down what one row should mean.','Keep only the ID, then add columns back one by one.','Stop at the column that makes E1001 repeat.'],
+    link:'#g-fixes-2', action:'Find the duplicate cause'
+  },
+  {
+    id:'q-case-additional-jobs', group:'find', question:'How do I show additional jobs on a case?',
+    phrases:['case additional jobs','extra jobs on a help case','case worker other jobs','secondary job on ticket','multiple jobs case report'],
+    answer:'First check the case links to the worker it is about, not the person who opened it. Then look at that worker’s additional jobs list.',
+    steps:['Confirm test case C-401 links to Priya, E1001.','Inspect the worker’s jobs list.','Decide: one row per case, or one row per job.'],
+    link:'#r-case-additional-jobs', action:'Open the case jobs plan'
+  },
+  {
+    id:'q-job-title', group:'find', question:'Where is a worker’s job title?',
+    phrases:['job title','designation','role name','what job does Priya have','position title','employment title'],
+    answer:'Job Title sits on the worker. Add it beside Employee ID. If the person has two jobs, ask which title is needed.',
+    steps:['Add Job Title next to Employee ID.','Check Priya, E1001, on the report date.','If she has two jobs, agree which one counts.'],
+    link:'#f-job-title', action:'Find the job title field'
+  },
+  {
+    id:'q-pay', group:'find', question:'How do I see someone’s latest pay?',
+    phrases:['net pay','take home pay','latest payslip','last paycheck','salary paid','payroll result'],
+    answer:'Net pay is what is left after deductions. Pick one completed pay result, newest first, before reading the amount.',
+    steps:['Sort completed results by payment date, newest first.','Keep only the first result.','Check the amount and currency against a test payslip.'],
+    link:'#r-net-pay', action:'Open the net pay plan'
+  },
+  {
+    id:'q-approval-stuck', group:'find', question:'Where is my approval stuck?',
+    phrases:['approval pending','who needs to approve','request stuck','waiting for approval','business process status','approval not done'],
+    answer:'A request follows a set route of steps called a business process. Find its event, look at the status and the step still waiting, and ask that step’s owner.',
+    steps:['Find the event in Worker History, if allowed.','Check the status, date and waiting step.','Ask the owner before starting a second request.'],
+    link:'#g-foundations-4', action:'Follow an approval'
+  },
+  {
+    id:'q-access-denied', group:'fix', question:'Why can’t I see this field?',
+    phrases:['access denied','no permission','field hidden','security problem','can’t see data','not authorized'],
+    answer:'Each field is protected separately. Sharing a report does not grant access to everything in it. Ask the security owner to check.',
+    steps:['Note who actually runs the report.','Give the security owner the field name and a masked example.','Ask only for the access the work needs.'],
+    link:'#g-foundations-3', action:'Check access'
+  },
+  {
+    id:'q-read-xml', group:'learn', question:'What is XML?',
+    phrases:['what is XML','read XML','tags','angle brackets','XML file','labels around values'],
+    answer:'XML wraps each value in a matching pair of labels, called tags. Read it by finding an opening label and its closing partner.',
+    steps:['Find the id label and its closing label.','Read the value between them, E1001.','Check every label closes in reverse order.'],
+    link:'#g-it-2', action:'Read a tiny XML example'
+  },
+  {
+    id:'q-safe-examples', group:'learn', question:'Can I practise with real employee data?',
+    phrases:['safe examples','dummy data','test data','real names in test','sample worker','practice data'],
+    answer:'No. Use approved dummy records such as Priya, E1001, and a test destination. Even a test system can hold real names, so stop if unsure.',
+    steps:['Confirm the tenant name with its owner.','Use made-up data and a test folder only.','Share only masked examples in tickets.'],
+    link:'#g-it-7', action:'Choose a safe practice space'
+  },
+  {
+    id:'q-what-csv', group:'learn', question:'What is a CSV file?',
+    phrases:['what is CSV','comma separated','spreadsheet file','open a csv','leading zeros lost','file extension'],
+    answer:'A CSV is plain text. Each line is a row and commas split the columns. The first line names the columns.',
+    steps:['Save the tiny example as workers.csv.','Import it and set the ID column to text.','Check that 0012 keeps both zeros.'],
+    link:'#g-it-1', action:'Make a CSV file'
+  },
+  {
+    id:'q-effective-date', group:'learn', question:'Why does the date change the answer?',
+    phrases:['effective date','as of date','wrong old value','future dated change','date of change','history snapshot'],
+    answer:'The effective date is when a change applies, not when someone typed it. A report as of an earlier date can show the older value.',
+    steps:['Note when the change was entered and when it applies.','Run the same report for the day before and after.','Expect Sales on 31 May and Support on 1 June.'],
+    link:'#g-foundations-2', action:'Learn effective dates'
+  },
+  {
+    id:'q-business-object', group:'learn', question:'What is a business object?',
+    phrases:['business object','what is a record type','data source meaning','primary object','PBO','where does a value live'],
+    answer:'A business object is a kind of record, like a blank index card. Worker is one kind. Priya’s card is one record with fields on it.',
+    steps:['Pick the kind of card each row starts from.','Follow links from it to related cards.','Ask whether each link gives one answer or a list.'],
+    link:'#g-foundations-1', action:'Learn business objects'
+  },
+  {
+    id:'q-what-integration', group:'learn', question:'What is an integration?',
+    phrases:['what is an integration','inbound vs outbound','EIB or connector','which tool to use','send data to another system','interface'],
+    answer:'An integration moves information between systems. Outbound leaves Workday. Inbound comes in. Pick the simplest tool that fits.',
+    steps:['Draw an arrow from sender to receiver.','Ask the receiver for a sample file.','Agree a test with made-up data only.'],
+    link:'#g-delivery-1', action:'Choose a tool'
+  },
+  {
+    id:'q-import-errors', group:'fix', question:'Some rows failed in my upload',
+    phrases:['import errors','rejected rows','completed with errors','EIB load failed','upload failed','inbound errors'],
+    answer:'Pause before retrying. Some rows may already have posted. Match each input row to its result first.',
+    steps:['Read the first error in the run details.','Sort rows into done, failed and unsure.','Ask the owner which rows are safe to retry.'],
+    link:'#g-fixes-4', action:'Sort out failed rows'
+  },
+  {
+    id:'q-sftp-login', group:'fix', question:'Why can’t we connect to the partner server?',
+    phrases:['SFTP login failed','connection refused','authentication failed','server timeout','host key changed','cannot write to folder'],
+    answer:'Match the error to the step. A timeout points to address, port or network. A login failure points to username or key.',
+    steps:['Note whether it failed before or after login.','Timeout? Check address, port and allowed networks.','Fingerprint changed? Stop and verify with the partner.'],
+    link:'#g-delivery-7', action:'Check the server connection'
+  },
+  {
+    id:'q-feed-missing-worker', group:'fix', question:'A changed worker is missing from the feed',
+    phrases:['worker missing from feed','change not picked up','connector skipped worker','changes only feed','core connector missing','delta file missing person'],
+    answer:'A changes-only feed sends only workers it saw change in its window. Check the change date, the watched events and who is eligible.',
+    steps:['Note the last good run and both date windows.','Check which events the feed watches.','Compare when the change was entered and when it applies.'],
+    link:'#g-delivery-4', action:'Check the change feed'
+  },
+  {
+    id:'q-count-by-location', group:'build', question:'How many people work in each office?',
+    phrases:['headcount by location','count by office','summary grid','matrix report','how many per site','totals by location'],
+    answer:'Use a matrix report, a summary grid. Group rows by location and count workers. Use the same source and filters as your detail list.',
+    steps:['Check each worker appears once in the detail list.','Group by location and count.','Expect Singapore 2, London 1, total 3 in the example.'],
+    link:'#g-reports-2', action:'Build a count by office'
+  },
+  {
+    id:'q-send-file', group:'build', question:'How do I send a report as a file?',
+    phrases:['outbound EIB','export report to file','send report to vendor','schedule a file','report to SFTP','file feed'],
+    answer:'Use an outbound EIB, Workday’s simple export tool. Point it at your tested report, run once to an attachment and check it before sending anywhere.',
+    steps:['Run the report and confirm only E1001 returns.','Create the outbound EIB and run once.','Open the attachment and compare rows and columns.'],
+    link:'#g-delivery-2', action:'Send a test file'
+  },
+  {
+    id:'q-load-spreadsheet', group:'build', question:'How do I load a spreadsheet into Workday?',
+    phrases:['inbound EIB','upload spreadsheet','mass load','bulk update','import file','load data'],
+    answer:'Use an inbound EIB, Workday’s simple import tool, with its own generated template. Fill one test row and validate before any real load.',
+    steps:['Generate the template and keep its layout.','Fill one test row for E1001.','Validate only, read errors, then ask for approval.'],
+    link:'#g-delivery-3', action:'Load one test row'
+  },
+  {
+    id:'q-pick-one-record', group:'build', question:'How do I keep just the newest record?',
+    phrases:['latest record','pick one from a list','newest only','extract single instance','ESI','most recent value'],
+    answer:'Use a calculated field that picks one record. Keep only the matches, sort newest first and return the first one.',
+    steps:['Agree what newest means.','Keep matches only, then sort newest first.','Test no match and two on the same date.'],
+    link:'#g-reports-6', action:'Pick one record'
+  },
+  {
+    id:'q-yes-no-field', group:'build', question:'How do I make a yes or no column?',
+    phrases:['true false field','yes no column','is it approved','condition field','calculated field TF','flag column'],
+    answer:'Use a True/False calculated field on the record that owns the status. It answers one question for each record.',
+    steps:['Write the question, for example is this expense approved.','Compare the status with the approved value.','Expect two true and one false for Priya’s test data.'],
+    link:'#g-reports-4', action:'Make a yes or no field'
+  },
+  {
+    id:'q-encrypt-file', group:'build', question:'How do I lock a file for a partner?',
+    phrases:['encrypt file','PGP','public key','secure the file','partner key','decrypt file'],
+    answer:'Use PGP, a tool that locks the file itself. Lock it with the partner’s verified public key. Only their private key can open it.',
+    steps:['Get the partner’s public key.','Check its fingerprint through a second trusted channel.','Send a dummy file and ask them to confirm it opens.'],
+    link:'#g-delivery-8', action:'Encrypt a test file'
+  }
+];
+
+/* ---- assets/quick.js ---- */
+/* Quick answers: plain-language question matching and the calm beginner home.
+   Reads BOOK.quickAnswers (content/quick-answers.js) lazily, so the home still works without it.
+   Never adds quick answers to BOOK.docs. All text is escaped; no HTML from content is trusted. */
+(function(B){
+'use strict';
+var GROUPS=[
+  ['learn','Learn something','Understand a word or an idea','#g-it','Open the beginner guide'],
+  ['find','Find information','Find a worker detail or field','#fields','Open the field finder'],
+  ['fix','Fix a problem','Something failed or looks wrong','#g-fixes','Open the troubleshooting guide'],
+  ['build','Build a report','Choose rows, columns and filters','#reports','Open the report catalog']
+];
+var GL={};GROUPS.forEach(function(g){GL[g[0]]=g});
+var FALLBACK_SAMPLES=['Why is my report column empty?','Termination data from a staffing event','Where is a manager’s email?','A file did not arrive'];
+var FEW=5;
+
+/* ---------- plain-language matching ---------- */
+var STOP={};
+('a an the i im me my mine we us our you your to of for in on at by is are was were be been am do does did doing done how what whats where wheres which who whom why when can could should would will shall may might must '+
+ 'get gets got getting find finding found show shows see tell need needs want wants please help with from and or it its this that these those there their them they '+
+ 'about into some any just so if then than as also very really know way out up workday data thing things one someone something not no dont doesnt didnt cant cannot isnt wont im ive')
+ .split(' ').forEach(function(w){STOP[w]=1});
+var SYN={};
+function syn(to,list){list.split(' ').forEach(function(w){SYN[w]=to})}
+syn('worker','employee employees person people emp workers woker wokers wroker wrokers');
+syn('termination','terminated terminate terminations terminating fired firing quit quits resign resigned resignation leaver leavers offboard offboarding separation separated');
+syn('manager','boss bosses supervisor supervisors managers');
+syn('email','mail emails');
+syn('error','errors failed fail fails failing failure broken broke crash crashed issue issues problem problems bug bugs');
+syn('blank','empty missing blanks');
+syn('access','permission permissions security rights allowed');
+syn('pay','salary salaries payroll wage wages compensation paycheck paychecks');
+syn('hire','hired hires joiner joiners onboarding newhire');
+syn('report','reports reporting');
+syn('field','column columns fields');
+syn('file','files');
+syn('mean','meaning means meant define definition explain explained');
+syn('integration','integrations interface interfaces feed feeds');
+function stem(w){
+  if(w.length>5&&/ies$/.test(w))return w.slice(0,-3)+'y';
+  if(w.length>5&&/ing$/.test(w))return w.slice(0,-3);
+  if(w.length>4&&/ed$/.test(w))return w.slice(0,-2);
+  if(w.length>3&&/[^su]s$/.test(w))return w.slice(0,-1);
+  return w;
+}
+function words(s){
+  return String(s||'').toLowerCase().replace(/e-mail/g,'email').replace(/['’]s\b/g,'').replace(/['’]/g,'')
+    .split(/[^a-z0-9]+/).filter(Boolean);
+}
+function canon(w){if(SYN[w])return SYN[w];var s=stem(w);return SYN[s]||s}
+function toks(s){
+  var out=[];
+  words(s).forEach(function(w){if(STOP[w])return;var c=canon(w);if(!STOP[c]&&out.indexOf(c)<0)out.push(c)});
+  return out;
+}
+/* Optimal string alignment distance, stops early beyond max. */
+function dist(a,b,max){
+  if(Math.abs(a.length-b.length)>max)return max+1;
+  var d=[],i,j;
+  for(i=0;i<=a.length;i++){d[i]=[i];for(j=1;j<=b.length;j++)d[i][j]=i?0:j}
+  for(i=1;i<=a.length;i++){
+    var low=max+1;
+    for(j=1;j<=b.length;j++){
+      var c=a[i-1]===b[j-1]?0:1;
+      d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);
+      if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1);
+      if(d[i][j]<low)low=d[i][j];
+    }
+    if(low>max)return max+1;
+  }
+  return d[a.length][b.length];
+}
+
+var cache={src:null,len:-1,list:[],byId:{},vocab:[],df:{},idf:{},max:1};
+function str(x){return typeof x==='string'?x.trim():''}
+function items(){
+  var a=Array.isArray(B.quickAnswers)?B.quickAnswers:[];
+  if(a===cache.src&&a.length===cache.len)return cache;
+  var list=[],byId={},df={};
+  a.forEach(function(x){
+    if(!x||typeof x.id!=='string'||!/^q-[a-z0-9][a-z0-9-]*$/.test(x.id)||byId[x.id]||!str(x.question))return;
+    var it={id:x.id,question:str(x.question),answer:str(x.answer),
+      phrases:(Array.isArray(x.phrases)?x.phrases:[]).map(str).filter(Boolean),
+      steps:(Array.isArray(x.steps)?x.steps:[]).map(str).filter(Boolean),
+      link:/^#[A-Za-z0-9_-]+$/.test(str(x.link))?str(x.link):'',
+      action:str(x.action),group:GL[x.group]?x.group:''};
+    it.ph=[it.question].concat(it.phrases).map(function(p){return {t:toks(p),s:toks(p).join(' ')}}).filter(function(p){return p.t.length});
+    it.bag={};it.ph.forEach(function(p){p.t.forEach(function(t){it.bag[t]=1})});
+    toks(it.answer).forEach(function(t){it.weak=it.weak||{};it.weak[t]=1});
+    Object.keys(it.bag).forEach(function(t){df[t]=(df[t]||0)+1});
+    byId[it.id]=it;list.push(it);
+  });
+  var n=list.length,idf={},max=Math.log(1+Math.max(1,n));
+  Object.keys(df).forEach(function(t){idf[t]=Math.log(1+n/df[t])});
+  cache={src:a,len:a.length,list:list,byId:byId,vocab:Object.keys(df),df:df,idf:idf,max:max};
+  return cache;
+}
+function resolve(t,C){
+  if(C.df[t])return t;
+  var best=null,bd=9,i,v;
+  if(t.length>=4)for(i=0;i<C.vocab.length;i++){
+    v=C.vocab[i];
+    if(v.length>=4&&Math.abs(v.length-t.length)<=3&&(v.indexOf(t)===0||t.indexOf(v)===0)){var dd=Math.abs(v.length-t.length);if(dd<bd){bd=dd;best=v}}
+  }
+  if(best)return best;
+  if(t.length<4)return null;
+  var max=t.length>=7?2:1;bd=max+1;
+  for(i=0;i<C.vocab.length;i++){v=C.vocab[i];if(v.length<4)continue;var d=dist(t,v,max);if(d<bd){bd=d;best=v}}
+  if(best)return best;
+  /* A misspelled synonym, such as "employe" or "supervisr". */
+  Object.keys(SYN).forEach(function(k){if(k.length>=5&&C.df[SYN[k]]){var d=dist(t,k,max);if(d<bd){bd=d;best=SYN[k]}}});
+  return best;
+}
+function natural(q){return /\?\s*$/.test(String(q))||words(q).length>=4}
+function match(q){
+  var C=items(),qt=toks(q);
+  if(!qt.length||!C.list.length)return [];
+  var res=qt.map(function(t){return resolve(t,C)}),qs=String(res.filter(Boolean).join(' '));
+  var known={},qW=0,half=Math.max(1,C.list.length/2);
+  res.forEach(function(v){if(v)known[v]=1;qW+=v?C.idf[v]:C.max});
+  var out=[];
+  C.list.forEach(function(it){
+    var mq=res.filter(function(v){return v&&it.bag[v]});
+    if(!mq.length)return;
+    if(!mq.some(function(v){return C.df[v]<=half}))return;
+    var qc=mq.reduce(function(s,v){return s+C.idf[v]},0)/qW,best=0,pc=0;
+    it.ph.forEach(function(p){
+      var tot=0,hit=0;p.t.forEach(function(t){tot+=C.idf[t];if(known[t])hit+=C.idf[t]});
+      var c=tot?hit/tot:0,s=0.5*c+0.5*qc;
+      if(p.s===qs){s=1;c=1}
+      if(s>best){best=s;pc=c}
+    });
+    /* Confident only when most of the question and most of one known phrase agree. */
+    if(best>=0.34)out.push({item:it,score:best,strong:best>=0.6&&pc>=0.5&&qc>=0.35});
+  });
+  out.sort(function(a,b){return b.score-a.score||a.item.question.length-b.item.question.length});
+  return out;
+}
+
+/* ---------- home ---------- */
+var QS={q:'',group:'',sel:'',all:false,hideTop:false,focus:'',status:''};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var annotate=function(){};
+function $(s,r){return (r||document).querySelector(s)}
+
+function home(){
+  return '<section class="qhome" aria-labelledby="quickHeading">'+
+    '<h1 id="quickHeading">What do you need help with?</h1>'+
+    '<p class="qlead">Ask in your own words. You do not need to know any Workday terms.</p>'+
+    '<form id="quickForm" class="qform" role="search" novalidate>'+
+      '<label for="quickQuery" class="vh">Your question</label>'+
+      '<input id="quickQuery" type="search" autocomplete="off" spellcheck="true" enterkeyhint="search" placeholder="For example: why is my report column empty?" aria-describedby="quickStatus">'+
+      '<button type="submit" class="on" id="quickAsk">Ask</button>'+
+    '</form>'+
+    '<div class="qsamples" id="quickSampleBox"><span class="note" id="quickSamplesLbl">Try:</span><div id="quickSamples" class="chips" role="group" aria-labelledby="quickSamplesLbl"></div></div>'+
+    '<div id="quickIntents" class="qintents" role="group" aria-label="Or choose what you want to do">'+
+      GROUPS.map(function(g){return '<button type="button" class="qi" data-intent="'+g[0]+'" aria-pressed="false"><b>'+esc(g[1])+'</b><span>'+esc(g[2])+'</span></button>'}).join('')+
+    '</div>'+
+    '<p id="quickStatus" class="note qstatus" role="status" aria-live="polite"></p>'+
+    '<div id="quickResults">'+
+      '<div id="quickAnswer" hidden></div>'+
+      '<div id="quickListBox" hidden><h2 class="qh" id="quickListHead"></h2><ul id="quickList" class="qlist"></ul><div class="row" id="quickListMore"></div></div>'+
+      '<div id="quickFallback" class="qfb" hidden></div>'+
+    '</div>'+
+  '</section>';
+}
+function samples(C){
+  if(!C.list.length)return FALLBACK_SAMPLES;
+  var out=[];
+  GROUPS.forEach(function(g){
+    var it=C.list.filter(function(x){return x.group===g[0]}).sort(function(a,b){return a.question.length-b.question.length})[0];
+    if(it&&it.question.length<=60)out.push(it.question);
+  });
+  return out.length?out:C.list.slice(0,4).map(function(x){return x.question});
+}
+function popular(C){
+  /* Interleave groups so the first few questions cover every need. */
+  var lists=GROUPS.map(function(g){return C.list.filter(function(x){return x.group===g[0]})}),out=[],i=0,more=true;
+  while(more){more=false;lists.forEach(function(l){if(l[i]){out.push(l[i]);more=true}});i++}
+  C.list.forEach(function(x){if(!x.group)out.push(x)});
+  return out;
+}
+function itemBtn(it){
+  return '<li><button type="button" class="qitem" data-qid="'+esc(it.id)+'"><span>'+esc(it.question)+'</span>'+
+    (it.group?'<span class="b">'+esc(GL[it.group][1])+'</span>':'')+'</button></li>';
+}
+function card(it,kicker){
+  var g=GL[it.group],link=it.link||(g?g[3]:'#library'),action=it.action||(g?g[4]:'Search all notes');
+  return '<article class="qcard" id="quickCard" data-qid="'+esc(it.id)+'" aria-labelledby="quickTitle">'+
+    '<p class="qkick">'+esc(kicker)+'</p>'+
+    '<h2 id="quickTitle" tabindex="-1">'+esc(it.question)+'</h2>'+
+    (it.answer?'<p class="qans">'+esc(it.answer)+'</p>':'')+
+    '<div class="qnext"><span class="qnl">Your next step</span><a id="quickNext" class="qbtn" href="'+esc(link)+'">'+esc(action)+' <span aria-hidden="true">→</span></a></div>'+
+    (it.steps.length?'<details id="quickSteps" class="qsteps"><summary>Show the steps ('+it.steps.length+')</summary><ol>'+it.steps.map(function(s){return '<li>'+esc(s)+'</li>'}).join('')+'</ol></details>':'')+
+    '<div class="row qctl"><button type="button" id="quickBack">← Back to questions</button><button type="button" id="quickCopy">Copy link</button><button type="button" id="quickReset">Start over</button></div>'+
+  '</article>';
+}
+function fallback(q){
+  var res=q&&B.search?B.search(q).slice(0,3):[];
+  return '<p><b>No quick answer fits “'+esc(q)+'” yet.</b> We would rather not guess.</p>'+
+    (res.length?'<p class="note">'+(res.partial?'Notes that match some of your words:':'Closest notes:')+'</p><ul class="qfbl">'+res.map(function(d){
+      return '<li><a href="#'+esc(d.id)+'">'+esc(d.title)+'</a></li>'}).join('')+'</ul>':'<p class="note">Try fewer or simpler words, or choose one of the four options above.</p>')+
+    '<div class="row"><button type="button" id="quickSearchAll">Search all notes for “'+esc(q.length>40?q.slice(0,40)+'…':q)+'”</button></div>';
+}
+function paint(root){
+  var C=items(),ans=$('#quickAnswer',root),box=$('#quickListBox',root),head=$('#quickListHead',root),ul=$('#quickList',root),
+      more=$('#quickListMore',root),fb=$('#quickFallback',root),st=$('#quickStatus',root);
+  root.querySelectorAll('.qi').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.intent===QS.group))});
+  $('#quickSampleBox',root).hidden=!!(QS.q||QS.sel||QS.group);
+  $('#quickSamples',root).innerHTML=samples(C).map(function(s){return '<button type="button" class="chip" data-sample="'+esc(s)+'">'+esc(s)+'</button>'}).join('');
+  ans.hidden=true;ans.innerHTML='';box.hidden=true;ul.innerHTML='';more.innerHTML='';fb.hidden=true;fb.innerHTML='';
+  var status=QS.status;QS.status='';
+  var list=[],top=null,kicker='',heading='';
+  if(QS.sel){
+    var it=C.byId[QS.sel];
+    if(it){top=it;kicker='Quick answer'}
+    else status='That quick answer is not available here yet. Ask in your own words or choose an option below.';
+  }else if(QS.q){
+    var m=match(QS.q);
+    if(m.length&&m[0].strong&&!QS.hideTop){top=m[0].item;kicker='Best match for your question';m=m.slice(1)}
+    list=m.map(function(x){return x.item});
+    heading=top?'Other close questions':'Did you mean one of these?';
+    if(!top&&!list.length){fb.innerHTML=fallback(QS.q);fb.hidden=false;status=status||'No close quick answer. Showing other ways to search.'}
+    else status=status||(top?'Best match: '+top.question:list.length+(list.length===1?' question matches.':' questions match.'));
+  }else if(QS.group){
+    list=C.list.filter(function(x){return x.group===QS.group});
+    heading=GL[QS.group][1]+': pick a question';
+    status=status||list.length+' questions about '+GL[QS.group][1].toLowerCase()+'.';
+  }else{
+    list=popular(C);heading='Common questions';
+    if(!C.list.length)status=status||'Quick answers are not loaded. Use the four choices above or the search box at the top.';
+  }
+  if(top){ans.innerHTML=card(top,kicker);ans.hidden=false;annotate(ans)}
+  if(list.length&&!QS.sel){
+    var lim=QS.all?list.length:Math.min(list.length,QS.q?4:FEW);
+    head.textContent=heading;
+    ul.innerHTML=list.slice(0,lim).map(itemBtn).join('');
+    if(list.length>FEW)more.innerHTML='<button type="button" id="quickMore" aria-expanded="'+QS.all+'">'+(QS.all?'Show fewer questions':'Show all '+list.length+' questions')+'</button>';
+    if(QS.group)more.innerHTML+='<a href="'+GL[QS.group][3]+'">'+esc(GL[QS.group][4])+' →</a>';
+    if(QS.q&&!top)more.innerHTML+='<button type="button" id="quickSearchAll">Not these? Search all notes</button>';
+    box.hidden=false;
+  }else if(QS.group&&!QS.sel){
+    head.textContent=GL[QS.group][1];
+    more.innerHTML='<a class="qbtn" href="'+GL[QS.group][3]+'">'+esc(GL[QS.group][4])+' →</a>';
+    box.hidden=false;
+  }
+  st.textContent=status;
+}
+function setHash(h){if(location.hash!==h)location.hash=h;else window.dispatchEvent(new HashChangeEvent('hashchange'))}
+function bind(root,opts){
+  opts=opts||{};
+  if(opts.esc)esc=opts.esc;
+  if(opts.annotate)annotate=opts.annotate;
+  QS.sel=opts.sel||'';
+  if(QS.sel)QS.focus='title';
+  var input=$('#quickQuery',root);
+  input.value=QS.q;
+  paint(root);
+  if(root.dataset.qbound)return;
+  root.dataset.qbound='1';
+  var timer=null;
+  root.addEventListener('input',function(ev){
+    if(ev.target.id!=='quickQuery')return;
+    clearTimeout(timer);
+    timer=setTimeout(function(){
+      QS.q=ev.target.value.trim();QS.hideTop=false;QS.all=false;
+      if(QS.q)QS.group='';
+      if(QS.sel){QS.sel='';if(/^#q-/.test(location.hash))history.replaceState(null,'','#start')}
+      paint(root);
+    },120);
+  });
+  root.addEventListener('submit',function(ev){
+    if(ev.target.id!=='quickForm')return;
+    ev.preventDefault();clearTimeout(timer);
+    var v=$('#quickQuery',root).value.trim();QS.q=v;QS.hideTop=false;
+    if(!v){$('#quickQuery',root).focus();return}
+    var m=match(v);
+    if(m.length&&m[0].strong){setHash('#'+m[0].item.id);return}
+    QS.sel='';paint(root);
+    var f=$('#quickList .qitem',root)||$('#quickFallback a,#quickSearchAll',root);
+    if(f)f.focus();
+  });
+  root.addEventListener('keydown',function(ev){
+    if(ev.key==='Escape'&&ev.target.id==='quickQuery'){ev.preventDefault();reset(root,false)}
+  });
+  root.addEventListener('click',function(ev){
+    var t=ev.target.closest('button');
+    if(!t||!$('.qhome',root)||!$('.qhome',root).contains(t))return;
+    var d=t.dataset;
+    if(d.sample){QS.q=d.sample;QS.group='';QS.sel='';QS.hideTop=false;QS.all=false;$('#quickQuery',root).value=d.sample;paint(root);
+      var c=$('#quickTitle',root)||$('#quickList .qitem',root)||$('#quickQuery',root);c.focus();return}
+    if(d.intent){
+      var on=QS.group!==d.intent;
+      QS.group=on?d.intent:'';QS.q='';QS.all=false;$('#quickQuery',root).value='';
+      if(on&&!items().list.some(function(x){return x.group===d.intent})){location.hash=GL[d.intent][3];return}
+      if(QS.sel){QS.sel='';QS.focus='';setHash('#start');return}
+      paint(root);return;
+    }
+    if(d.qid){QS.from=d.qid;setHash('#'+d.qid);return}
+    switch(t.id){
+      case 'quickMore':QS.all=!QS.all;paint(root);var mb=$('#quickMore',root);if(mb)mb.focus();break;
+      case 'quickBack':
+        QS.focus='list';QS.hideTop=true;
+        if(QS.sel){QS.sel='';setHash('#start')}else{paint(root);focusAfter(root)}
+        break;
+      case 'quickReset':reset(root,true);break;
+      case 'quickCopy':
+        var id=($('#quickCard',root)||{}).dataset.qid;
+        if(id&&window.copyText)window.copyText(location.href.split('#')[0]+'#'+id,t);break;
+      case 'quickSearchAll':
+        /* Defer until the page-wide click handler has closed the old dropdown. */
+        var g=document.getElementById('q'),v=QS.q;
+        if(g)setTimeout(function(){g.value=v;g.focus();g.dispatchEvent(new Event('input',{bubbles:true}))},0);
+        break;
+    }
+  });
+}
+function reset(root,hash){
+  QS.q='';QS.group='';QS.all=false;QS.hideTop=false;QS.from='';QS.focus='input';
+  var i=$('#quickQuery',root);if(i)i.value='';
+  if(QS.sel||/^#q-/.test(location.hash)){QS.sel='';setHash('#start');return}
+  if(hash&&location.hash&&location.hash!=='#start'){setHash('#start');return}
+  paint(root);focusAfter(root);
+}
+function focusAfter(root){
+  root=root||document.getElementById('v-start');
+  var f=QS.focus;QS.focus='';
+  if(!root||!f)return;
+  var el=null;
+  if(f==='title')el=$('#quickTitle',root);
+  else if(f==='list')el=(QS.from&&root.querySelector('.qitem[data-qid="'+QS.from+'"]'))||$('#quickList .qitem',root)||$('#quickQuery',root);
+  else if(f==='input')el=$('#quickQuery',root);
+  if(el){el.focus({preventScroll:f!=='title'});if(f==='title')el.scrollIntoView({block:'start'})}
+}
+
+B.quick={groups:GROUPS,items:function(){return items().list},match:match,natural:natural,tokens:toks,home:home,bind:bind,afterShow:function(){focusAfter()}};
 })(BOOK);
 
 /* ---- assets/app.js ---- */
@@ -7947,17 +8544,19 @@ var CURIOS=[
 ];
 var curioIdx=Math.floor(Math.random()*CURIOS.length);
 
-function renderStart(){
-  var root=$('#v-start'),tot=B.entries.length,kn=S.known.size;
+var moreOpen=false;
+function renderStart(qid){
+  var root=$('#v-start'),tot=B.entries.length,kn=S.known.size,Qk=B.quick;
   var pr=B.parts.map(function(p){
     var all=B.entries.filter(function(e){return e.part===p.id}),k=all.filter(function(e){return S.known.has(e.id)}).length;
     return '<div><div class="row" style="justify-content:space-between"><a href="#library" data-gopart="'+p.id+'">'+esc(p.name)+'</a><span class="note">'+k+' of '+all.length+'</span></div><div class="bar2"><i style="width:'+(all.length?Math.round(100*k/all.length):0)+'%"></i></div></div>';
   }).join('');
-  root.innerHTML=
+  /* The calm question-first home comes first; the earlier home lives under More resources. */
+  root.innerHTML=(Qk?Qk.home()+'<details class="fold qmore" id="moreResources"'+(moreOpen?' open':'')+'><summary>More resources: guides, glossary, learning path and progress</summary><div class="foldb">':'')+
    B.home(esc)+
    '<div class="row"><button id="goSearch">Search all notes</button><a href="#l-report-hunter">Build a report</a> · <a href="#l-cf-picker">Choose a calculated field</a> · <a href="#l-error-decoder">Decode an error</a></div>'+
    '<div class="card curio" id="curioBox"></div>'+
-   '<details class="fold" open><summary>New to IT or computers? 4 everyday ideas (1-minute read)</summary><div class="foldb">'+
+   '<details class="fold"><summary>New to IT or computers? 4 everyday ideas (1-minute read)</summary><div class="foldb">'+
     '<div class="grid2">'+
      '<div class="card"><h3>A · Laptop, Browser &amp; Cloud</h3><p style="margin-top:6px">You open Chrome/Edge and log in to Workday—just like online banking. Workday runs in the <b>Cloud</b> (big locked computers owned by Workday).</p></div>'+
      '<div class="card"><h3>B · Files, Folders &amp; Databases</h3><p style="margin-top:6px">A <b>File</b> is one digital sheet (like a CSV). A <b>Database</b> (Workday) is a giant filing room where Priya (E1001) has linked index cards for her job, manager, and pay.</p></div>'+
@@ -7989,7 +8588,9 @@ function renderStart(){
      [[tot,'bite-sized notes (search, don\'t memorize!)'],[B.anims.length,'step-by-step animations'],[B.playbooks.length,'calm fix-it playbooks'],[B.quiz.length,'quick self-check quiz questions']].map(function(s){return '<div class="card stat"><b>'+s[0]+'</b><span class="muted">'+s[1]+'</span></div>'}).join('')+'</div>'+
     '<div class="bar2"><i style="width:'+Math.round(100*kn/Math.max(1,tot))+'%"></i></div><div class="grid2">'+pr+'</div>'+
     '<div class="row"><button id="cpProg">Copy my progress</button></div>'+
-   '</div></details>';
+   '</div></details>'+(Qk?'</div></details>':'');
+  var mr=$('#moreResources',root);
+  if(mr)mr.addEventListener('toggle',function(){moreOpen=mr.open});
 
   function paintCurio(){
     var c=CURIOS[curioIdx%CURIOS.length],box=$('#curioBox',root);
@@ -8010,6 +8611,7 @@ function renderStart(){
     lines.push('Job map self-rating: '+Math.round(100*s/Math.max(1,3*n))+'%');
     copy(lines.join('\n'),ev.target);
   };
+  if(Qk)Qk.bind(root,{esc:esc,sel:qid||'',annotate:annotateDOM});
 }
 
 /* ---------- library ---------- */
@@ -8309,17 +8911,30 @@ function renderQuiz(){
 /* ---------- search box ---------- */
 var qEl=$('#q'),sr=$('#sr'),timer=null;
 var LBL={report:'Report build guides',field:'Field paths',guide:'Guides',term:'Glossary',pb:'Playbooks',phrase:'Meeting phrases',tpl:'Templates and checklists',anim:'Animations',lab:'Labs',jd:'Job map'};
+/* Quick answers rank first only for a natural question with a confident match.
+   An exact title or a matching report plan keeps its existing first place. */
+function quickGroup(q,res){
+  var qm=B.quick?B.quick.match(q).slice(0,3):[];
+  if(!qm.length)return {html:'',first:false};
+  var top=res[0],keep=top&&(top.tl===q.toLowerCase()||(top.type==='report'&&B.matchReport(top.ref,q)));
+  return {first:B.quick.natural(q)&&qm[0].strong&&!keep,
+    html:'<div class="g">Quick answers ('+qm.length+')</div>'+qm.map(function(m){
+      return '<a class="qa" href="#'+esc(m.item.id)+'"><span class="t">'+esc(m.item.question)+'</span><span class="s">'+esc(m.item.answer.slice(0,100))+'</span></a>';
+    }).join('')};
+}
 function dropdown(q){
-  var res=B.search(q);
-  if(!res.length){sr.innerHTML='<div class="none">No match. Try a shorter word.</div>';sr.hidden=false;return}
+  var res=B.search(q),qg=quickGroup(q,res);
+  if(!res.length&&!qg.html){sr.innerHTML='<div class="none">No match. Try a shorter word.</div>';sr.hidden=false;return}
   var g={};res.forEach(function(d){(g[d.type]=g[d.type]||[]).push(d)});
-  var h=res.partial?'<div class="none">No exact match. Showing results for some of your words.</div>':'';
+  var h=qg.first?qg.html:'';
+  if(res.partial)h+='<div class="none">No exact match. Showing results for some of your words.</div>';
   Object.keys(g).forEach(function(k){
     if(!g[k])return;
     h+='<div class="g">'+LBL[k]+' ('+g[k].length+')</div>'+g[k].slice(0,5).map(function(d){
       return '<a class="r" href="#'+d.id+'"><span class="t">'+esc(d.title.length>70?d.title.slice(0,70)+'...':d.title)+'</span><span class="s">'+esc((d.sn||'').slice(0,100))+'</span></a>';
     }).join('');
   });
+  if(!qg.first)h+=qg.html;
   if(g.term&&g.term.length>5)h+='<button type="button" class="all" data-all="1">See all '+g.term.length+' terms in the glossary</button>';
   sr.innerHTML=h;sr.hidden=false;sr.scrollTop=0;
 }
@@ -8335,22 +8950,22 @@ qEl.addEventListener('keydown',function(ev){
   if(ev.key==='Escape'){clearTimeout(timer);qEl.value='';sr.hidden=true;if(cur==='library'){S.q='';libUpdate()}qEl.blur()}
   else if(ev.key==='Enter'){
     var v=qEl.value.trim();if(!v)return;
-    clearTimeout(timer);dropdown(v);var first=$('a.r',sr);
+    clearTimeout(timer);dropdown(v);var first=$('a.r,a.qa',sr);
     if(first){first.click()}
     else{S.part='';S.q=v;location.hash='#library';if(cur==='library')libUpdate()}
-  }else if(ev.key==='ArrowDown'&&!sr.hidden){var f=$('a.r',sr);if(f){ev.preventDefault();f.focus()}}
+  }else if(ev.key==='ArrowDown'&&!sr.hidden){var f=$('a.r,a.qa',sr);if(f){ev.preventDefault();f.focus()}}
 });
 sr.addEventListener('click',function(ev){
   var b=ev.target.closest('[data-all]');
   if(b){S.part='';S.lv=0;S.kd='';S.hide=false;S.q=qEl.value.trim();sr.hidden=true;location.hash='#library';if(cur==='library')libUpdate();return}
-  var link=ev.target.closest('a.r');
+  var link=ev.target.closest('a.r,a.qa');
   if(link){
     sr.hidden=true;
     if(link.hash===location.hash){ev.preventDefault();route()}
   }
 });
 sr.addEventListener('keydown',function(ev){
-  var a=$$('a.r',sr),i=a.indexOf(document.activeElement);
+  var a=$$('a.r,a.qa',sr),i=a.indexOf(document.activeElement);
   if(ev.key==='ArrowDown'&&i<a.length-1){ev.preventDefault();a[i+1].focus()}
   else if(ev.key==='ArrowUp'){ev.preventDefault();if(i>0)a[i-1].focus();else qEl.focus()}
   else if(ev.key==='Escape'){sr.hidden=true;qEl.focus()}
@@ -8385,7 +9000,7 @@ function show(tab,focus){
     renderLibrary();
   }else if(tab==='reports'){B.showReports(focus,esc);focus=null}
   else if(tab==='fields'){B.showFields(esc)}
-  else if(tab==='start'){renderStart()}
+  else if(tab==='start'){renderStart(focus);focus=null}
   else if(tab!=='guides'&&!rendered[tab]){R[tab]();rendered[tab]=1}
   if(tab==='guides'){
     var step=$('#v-guides [aria-current="step"]');
@@ -8406,6 +9021,7 @@ function show(tab,focus){
       el.classList.add('flash');setTimeout(function(){el.classList.remove('flash')},2200);
     }
   }else window.scrollTo(0,0);
+  if(tab==='start'&&B.quick)B.quick.afterShow();
 }
 function route(){
   var h=(location.hash||'#start').slice(1)||'start',tab='start',focus=null;
@@ -8420,6 +9036,7 @@ function route(){
     var isT=/^m-t-/.test(h),isC=/^m-c-/.test(h);M.sub=isT?'templates':isC?'checks':'phrases';M.theme='';rendered.meetings=0}
   else if(/^l-/.test(h)){tab='labs';focus=h}
   else if(/^j-/.test(h)){tab='jobmap';focus=h}
+  else if(/^q-/.test(h)){tab='start';focus=h}
   show(tab,focus);
 }
 $('.skip').onclick=function(ev){
