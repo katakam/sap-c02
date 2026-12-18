@@ -7,7 +7,7 @@ Live site: `https://katakam.github.io/sap-c02/workday-integration-book/`
 ## Core Principles
 1. **Plain English First:** Short sentences, everyday analogies, and consistent dummy data (`E1001`, `Priya`). Never introduce a Workday term or acronym without explaining what it means, why it matters, and what a beginner should check or ask.
 2. **Match Existing Architecture:** The site is pure HTML, CSS, and vanilla JavaScript with `.nojekyll` enabled. Modular content lives in `content/*.js` (`parts.js`, `t-*.js`, `anims-1.js`–`anims-7.js`, `basics.js`, `comms.js`, `consultant.js`, `jd-quiz.js`, `refresh.js`, `support.js`). Never introduce npm/React/heavy frameworks. Always inspect existing files before editing so every new object matches the exact schema, ID format, tags (`origin`, `level`), and `See also` cross-references.
-3. **Ground Deep Workday Facts in Local KB:** Before writing or updating technical Workday content (Object Transporter, Calculated Fields, EIBs, Core Connectors, Security, HCM, Absence, Talent), query the local knowledge base in `kb/docs/` using:
+3. **Ground Deep Workday Facts in Local KB:** Before writing or updating technical Workday content (Object Transporter, Calculated Fields, EIBs, Core Connectors, Workday Studio, Workday Orchestrate, Prism Analytics, Reporting, Security, HCM, Absence, Talent, Control-M/SFTP, and Interview Q&A guides), query the local knowledge base in `kb/docs/` using:
    ```bash
    .venv/bin/python .agent/skills/workday-integration-book-author/scripts/search_kb.py "<query>"
    ```
@@ -26,6 +26,7 @@ Live site: `https://katakam.github.io/sap-c02/workday-integration-book/`
 | Explain a word or file | `#library` and `#g-it` | Show one example and ask what the reader sees. |
 | Find a worker, field, approval or permission | `#g-foundations` | Which record, account and effective date? |
 | Find which object holds a value | `#fields` and `content/field-paths.js` | Confirm each link, the list step, and the intended row. |
+| Trace links from a starting business object | `#objects` and `#o-…` (`#o-staffing-jobs`, `#o-case-jobs`, `#o-history-jobs`, `#o-payment-history`) | Check directed `from` → `via` → `to` links, conditional status, `one`/`many`/`unknown` cardinality and row counts. Never invent reverse links; preserve sources. |
 | Build a specific report | `#reports` and the matching `#r-…` plan | Compare row definitions before recommending a field or filter. |
 | Build a report or calculated field | `#g-reports` | What should one row represent? Is the answer one value or a list? |
 | Configure a feed or rotate a key | `#g-delivery` | Confirm direction, test environment, recipient and recovery plan. |
@@ -35,4 +36,4 @@ Use the [research skill](.agent/skills/workday-kb-researcher/SKILL.md) for evide
 
 Cite the exact public lesson link and heading. For Workday behavior, also give the verified guide, edition, page or slide and section. Separate tenant-specific assumptions from documented behavior. If the local guide is missing, say which detail remains unverified. Never invent a page.
 
-After building, run `uv run --no-project --with playwright python verify.py` with Chromium installed. Inspect staged paths for confidential files. Never edit generated bundles directly.
+After building, run `uv run --no-project --with playwright python verify.py` and `uv run --no-project --with playwright python verify_objects.py` with Chromium installed. Inspect staged paths for confidential files. Never edit generated bundles directly.

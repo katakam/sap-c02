@@ -406,3 +406,79 @@ details.qmore[open]{max-width:none}
   .qitem{flex-direction:column;align-items:flex-start}
   .qitem .b{max-width:100%}
 }
+
+/* Object map (#v-objects). Mobile first; every rule is scoped to the view. */
+#v-objects .om{display:flex;flex-direction:column;gap:16px;max-width:52rem;margin:0 auto}
+#v-objects .om-lead{color:var(--muted);font-size:18px;margin-top:6px}
+#v-objects h2{font-size:clamp(20px,3.6vw,24px);margin-bottom:8px}
+#v-objects h3{margin:12px 0 6px}
+#v-objects .om-case{border:2px solid var(--accent);border-radius:14px;display:flex;flex-direction:column;gap:12px;scroll-margin-top:150px}
+#v-objects .om-case h2{margin:0}
+#v-objects .om-case h2:focus{outline:none}
+#v-objects .om-case h2:focus-visible{outline:3px solid var(--accent);outline-offset:4px;border-radius:4px}
+#v-objects .om-back{font-size:15px}
+#v-objects .om-kick{font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
+#v-objects .om-kick-cond{color:var(--amber)}
+#v-objects .om-answer{font-size:18px;line-height:1.6}
+#v-objects .om-goal{font-weight:700}
+#v-objects .om-goal span{font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-right:6px}
+#v-objects .om-go{display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border-radius:10px;background:var(--accent);color:var(--on-accent);font-weight:700;text-decoration:none;max-width:100%}
+#v-objects .om-go:hover{filter:brightness(1.08)}
+#v-objects details.om-more{border:1px solid var(--line);border-radius:10px}
+#v-objects details.om-more>summary{padding:12px 14px;font-weight:700;color:var(--accent)}
+#v-objects details.om-more>:not(summary){margin:0 14px 14px}
+#v-objects .om-steps{padding-left:24px;display:grid;gap:6px}
+#v-objects .om-steps li::marker{color:var(--accent);font-weight:700}
+#v-objects .om-check{border-left:4px solid var(--accent);background:var(--accent-soft);padding:10px 14px;border-radius:8px}
+#v-objects .om-check-cond{border-left-color:var(--amber);background:var(--amber-bg)}
+#v-objects .om-actions{border-top:1px solid var(--line);padding-top:12px}
+#v-objects .om-route{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:22px}
+#v-objects .om-route li{position:relative;background:var(--accent-soft);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;min-width:0;overflow-wrap:anywhere}
+#v-objects .om-route li.om-field{background:var(--amber-bg)}
+#v-objects .om-route li+li::before{content:"\2193";position:absolute;top:-21px;left:18px;color:var(--muted);font-weight:700}
+#v-objects .om-via{font-size:13px;color:var(--muted);font-family:var(--f-mono)}
+#v-objects .om-tags{display:flex;gap:6px;flex-wrap:wrap}
+#v-objects .om-tags:empty{display:none}
+#v-objects .om-b{font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--ink);white-space:nowrap}
+#v-objects .om-start{color:var(--muted)}
+#v-objects .om-one{border-color:var(--accent);color:var(--accent)}
+#v-objects .om-many{border-color:var(--indigo);color:var(--indigo)}
+#v-objects .om-cond{border-color:var(--amber);color:var(--amber);background:var(--amber-bg)}
+#v-objects .om-ok{border-color:var(--accent);background:var(--accent-soft)}
+#v-objects .om-val{color:var(--amber);border-color:var(--amber)}
+#v-objects .om-feat ul,#v-objects ul.om-list{list-style:none;margin:0;padding:0;display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+#v-objects .om-feat a,#v-objects a.om-item{display:flex;flex-direction:column;gap:2px;padding:12px 14px;min-height:56px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);text-decoration:none}
+#v-objects .om-feat a:hover,#v-objects a.om-item:hover{background:var(--accent-soft)}
+#v-objects .om-feat a[aria-current],#v-objects a.om-best{border:2px solid var(--accent)}
+#v-objects .om-feat strong,#v-objects a.om-item strong{font-family:var(--f-display);color:var(--accent)}
+#v-objects .om-from,#v-objects a.om-item>span:last-child{font-size:14px;color:var(--muted)}
+#v-objects a.om-item .om-b{align-self:flex-start}
+#v-objects .om-controls{display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}
+#v-objects .om-controls label{font-weight:700;margin-top:4px}
+#v-objects .om-controls input,#v-objects .om-controls select{width:100%;min-width:0;font:inherit;font-size:17px;min-height:48px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+#v-objects .om-controls input:focus-visible,#v-objects .om-controls select:focus-visible{border-color:var(--accent)}
+#v-objects .om-controls button{justify-self:start;margin-top:6px}
+#v-objects .om-origin[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+#v-objects .om-status{font-size:15px;color:var(--muted)}
+#v-objects .om-status:empty{display:none}
+#v-objects #objectResults{display:flex;flex-direction:column;gap:20px}
+#v-objects .om-path{display:flex;flex-direction:column;gap:8px}
+#v-objects .om-path-cond{border-left:4px solid var(--amber)}
+#v-objects .om-edge{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface);display:flex;flex-direction:column;gap:8px;align-items:flex-start;overflow-wrap:anywhere}
+#v-objects .om-edge>div{display:flex;flex-direction:column;gap:4px}
+#v-objects details:not(.om-more)>summary{padding:4px 0;color:var(--accent);font-size:15px}
+#v-objects .om-showmore{margin-top:8px}
+#v-objects .om-empty{border:1px dashed var(--line);display:flex;flex-direction:column;gap:8px}
+#v-objects .om-empty ol{margin:0;padding-left:22px;display:grid;gap:6px}
+#v-objects [hidden]{display:none!important}
+@media(min-width:640px){
+  #v-objects .om-feat ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #v-objects .om-controls{grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;align-items:end;column-gap:12px}
+  #v-objects .om-controls label[for="objectQuery"]{grid-column:1;grid-row:1}
+  #v-objects .om-controls label[for="objectFrom"]{grid-column:2;grid-row:1}
+  #v-objects .om-controls #objectQuery{grid-column:1;grid-row:2}
+  #v-objects .om-controls #objectFrom{grid-column:2;grid-row:2}
+  #v-objects .om-controls button{grid-column:3;grid-row:2;margin:0;min-height:48px}
+  #v-objects .om-route{flex-direction:row;flex-wrap:wrap;align-items:stretch;gap:10px 26px}
+  #v-objects .om-route li+li::before{content:"\2192";top:50%;left:-19px;transform:translateY(-50%)}
+}

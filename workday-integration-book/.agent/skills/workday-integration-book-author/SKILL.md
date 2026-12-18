@@ -64,7 +64,7 @@ Consult `references/kb-index.md` first to pick the right guide alias for your to
 After making edits:
 1. Run `python3 build.py` and confirm zero errors.
 2. Verify `git status` confirms **no PDF/PPTX files from `kb/docs/`** are untracked or staged for commit.
-3. Run `uv run --no-project --with playwright python verify.py` and check scripts with `node --check` to verify:
+3. Run `uv run --no-project --with playwright python verify.py` and `uv run --no-project --with playwright python verify_objects.py`, and check scripts with `node --check` to verify:
    - Zero JS syntax errors in `content/*.js` and built HTML.
    - Zero duplicate IDs across terms, animations, playbooks, and quiz items.
    - Every `See also` link resolves to an existing term ID.
@@ -75,3 +75,9 @@ After making edits:
 Search `#reports` for the requested outcome and confirm what one row represents. Link the exact plan and the field path. For termination, compare `#r-termination` (event history) and `#r-worker-termination` (latest qualifying event). Distinguish the employment end date, last day worked and pay-through date.
 
 The catalog combines `content/field-paths.js`, `fields-people.js`, `fields-operations.js` and `terminations.js` through `assets/catalog.js`. A field normally maps to the same slug prefixed with `r-`. Use its explicit `reportId` for shared plans. Add detailed overrides in `content/report-examples.js`. Verify the source pages, preserve conditional flags and test search, copy and both links. A connector label or task input alone cannot establish a report field. For tenant-specific questions suggest the local field directory, using only approved metadata.
+
+## Object map
+
+Use `#objects` when the reader starts from a specific business object and needs to follow links to another record, such as `#o-staffing-jobs`, `#o-case-jobs`, `#o-history-jobs`, or `#o-payment-history`. Keep screen or view labels (like Worker History or Payment History) distinct from confirmed report objects.
+
+Object edges and walkthroughs live in `content/objects-staffing.js`, `content/objects-case.js`, and `content/objects-pay.js`, traversed by `assets/object-engine.js` and rendered by `assets/objects.js`. Every edge is a directed `{from, via, to, kind, conditional, check, source}` entry with `kind` set to `one`, `many`, or `unknown` (`unknown` must stay `conditional: true`). Every walkthrough uses a stable `o-` ID with `from`, `path`, `steps`, `check`, `source`, `link`, and boolean `conditional`. Never invent reverse links from a one-way edge, include row-count and cardinality checks, preserve source citations and conditional status, and verify both builds with `verify_objects.py`.

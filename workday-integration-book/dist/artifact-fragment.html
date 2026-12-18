@@ -411,6 +411,82 @@ details.qmore[open]{max-width:none}
   .qitem .b{max-width:100%}
 }
 
+/* Object map (#v-objects). Mobile first; every rule is scoped to the view. */
+#v-objects .om{display:flex;flex-direction:column;gap:16px;max-width:52rem;margin:0 auto}
+#v-objects .om-lead{color:var(--muted);font-size:18px;margin-top:6px}
+#v-objects h2{font-size:clamp(20px,3.6vw,24px);margin-bottom:8px}
+#v-objects h3{margin:12px 0 6px}
+#v-objects .om-case{border:2px solid var(--accent);border-radius:14px;display:flex;flex-direction:column;gap:12px;scroll-margin-top:150px}
+#v-objects .om-case h2{margin:0}
+#v-objects .om-case h2:focus{outline:none}
+#v-objects .om-case h2:focus-visible{outline:3px solid var(--accent);outline-offset:4px;border-radius:4px}
+#v-objects .om-back{font-size:15px}
+#v-objects .om-kick{font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
+#v-objects .om-kick-cond{color:var(--amber)}
+#v-objects .om-answer{font-size:18px;line-height:1.6}
+#v-objects .om-goal{font-weight:700}
+#v-objects .om-goal span{font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-right:6px}
+#v-objects .om-go{display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border-radius:10px;background:var(--accent);color:var(--on-accent);font-weight:700;text-decoration:none;max-width:100%}
+#v-objects .om-go:hover{filter:brightness(1.08)}
+#v-objects details.om-more{border:1px solid var(--line);border-radius:10px}
+#v-objects details.om-more>summary{padding:12px 14px;font-weight:700;color:var(--accent)}
+#v-objects details.om-more>:not(summary){margin:0 14px 14px}
+#v-objects .om-steps{padding-left:24px;display:grid;gap:6px}
+#v-objects .om-steps li::marker{color:var(--accent);font-weight:700}
+#v-objects .om-check{border-left:4px solid var(--accent);background:var(--accent-soft);padding:10px 14px;border-radius:8px}
+#v-objects .om-check-cond{border-left-color:var(--amber);background:var(--amber-bg)}
+#v-objects .om-actions{border-top:1px solid var(--line);padding-top:12px}
+#v-objects .om-route{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:22px}
+#v-objects .om-route li{position:relative;background:var(--accent-soft);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;min-width:0;overflow-wrap:anywhere}
+#v-objects .om-route li.om-field{background:var(--amber-bg)}
+#v-objects .om-route li+li::before{content:"\2193";position:absolute;top:-21px;left:18px;color:var(--muted);font-weight:700}
+#v-objects .om-via{font-size:13px;color:var(--muted);font-family:var(--f-mono)}
+#v-objects .om-tags{display:flex;gap:6px;flex-wrap:wrap}
+#v-objects .om-tags:empty{display:none}
+#v-objects .om-b{font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--ink);white-space:nowrap}
+#v-objects .om-start{color:var(--muted)}
+#v-objects .om-one{border-color:var(--accent);color:var(--accent)}
+#v-objects .om-many{border-color:var(--indigo);color:var(--indigo)}
+#v-objects .om-cond{border-color:var(--amber);color:var(--amber);background:var(--amber-bg)}
+#v-objects .om-ok{border-color:var(--accent);background:var(--accent-soft)}
+#v-objects .om-val{color:var(--amber);border-color:var(--amber)}
+#v-objects .om-feat ul,#v-objects ul.om-list{list-style:none;margin:0;padding:0;display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+#v-objects .om-feat a,#v-objects a.om-item{display:flex;flex-direction:column;gap:2px;padding:12px 14px;min-height:56px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);text-decoration:none}
+#v-objects .om-feat a:hover,#v-objects a.om-item:hover{background:var(--accent-soft)}
+#v-objects .om-feat a[aria-current],#v-objects a.om-best{border:2px solid var(--accent)}
+#v-objects .om-feat strong,#v-objects a.om-item strong{font-family:var(--f-display);color:var(--accent)}
+#v-objects .om-from,#v-objects a.om-item>span:last-child{font-size:14px;color:var(--muted)}
+#v-objects a.om-item .om-b{align-self:flex-start}
+#v-objects .om-controls{display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}
+#v-objects .om-controls label{font-weight:700;margin-top:4px}
+#v-objects .om-controls input,#v-objects .om-controls select{width:100%;min-width:0;font:inherit;font-size:17px;min-height:48px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+#v-objects .om-controls input:focus-visible,#v-objects .om-controls select:focus-visible{border-color:var(--accent)}
+#v-objects .om-controls button{justify-self:start;margin-top:6px}
+#v-objects .om-origin[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+#v-objects .om-status{font-size:15px;color:var(--muted)}
+#v-objects .om-status:empty{display:none}
+#v-objects #objectResults{display:flex;flex-direction:column;gap:20px}
+#v-objects .om-path{display:flex;flex-direction:column;gap:8px}
+#v-objects .om-path-cond{border-left:4px solid var(--amber)}
+#v-objects .om-edge{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface);display:flex;flex-direction:column;gap:8px;align-items:flex-start;overflow-wrap:anywhere}
+#v-objects .om-edge>div{display:flex;flex-direction:column;gap:4px}
+#v-objects details:not(.om-more)>summary{padding:4px 0;color:var(--accent);font-size:15px}
+#v-objects .om-showmore{margin-top:8px}
+#v-objects .om-empty{border:1px dashed var(--line);display:flex;flex-direction:column;gap:8px}
+#v-objects .om-empty ol{margin:0;padding-left:22px;display:grid;gap:6px}
+#v-objects [hidden]{display:none!important}
+@media(min-width:640px){
+  #v-objects .om-feat ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #v-objects .om-controls{grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;align-items:end;column-gap:12px}
+  #v-objects .om-controls label[for="objectQuery"]{grid-column:1;grid-row:1}
+  #v-objects .om-controls label[for="objectFrom"]{grid-column:2;grid-row:1}
+  #v-objects .om-controls #objectQuery{grid-column:1;grid-row:2}
+  #v-objects .om-controls #objectFrom{grid-column:2;grid-row:2}
+  #v-objects .om-controls button{grid-column:3;grid-row:2;margin:0;min-height:48px}
+  #v-objects .om-route{flex-direction:row;flex-wrap:wrap;align-items:stretch;gap:10px 26px}
+  #v-objects .om-route li+li::before{content:"\2192";top:50%;left:-19px;transform:translateY(-50%)}
+}
+
 </style>
 
 <a class="skip" href="#main">Skip to content</a>
@@ -430,6 +506,7 @@ details.qmore[open]{max-width:none}
   <nav aria-label="Breadcrumb" id="crumb" hidden></nav>
   <section id="v-reports" class="view" hidden></section>
   <section id="v-fields" class="view" hidden></section>
+  <section id="v-objects" class="view" hidden></section>
   <section id="v-guides" class="view" hidden></section>
   <section id="v-start" class="view" hidden></section>
   <section id="v-library" class="view" hidden></section>
@@ -600,6 +677,9 @@ B.buildIndex=function(){
   B.reports.forEach(function(r){
     D.push(mk('report',r,r.title,r.aliases,r.from,[r.row,...r.path,...r.steps,...r.filters,...r.columns.flat()].join(' '),r.from+' · '+r.row,'reports'));
   });
+  (B.objectCases||[]).forEach(function(c){
+    D.push(mk('object',c,c.title,c.aliases||'',c.from||'',[c.goal||'',(c.path||[]).join(' '),(c.steps||[]).join(' '),c.check||''].join(' '),c.from+' · '+(c.path||[]).join(' → '),'objects'));
+  });
   B.docs=D;
 };
 function hasPrefix(arr,t){for(var i=0;i<arr.length;i++){if(arr[i].indexOf(t)===0)return true}return false}
@@ -645,6 +725,19 @@ B.search=function(q,type){
   out.sort(function(a,b){return (b.n-a.n)||(b.s-a.s)||(a.d.title.length-b.d.title.length)});
   var res=out.map(function(r){return r.d});
   res.partial=out.partial;
+  if(!type&&typeof B.objectIntent==='function'){
+    var oc=null;try{oc=B.objectIntent(q)}catch(e){oc=null}
+    if(oc&&oc.id){
+      var doc=B.docs.find(function(x){return x.id===oc.id});
+      var top=res[0],ql=String(q||'').trim().toLowerCase();
+      var keep=top&&(top.tl===ql||(top.id==='r-termination'&&B.intent(q).indexOf('termination')>-1));
+      if(doc&&!keep){
+        res=res.filter(function(x){return x.id!==doc.id});
+        res.unshift(doc);
+        res.partial=false;
+      }
+    }
+  }
   return res;
 };
 })();
@@ -7493,6 +7586,1555 @@ BOOK.makeFieldReport = function(f) {
   B.matchReport=(r,q)=>B.intent(q).every(w=>terms.get(r).some(t=>t.startsWith(w)));
 })(BOOK);
 
+/* ---- content/objects-staffing.js ---- */
+// Staffing, worker history, position, job, supervisory organization and recruiting
+// relationships. Loaded after BOOK.fieldPaths and BOOK.reports.
+// Edge: {from, via, to, kind:'one'|'many'|'unknown', conditional, check, source}.
+// "via" is a candidate field or relationship label. conditional:true means the link
+// is a route to investigate in Business Object Details, not a confirmed field.
+// Worker History is a screen (a view on the worker profile), not a guaranteed
+// report object. Case, payroll and payment relationships live in other files.
+(function(B){
+  const reporting='Reporting and Analytics, June 2024, ';
+  const objects=reporting+'pp. 13–14, Business Objects, Data Sources, and Fields.';
+  const advanced=reporting+'p. 112, Set Up Columns for Advanced Reports.';
+  const history=reporting+'pp. 36–37, Set Up Sort Options for Custom Reports, Job History example.';
+  const calc='Calculated Fields v28, ';
+  const tf=calc+'p. 59, True/False Condition.';
+  const lrv=calc+'p. 98, Lookup Related Value.';
+  const esi=calc+'pp. 100–105, Extract Single Instance and Activity 5.1.';
+  const emi=calc+'pp. 109–110, Extract Multi-Instance and Operation Types.';
+  const hcm='HCM Admin Guide, October 2026, ';
+  const jobs=hcm+'pp. 930–932, Multiple Positions, and p. 997, Job History.';
+  const term=hcm+'pp. 735–737, Terminate Employee, and pp. 754–755, data sources for terminated workers.';
+  const overlap=hcm+'p. 964, Job Overlap Routing Exclusion Rules.';
+  const integrations='Integrations Admin Guide, January 2026, ';
+  const isf='Integration System Fundamentals v30, pp. 26, 38–39, Activities 2.1–2.2, All Positions report.';
+  const vacant=reporting+'pp. 301–302, Positions Vacant example, Companies data source and Columns.';
+  const conn=(page,section)=>integrations+'p. '+page+', '+section+'. Connector output label only. Confirm the report field and its number of values in Business Object Details.';
+  const noLink=' The source does not confirm this link as a report field. Verify it locally.';
+  const ALL='Position and Job - All Staffing Models';
+
+  B.objectEdges=(B.objectEdges||[]).concat([
+    {from:'Staffing Event',via:'Affected worker',to:'Worker',kind:'one',conditional:true,
+      check:'Open Business Object Details for your event object and look in Related Business Objects for the affected worker, not the submitter. Run it for an event about Priya (E1001) that HR or a manager submitted; it must return E1001. On a termination event, the effective date also helps check whether a final payment is expected.',
+      source:term+' '+objects+noLink},
+    {from:'Staffing Event',via:'Initiator or submitted by',to:'Worker',kind:'unknown',conditional:true,
+      check:'Keep this separate from the affected worker. If a manager (E2002) entered Priya’s change, this link should return the manager or an account, never Priya. Do not use it for job details.',
+      source:term+noLink},
+    {from:'Staffing Event',via:'Job or position changed by the event',to:'Job',kind:'unknown',conditional:true,
+      check:'Look for a link from the event to the job it created, changed or ended. For an Add Additional Job event, expect the new extra job only. For a Terminate event, check whether it returns one job or every job that ended.',
+      source:jobs+noLink},
+    {from:'Staffing Event',via:'Position',to:'Position',kind:'unknown',conditional:true,
+      check:'Compare the position on a test hire with Priya’s position ID P-201. A worker with two jobs may have two positions, so confirm which one the event touched.',
+      source:jobs+noLink},
+    {from:'Staffing Event',via:'Termination details',to:'Staffing Event',kind:'one',conditional:true,
+      check:'Termination values such as Primary Reason, Termination Date, Last Day of Work, Pay Through Date and Close Position may sit on the event or one link deeper. Check a completed departure and a rescinded one.',
+      source:term},
+    {from:'Worker',via:'Additional Jobs',to:'Job',kind:'many',conditional:true,
+      check:'Confirm the list in Business Object Details for Worker. Priya has a primary job and two current extra jobs, so expect two items. Check whether the primary job, ended jobs or future jobs appear.',
+      source:jobs+' Verify the list field locally.'},
+    {from:'Worker',via:'Job History',to:'Job History',kind:'many',conditional:true,
+      check:'Job History is documented as a list on Worker with Effective Date, Entry Date, Process and Job Title. Put Process and Effective Date beside each row before sorting or picking one. The related business object behind each row is not named in the source, so confirm its object name in Business Object Details before building calculations on it.',
+      source:history},
+    {from:'Worker',via:'Staffing events list',to:'Staffing Event',kind:'many',conditional:true,
+      check:'Search Related Business Objects on Worker for an accessible list of staffing or business process events. A worker can have hires, job changes and several terminations (Priya left in 2023 and again in 2026), so filter to completed events of the intended type before picking one. If no list appears, use an event-based data source instead.',
+      source:term+' '+esi+' '+objects+noLink},
+    {from:'Worker',via:'Worker History (profile view)',to:'Worker History',kind:'many',conditional:true,
+      check:'Worker History is a screen on the worker profile (Job, then Worker History). Use it to read events for E1001 — such as job changes or a pay rise and its effective date explaining retro pay — then find the matching report list. Do not assume a report object with this name.',
+      source:jobs+' The screen route is taught in #a-functional-nav and is not a report field.'},
+    {from:'Worker History',via:'Each history row (an event)',to:'Staffing Event',kind:'one',conditional:true,
+      check:'Click one row, such as End Additional Job, and compare its effective date, entry date and status with the report row you built.',
+      source:history+' '+jobs},
+    {from:'Worker',via:'Position',to:'Position',kind:'one',conditional:true,
+      check:'The Position column on Worker is documented. Compare it with Priya’s primary job (P-201). Check whether a link to the position record is available, and how additional positions appear.',
+      source:reporting+'pp. 198–199, Export Workers Using a Search Report, Columns.'},
+    {from:'Worker',via:'Supervisory Organization',to:'Supervisory Organization',kind:'one',conditional:false,
+      check:'This is the team Priya’s manager oversees. Compare the result with her team on the report date. If she has two jobs in different teams, check which job this column follows.',
+      source:reporting+'pp. 297–298, Create a Report Design with Multiple Data Sets, Columns.'},
+    {from:'Worker',via:'Worker’s Manager',to:'Worker',kind:'one',conditional:true,
+      check:'Check the manager for Priya’s intended job. With two jobs and two managers, agree which job the report describes before trusting a single value.',
+      source:lrv+' '+hcm+'p. 932, Multiple Positions, Security.'},
+    {from:ALL,via:'Worker',to:'Worker',kind:'unknown',conditional:true,
+      check:'Check an occupied seat, a vacant seat and a handover. A vacancy has no worker. During a handover the link might return two people.',
+      source:isf},
+    {from:ALL,via:'Supervisory Organization',to:'Supervisory Organization',kind:'one',conditional:false,
+      check:'Use the team as a filter. Test two positions in different teams and confirm each appears under the expected team.',
+      source:isf},
+    {from:ALL,via:'Job Profile',to:'Job Profile',kind:'one',conditional:false,
+      check:'Follow Job Profile, then read its fields. Two positions can share one profile but must have different position IDs.',
+      source:integrations+'p. 1639, Global Payroll Connect, Job Classifications solution.'},
+    {from:'Job Profile',via:'Job Classifications',to:'Job Classification',kind:'many',conditional:false,
+      check:'If the test profile has two classification codes, expect two values. Ask whether the receiver needs both or one category.',
+      source:integrations+'p. 1639, Global Payroll Connect, Job Classifications solution.'},
+    {from:'Position',via:'Job Profile',to:'Job Profile',kind:'one',conditional:true,
+      check:'The documented example starts from Position and Job - All Staffing Models. Confirm the Position object you are using also exposes Job Profile.',
+      source:integrations+'p. 1639. Verify the Position link locally.'},
+    {from:'Position',via:'Filled By Worker',to:'Worker',kind:'unknown',conditional:true,
+      check:'Compare a vacancy, Priya’s seat P-201 and a handover with overlapping workers. Confirm whether the field returns one person or a list.',
+      source:conn(1134,'Core Connector: Positions, Position Data')},
+    {from:'Position',via:'Job Family',to:'Job Family',kind:'unknown',conditional:true,
+      check:'Check whether the value is a family of similar jobs or a specific profile. Confirm how a position with two families would appear.',
+      source:conn(1134,'Core Connector: Positions, Position Data')},
+    {from:'Job',via:'Position',to:'Position',kind:'one',conditional:true,
+      check:'For each of Priya’s jobs, compare the position ID. Her primary job is P-201. Her extra jobs should show different positions.',
+      source:jobs+noLink},
+    {from:'Job',via:'Supervisory Organization',to:'Supervisory Organization',kind:'one',conditional:true,
+      check:'Priya’s extra job can sit in a different team from her primary job. Read the team from the job record, not from Worker, when describing an extra job.',
+      source:jobs+noLink},
+    {from:'Supervisory Organization',via:'Superior Organization',to:'Supervisory Organization',kind:'one',conditional:true,
+      check:'Trace one team upward on the organization chart. At the top, a missing parent can be correct.',
+      source:conn(1129,'Core Connector: Organization, Organization Data')},
+    {from:'Supervisory Organization',via:'Manager',to:'Worker',kind:'unknown',conditional:true,
+      check:'Compare the team manager with Priya’s own manager. A team can have no manager, or more than one manager assignment.',
+      source:conn(1129,'Core Connector: Organization, Organization Data')},
+    {from:'Job Requisition',via:'Positions Allocated',to:'Position',kind:'many',conditional:true,
+      check:'The documented label may be a count rather than a list of positions. Inspect it on JR-101 before treating it as a link.',
+      source:conn(1104,'Core Connector: Job Requisitions, Job Requisition Data')},
+    {from:'Job Requisition',via:'Primary Location',to:'Location',kind:'one',conditional:true,
+      check:'Test a request with two sites. The main site should appear here. Other sites should appear in Additional Location.',
+      source:conn(1104,'Core Connector: Job Requisitions, Job Requisition Data')},
+    {from:'Job Requisition',via:'Additional Location',to:'Location',kind:'many',conditional:true,
+      check:'Expect one value per extra site and check that the primary site is not repeated.',
+      source:conn(1104,'Core Connector: Job Requisitions, Job Requisition Data')},
+    {from:'Candidate',via:'Job applications',to:'Job Application',kind:'many',conditional:true,
+      check:'One person can apply for two jobs. Check whether Candidate exposes a list of applications before joining recruiting data to a worker.',
+      source:hcm+'pp. 332–333, Duplicate Management Framework Report Fields for Recruiting.'+noLink},
+    {from:'Candidate',via:'Duplicates for Candidate',to:'Candidate',kind:'many',conditional:false,
+      check:'Treat each result as a possible match for the recruiting team to review. A similar name alone does not prove a duplicate.',
+      source:hcm+'pp. 332–333, Duplicate Management Framework Report Fields for Recruiting.'}
+  ]);
+
+  B.objectCases=(B.objectCases||[]).concat([
+    {id:'o-staffing-jobs',title:'Additional jobs for the worker on a staffing event',from:'Staffing Event',
+      aliases:'workers additional jobs staffing event extra job second job other jobs multiple jobs concurrent jobs event worker additional job secondary position job change hire transfer',
+      goal:'Additional jobs',
+      path:['Staffing Event','Worker','Additional Jobs','Job'],conditional:true,
+      steps:[
+        'Agree what one row means. Here it is one staffing event, such as a job change. Priya (E1001) has a primary job, Data Analyst, plus two extra jobs. If she had three events this year she appears on three rows. Never count workers from this report.',
+        'Agree which date matters. Current means the extra jobs she holds on the report date. As of the event means the jobs she held on the event’s effective date. These can differ, so ask the owner before building.',
+        'BO check. In Data Sources, search for staffing event sources. Open the one you plan to use and note its primary business object (BO), the record type each row starts from. Confirm it holds events, not workers.',
+        'RBO check, first hop. Run Business Object Details for that BO. On Fields, note the event type, status and effective date. On Related Business Objects (RBO), find the worker the event is about. Write down whether it returns one instance or many. Ignore initiator or submitter links.',
+        'RBO check, second hop. Run Business Object Details for Worker. Find a jobs list such as Additional Jobs and note its related object and that it is multi-instance. If you find no such list, stop and switch to a Worker report.',
+        'On Priya’s worker record use Related Actions, Reporting, Report Fields and Values. Confirm the list shows her two extra jobs and not her primary job.',
+        'TF on the job object. Create a True/False Condition, for example CF Job Active On Report Date, using the job’s start and end dates. Field names vary, so pick the real ones. Test an ended job and a future job.',
+        'EMI on Worker. Create Extract Multi-Instance with Subset. Source is the Additional Jobs list. Condition is CF Job Active On Report Date. Name it CF Active Additional Jobs. This keeps every current extra job and drops ended ones.',
+        'Optional ESI on Worker if one job is wanted, for example the newest extra job. Use Extract Single Instance on the same list with the same condition, sort by job start date newest first and take the first. Agree a tie rule first.',
+        'LRV on the event. Create Lookup Related Value on the event object. Lookup is the affected worker link. Return is CF Active Additional Jobs or the ESI result. If LRV will not return a list, add the worker link in Columns and pick the EMI field there instead.',
+        'Build the report. Search Create Custom Report, choose Advanced and your verified event source. In Columns add event ID, Effective Date, event type and status. Use the Business Object column to pick the affected worker and add Employee ID and Name. Then add the jobs field from the LRV or the worker link.',
+        'Filters. Keep completed events only. Exclude rescinded and canceled events. Limit the effective date to the agreed window. While testing, add Employee ID equals E1001.',
+        'As of the event. The jobs list is normally read as of the report date, not the event date. If you need history, test whether your tenant offers a date-based lookup function. That function is not verified in the public sources here.',
+        'Test 0, 1 and 2. A worker with no extra job shows a blank, not a dropped row. One extra job shows one value. Priya with two extra jobs shows both values. A job that ended last month must not appear. The primary job must never appear.'
+      ],
+      check:'Run for Priya’s three test events. Expect three rows, each with the same two current extra jobs. Then filter for one event type and confirm the row count drops without changing the job list.',
+      source:objects+' '+advanced+' '+tf+' '+emi+' '+esi+' '+lrv+' '+jobs+' The event-to-worker link is not confirmed by these sources.',
+      link:'#r-additional-jobs'},
+
+    {id:'o-worker-jobs',title:'Additional jobs for each worker',from:'Worker',
+      aliases:'worker additional jobs second job other jobs multiple jobs concurrent positions extra assignments list workers with more than one job',
+      goal:'Additional jobs',
+      path:['Worker','Additional Jobs','Job'],conditional:true,
+      steps:[
+        'Agree what one row means. Option A is one row per worker with extra jobs joined in one cell. Option B is one row per worker per extra job. Start with A.',
+        'BO check. Choose a data source whose primary business object is Worker and that includes the workers you need, for example active and terminated if past jobs matter.',
+        'RBO check. In Business Object Details for Worker, find the Additional Jobs list. Note that it is multi-instance and note its related object.',
+        'Compare with Priya’s profile. Open Job, then Job Details. Her primary job is Data Analyst. Her extra jobs are Training Coordinator and Mentor Coordinator.',
+        'TF on the job object for active on the report date, using the real start and end date fields.',
+        'EMI on Worker with Subset, source Additional Jobs, condition the TF. Name it CF Active Additional Jobs.',
+        'Create Custom Report, Advanced, Worker source. In Columns add Employee ID, Name, Job Title for the primary job, then CF Active Additional Jobs.',
+        'Test 0, 1 and 2. Expect blank, one value and two values. Check that a worker with two extra jobs still appears once in Option A.'
+      ],
+      check:'Priya returns one row with two extra jobs. Her primary job title appears only in the primary column.',
+      source:objects+' '+advanced+' '+tf+' '+emi+' '+jobs,
+      link:'#r-additional-jobs'},
+
+    {id:'o-history-jobs',title:'Additional jobs added or ended, from Worker History',from:'Worker History',
+      aliases:'worker history add additional job end additional job job history past jobs ended jobs historical extra jobs timeline',
+      goal:'Additional jobs',
+      path:['Worker History','Staffing Event','Job'],conditional:true,
+      steps:[
+        'Remember that Worker History is a screen on the worker profile, not a report object. Use it to see the truth for one person, then find the matching report list.',
+        'Open Priya (E1001), then Job, then Worker History. Note each Add Additional Job and End Additional Job row with its effective date and entry date.',
+        'Click one event. Check the status. Ignore rescinded events. Record the reason for an ended job.',
+        'In a report, the closest documented list is Job History on Worker, with Effective Date, Entry Date, Process and Job Title. Inspect its related object in Business Object Details.',
+        'To list ended extra jobs, build a TF on the history item: Process is End Additional Job and status is completed. Then use EMI on Worker with Subset to keep only those.',
+        'For the latest ended extra job, use ESI on Worker with the same condition, sort by Effective Date newest first, take the first. Then LRV reads its date and reason.',
+        'Compare each report row with the Worker History screen for the same person and the same dates.'
+      ],
+      check:'Priya added Training Coordinator in March and ended it in September. Expect one ended job dated September. Her status stays Active.',
+      source:history+' '+jobs+' '+emi+' '+esi+' '+lrv+' The Worker History screen route is not a report field.',
+      link:'#r-people-change-process'},
+
+    {id:'o-staffing-termination',title:'Termination details from each staffing event',from:'Staffing Event',
+      aliases:'termination event leaver exit separation termination reason termination date last day of work staffing event',
+      goal:'Termination details',
+      path:['Staffing Event','Termination details'],conditional:true,
+      steps:[
+        'One row is one completed departure. A rehired person can appear twice.',
+        'In Data Sources inspect Terminations and other staffing event sources. Confirm the primary business object.',
+        'In Business Object Details find event type, status and effective date, then the affected worker and termination details.',
+        'Build an Advanced report with event ID, Employee ID, Name, Termination Date, Primary Reason, Last Day of Work and Pay Through Date.',
+        'Filter to the termination process, completed events only, inside the agreed date window. Exclude End Additional Job events.'
+      ],
+      check:'Priya left in 2023, returned in 2024 and left again in 2026. Across both years expect two rows. Limiting to 2026 leaves one.',
+      source:term+' '+objects+' '+advanced,
+      link:'#r-termination'},
+
+    {id:'o-worker-termination',title:'Latest termination for each worker',from:'Worker',
+      aliases:'latest termination per worker most recent leaver rehire previous termination worker exit date',
+      goal:'Latest termination',
+      path:['Worker','Staffing events list','Staffing Event','Termination details'],conditional:true,
+      steps:[
+        'One row is one worker. Choose a source that includes terminated workers.',
+        'Find an accessible list of events on Worker in Business Object Details. If none exists, use the event report instead.',
+        'TF on the event: termination process, completed, not rescinded.',
+        'ESI on Worker: the event list, the TF, sort by termination effective date newest first, first occurrence.',
+        'LRV on Worker: lookup the ESI result, return Termination Date. Add a second LRV for Primary Reason.'
+      ],
+      check:'Priya returns one row dated 31 Dec 2026, even though she has an earlier departure in 2023.',
+      source:term+' '+esi+' '+lrv,
+      link:'#r-worker-termination'},
+
+    {id:'o-ended-vs-terminated',title:'Ended additional job versus full termination',from:'Staffing Event',
+      aliases:'end additional job terminate difference ended job still active worker status terminated jobs feed',
+      goal:'Separate ended jobs from departures',
+      path:['Staffing Event','Worker'],conditional:true,
+      steps:[
+        'Ask the owner which case they mean. A, only an extra job ended and the worker stays. B, the worker left. C, both.',
+        'Filter by event type, not by worker status. An ended extra job leaves Priya Active.',
+        'Check the business process definition for Terminate in your tenant to see whether it ends extra jobs as a subprocess. That would create extra event rows.',
+        'Add event type as a column so each row explains itself.',
+        'Test: Priya ends Training Coordinator (A), then a test worker E1003 leaves completely (B). Expect one row for each case.'
+      ],
+      check:'Filtering Worker Status equals Terminated must not be used to find ended extra jobs. Priya’s ended job appears even though she is Active.',
+      source:jobs+' '+term,
+      link:'#r-termination'},
+
+    {id:'o-latest-promotion',title:'Latest promotion date from job history',from:'Worker',
+      aliases:'last promotion date job change history previous title promotion effective date',
+      goal:'Latest promotion',
+      path:['Worker','Job History','Effective Date'],conditional:true,
+      steps:[
+        'Add Job History Process and Effective Date on a Worker report for Priya to see every change.',
+        'In Business Object Details for Worker, confirm the related business object behind Job History — the guide documents the list columns, not the target object name.',
+        'TF on that history item object: Process is the promotion process used in your tenant.',
+        'ESI on Worker: Job History, the TF, sort by Effective Date newest first, first occurrence.',
+        'LRV on Worker: return Effective Date and Job Title from the ESI result.',
+        'Compare Entry Date with Effective Date. A June promotion may be entered in May.'
+      ],
+      check:'Priya was promoted from Analyst to Senior Analyst on 1 June 2026 and transferred later. Expect 1 June, not the transfer date. Confirm the Job History related object and promotion process label in your tenant.',
+      source:history+' '+esi+' '+lrv+' The related business object behind Job History is not named in these sources; confirm it in Business Object Details.',
+      link:'#r-people-change-effective'},
+
+    {id:'o-asof-team',title:'Team and job as of a past date versus today',from:'Worker',
+      aliases:'as of date effective date historical team past supervisory organization job on date point in time',
+      goal:'Job and team on a chosen date',
+      path:['Worker','Supervisory Organization'],conditional:false,
+      steps:[
+        'Agree the date. The report effective date controls which version of a dated value you see.',
+        'Build an Advanced Worker report with Employee ID, Job Title and Supervisory Organization.',
+        'Run it as of today, then as of a date before Priya moved from Sales to Support.',
+        'If the request needs both dates in one row, ask whether two runs are acceptable before adding calculations.'
+      ],
+      check:'As of today Priya shows Support. As of last year she shows Sales. If both runs show Support, check the effective date prompt.',
+      source:reporting+'pp. 297–298, Columns. '+objects,
+      link:'#g-foundations-2'},
+
+    {id:'o-position-holder',title:'Who holds a position, and vacancies',from:ALL,
+      aliases:'position holder incumbent vacancy vacant position filled by worker seat occupied open positions',
+      goal:'Position holder or vacancy',
+      path:[ALL,'Worker'],conditional:true,
+      steps:[
+        'One row is one position. Use the All Positions style source.',
+        'Add Position ID, Position Text, Supervisory Organization and Available for Hire.',
+        'Use the Business Object column to add the worker’s Location and Worker Type.',
+        'Test a vacancy, Priya’s P-201 and a handover. A vacancy shows a blank worker. A handover may show two workers.'
+      ],
+      check:'P-201 shows Priya. A vacant seat keeps its ID with no worker. Position counts and people counts can differ.',
+      source:isf+' '+vacant,
+      link:'#r-people-post-id'},
+
+    {id:'o-position-profile',title:'Job profile and classifications for a position',from:ALL,
+      aliases:'position job profile job classification job family job code',
+      goal:'Job profile details',
+      path:[ALL,'Job Profile','Job Classifications'],conditional:false,
+      steps:[
+        'Start from Position and Job - All Staffing Models.',
+        'Follow Job Profile, then read Job Classifications.',
+        'If the profile has two codes, decide whether you need both or one category. Use EMI with a TF on category for a subset.'
+      ],
+      check:'P-201 uses profile JP-101 Data Analyst. If JP-101 has two classifications, expect two values for one position.',
+      source:integrations+'p. 1639, Global Payroll Connect, Job Classifications solution. '+emi,
+      link:'#r-job-classifications'},
+
+    {id:'o-extra-job-team',title:'Team and manager for each extra job',from:'Worker',
+      aliases:'additional job supervisory organization extra job manager second job team other job manager',
+      goal:'Team for each additional job',
+      path:['Worker','Additional Jobs','Job','Supervisory Organization'],conditional:true,
+      steps:[
+        'Worker Supervisory Organization normally describes one job. An extra job may sit in another team.',
+        'Use Option B, one row per extra job, or EMI to keep active extra jobs first.',
+        'Through the Additional Jobs list, look for the team on each job record in Business Object Details.',
+        'Compare with the Job Details screen for Priya.'
+      ],
+      check:'Priya’s primary job is in People Operations. Her Training Coordinator job is in Learning. Expect Learning beside that job.',
+      source:jobs+' '+hcm+'p. 932, Multiple Positions, Security. The job-to-team link is not confirmed.',
+      link:'#r-additional-jobs'},
+
+    {id:'o-org-manager',title:'Team manager versus the worker’s manager',from:'Supervisory Organization',
+      aliases:'organization manager team manager superior organization worker manager hierarchy',
+      goal:'Manager of a team',
+      path:['Supervisory Organization','Manager','Worker'],conditional:true,
+      steps:[
+        'Decide whether the request is about the team manager or a specific worker’s manager.',
+        'For the team, inspect Manager and Superior Organization on the organization record.',
+        'For a worker, use Worker’s Manager and confirm which job it follows.'
+      ],
+      check:'People Operations is managed by E2002, so Priya’s manager should also be E2002. If Priya managed a team herself, check in your tenant which manager the worker field returns. Do not assume it.',
+      source:conn(1129,'Core Connector: Organization, Organization Data')+' '+lrv,
+      link:'#r-people-org-manager'},
+
+    {id:'o-requisition-positions',title:'Positions and sites on a job requisition',from:'Job Requisition',
+      aliases:'job requisition positions allocated recruiting request to hire openings location vacancy',
+      goal:'Positions and locations for a hiring request',
+      path:['Job Requisition','Positions Allocated','Position'],conditional:true,
+      steps:[
+        'A requisition is a request to hire. One request can cover several openings.',
+        'Check whether Positions Allocated is a count or a list in your tenant.',
+        'Add Primary Location and Additional Location. Expect a list for the extra sites.',
+        'Compare positions allocated with positions available before and after one seat fills.'
+      ],
+      check:'JR-101 has three openings and two still available.',
+      source:conn(1104,'Core Connector: Job Requisitions, Job Requisition Data'),
+      link:'#r-people-req-allocated'},
+
+    {id:'o-candidate-duplicates',title:'Possible duplicate candidates and applications',from:'Candidate',
+      aliases:'candidate duplicate applicant job application prospect duplicate recruiting',
+      goal:'Possible duplicate candidates',
+      path:['Candidate','Duplicates for Candidate'],conditional:false,
+      steps:[
+        'Add Duplicates Found for Candidate as a quick flag.',
+        'Add Duplicates for Candidate to list possible matches. It is a list.',
+        'Keep application identifiers separate. One person can legitimately apply for two jobs.'
+      ],
+      check:'A fictional candidate with two possible matches shows two values. A recruiter reviews them.',
+      source:hcm+'pp. 332–333, Duplicate Management Framework Report Fields for Recruiting.',
+      link:'#r-people-candidate-duplicates'},
+
+    {id:'o-handover-routing',title:'Position overlap during a handover',from:'Position - Position Management',
+      aliases:'job overlap handover routing exclusion two workers one position approval routing',
+      goal:'Routing during job overlap',
+      path:['Position - Position Management','Is Excluded from Routing'],conditional:false,
+      steps:[
+        'During a handover, two workers can share one position for a short time.',
+        'Add Is Excluded from Routing and compare both workers’ jobs.',
+        'Ask the owner who should receive the next approval task.'
+      ],
+      check:'P-201 has Priya and her successor for one week. Only one should receive approvals.',
+      source:overlap,
+      link:'#r-people-routing'}
+  ]);
+})(BOOK);
+
+/* ---- content/objects-case.js ---- */
+// Case-centred object relationships and walkthroughs.
+// Loaded after BOOK.fieldPaths and BOOK.reports. Every Case link below is a candidate:
+// the public sources teach how links work, but none confirms a Case field name.
+// Shared Worker, Staffing Event, Job History and Payroll Result edges live in objects-staffing.js and objects-pay.js.
+(function(B){
+  const reporting='Reporting and Analytics, June 2024, ';
+  const calc='Calculated Fields v28, ';
+  const hcm='HCM Admin Guide, October 2026, ';
+  const objects=reporting+'pp. 13–14, Business Objects, Data Sources, and Fields.';
+  const noCase=' These sources explain links in general. They do not confirm a Case field or relationship name.';
+  const lrv=calc+'p. 98, Lookup Related Value.';
+  const esi=calc+'pp. 98–105, Lookup Related Value and Extract Single Instance.';
+  const emi=calc+'pp. 112–114, Activity 5.2, Extract Multi-Instance.';
+  const jobs=hcm+'pp. 930–932, Multiple Positions, and p. 997, Job History.';
+  const managerEmail=calc+'pp. 98, 163, Lookup Related Value and manager email example.';
+  const provisioning='Integrations Admin Guide, January 2026, pp. 1056–1057, Set Up Account Provisioning Integration Fields, report field mappings.';
+  const searchColumns=reporting+'pp. 198–199, Export Workers Using a Search Report, Columns.';
+  const termination=hcm+'pp. 735–737, Terminate Employee, and pp. 754–755, data sources for terminated workers.';
+  const jobHistory=reporting+'pp. 36–37, Set Up Sort Options for Custom Reports, Job History example.';
+  const benefits=reporting+'pp. 297–299, Create a Report Design with Multiple Data Sets and Employee Benefit Enrollment Letter, Columns.';
+  const timeOff=hcm+'pp. 2588–2590, Identify Primary Position for Time Off Approval.';
+
+  B.objectEdges=(B.objectEdges||[]).concat([
+    {from:'Case',via:'Subject worker (candidate)',to:'Worker',kind:'one',conditional:true,
+      check:'Open test case C-401 in Business Object Details. Find a single link to the worker the case is about (the subject). It must return Priya (E1001), even when someone else opened the case.',
+      source:objects+noCase},
+    {from:'Case',via:'Opened by or initiator (candidate)',to:'Worker',kind:'one',conditional:true,
+      check:'Use this link only to show who raised the case. On a case Daniel (E0420) opened about Priya, it must return Daniel. Never follow it to read Priya’s jobs or contacts.',
+      source:objects+noCase},
+    {from:'Case',via:'Assigned to or case owner (candidate)',to:'Worker',kind:'unknown',conditional:true,
+      check:'The person working the case may be one person, a team or empty. Confirm what the field returns before using it. Do not confuse it with the subject worker.',
+      source:objects+noCase},
+    {from:'Case',via:'Business process event (candidate)',to:'Business Process Event',kind:'unknown',conditional:true,
+      check:'Ask whether your cases run through a business process at all. If a link exists, check whether it returns one event or a list of events, and which one holds the current status.',
+      source:objects+noCase},
+    {from:'Business Process Event',via:'Approval steps or awaiting persons (candidate)',to:'Worker',kind:'many',conditional:true,
+      check:'An approval can involve several people over several steps. List every step for one test event before choosing a single approver. Check who is allowed to see approval details.',
+      source:objects+' Approval step labels are unverified in the public sources.'},
+    {from:'Worker',via:'Dependents',to:'Dependent',kind:'many',conditional:false,
+      check:'With one spouse and two children on a fictional record, expect three dependents. Keep the worker ID beside each one.',
+      source:emi},
+    {from:'Worker',via:'Benefit Elections',to:'Benefit Election',kind:'many',conditional:false,
+      check:'One election per coverage choice. If Priya has medical and dental, expect at least two. Show Benefit Type beside every value.',
+      source:benefits},
+    {from:'Benefit Election',via:'Dependents (covered on this plan)',to:'Dependent',kind:'many',conditional:true,
+      check:'A worker may list three dependents but cover only two on one plan. Start from the election, not the worker, when the question is who is covered.',
+      source:benefits+' Confirm the link name in Business Object Details.'},
+    {from:'Time Off Event',via:'Worker',to:'Worker',kind:'one',conditional:false,
+      check:'This is the person taking time off. A manager can enter the request for someone else, so compare it with the person who submitted it.',
+      source:timeOff},
+    {from:'Time Off Event',via:'Time Off Entry',to:'Time Off Entry',kind:'many',conditional:true,
+      check:'One request can hold several entries, for example one per day. Check each entry’s position before assuming the primary job.',
+      source:timeOff}
+  ]);
+
+  const subjectStep='From Case, find the link to the worker the case is about (the subject). Do not use opened by, initiator or assignee.';
+  const subjectCheck='Test case C-401 was opened by Daniel (E0420) about Priya (E1001). Every walkthrough must return Priya’s data, not Daniel’s.';
+
+  B.objectCases=(B.objectCases||[]).concat([
+    {id:'o-case-worker-id',title:'Employee ID of the worker a case is about',from:'Case',conditional:true,
+      aliases:'case subject employee id case worker number who is this case about case employee identifier',
+      goal:'Show the employee ID of the person each case concerns.',
+      path:['Case','Subject worker (candidate)','Employee ID'],
+      steps:[
+        'Start a report whose primary business object is Case. That means each row starts from one case.',
+        subjectStep,
+        'Check that the link returns one worker. If it returns a list, stop and ask the report owner which person counts.',
+        'Pick Employee ID from that worker. If the column list does not offer it, build Lookup Related Value (LRV) on Case: Lookup Field is the subject worker link, Return Value is Employee ID.',
+        'Add Opened By as a separate column while testing, so you can see the two people side by side.'
+      ],
+      check:subjectCheck+' The ID column must show E1001. A case Priya raised about herself shows E1001 in both columns.',
+      source:lrv+' '+objects+noCase,link:'#f-employee-id'},
+
+    {id:'o-case-jobs',title:'Additional jobs for the worker on a case',from:'Case',conditional:true,
+      aliases:'case additional jobs case extra jobs case secondary positions case subject other jobs concurrent jobs on a case help ticket jobs',
+      goal:'Additional jobs',
+      path:['Case','Subject worker (candidate)','Additional Jobs','Job Title'],
+      steps:[
+        'Decide what one row means. Option A: one row per case with every extra job joined in one cell. Option B: one row per case per extra job. Use B when someone must act on each job.',
+        'Agree which date matters. Current means extra jobs active on the report date. As of the case means extra jobs held when the case was created or closed. The Worker jobs list normally reads as of the report date, not the case date; if you need jobs as of the case date, check whether your tenant offers a date-based lookup (not verified in the public sources here).',
+        subjectStep,
+        'Additional Jobs is a list. Priya may have zero, one or several. Never take the first item just to fill one column. Check Business Object Details and Report Fields and Values on Priya’s record to confirm the chosen list holds only extra jobs and not her primary job; if your tenant’s list includes all jobs, add a condition to exclude the primary job.',
+        'Build inside-out, starting at the far end. First, on the job record, create a True/False condition for “active on the report date”: started on or before that date and not ended (plus a non-primary check if the list includes all jobs).',
+        'Second, on Worker, create Extract Multi-Instance (EMI) over the verified additional jobs list with that condition as the subset to keep only the matching active extra jobs.',
+        'Third, on Case, create Lookup Related Value (LRV): Lookup Field is the subject worker link, Return Value is the Worker EMI. If LRV will not accept a list, report from Worker instead and add the case details there.',
+        'For Option A, show the job titles from the EMI in one cell. For Option B, check whether your data source can return one row per job before promising it.',
+        'Practical filters: case status (for example Open or In Progress), case created within an agreed date range, and Case ID equals C-401 while testing only. Do not filter to active workers by default — that silently hides cases about terminated workers; add an active-worker filter only if the case owner asks for current employees only. Remove the test filter before handing over.'
+      ],
+      check:subjectCheck+' Priya has a primary job and two active extra jobs (Weekend Trainer and Mentor Coordinator). Option A shows both in one cell; Option B gives two rows. Confirm her primary job does not appear in the extra-jobs output, and that an extra job ended last month disappears. Test a case about a terminated worker if such cases are in scope. A worker with no extra jobs shows a blank in A and no row in B, so agree which is acceptable. Compare with View All Jobs if you are allowed to see it.',
+      source:jobs+' '+emi+' '+lrv+noCase,link:'#r-case-additional-jobs'},
+
+    {id:'o-case-manager-email',title:'Manager’s work email for the worker on a case',from:'Case',conditional:true,
+      aliases:'case manager email case supervisor email notify manager of case boss contact on ticket line manager address',
+      goal:'Show the work email of the manager of the person each case concerns.',
+      path:['Case','Subject worker (candidate)','Worker’s Manager','Work email'],
+      steps:[
+        subjectStep,
+        'Look on Worker for a ready-made manager email field first. If one exists, a single LRV from Case can return it.',
+        'If not, build inside-out. On Worker, create LRV with Lookup Field Worker’s Manager and Return Value the manager’s primary work email. Then on Case, create LRV with the subject worker link that returns the Worker field you just built.',
+        'If Priya has two jobs with different managers, agree which job’s manager the case needs before building anything.'
+      ],
+      check:subjectCheck+' The result must be the address of Priya’s manager, not Priya’s own address and not Daniel’s manager. Test a worker with no manager: a blank is correct, not an error.',
+      source:managerEmail+noCase,link:'#r-manager-email'},
+
+    {id:'o-case-position',title:'Position held by the worker on a case',from:'Case',conditional:true,
+      aliases:'case position case position id case job seat case primary position case worker post',
+      goal:'Show the position ID and primary job of the person each case concerns.',
+      path:['Case','Subject worker (candidate)','Position ID'],
+      steps:[
+        subjectStep,
+        'Pick Position or Position ID from Worker. These normally describe the primary job only.',
+        'If the case is about a second job, the primary position is the wrong answer. Ask the case owner which job the case concerns, and use the additional jobs walkthrough instead.',
+        'Keep Employee ID in its own column so the two codes can be checked separately.'
+      ],
+      check:subjectCheck+' Expect P-201 for Priya’s primary job. If the case is about her weekend trainer role, P-201 is the wrong answer.',
+      source:provisioning+' '+searchColumns+' '+jobs+noCase,link:'#f-people-worker-position-id'},
+
+    {id:'o-case-termination',title:'Latest termination of the worker on a case',from:'Case',conditional:true,
+      aliases:'case termination case leaver case exit date case departed worker terminated employee case reason last day of work',
+      goal:'Show the latest valid termination date and reason for the person each case concerns.',
+      path:['Case','Subject worker (candidate)','Staffing events list','Latest valid termination','Termination Date'],
+      steps:[
+        subjectStep,
+        'Staffing events are a list. On the event, create a True/False condition: event is a termination, status is Successfully Completed, not rescinded or canceled. End Additional Job does not count.',
+        'On Worker, create Extract Single Instance (ESI) over that list with the condition, sorted by termination date newest first. This picks one event.',
+        'On Worker, create LRV from the ESI to return Termination Date, then another for Primary Reason.',
+        'On Case, create LRV with the subject worker link to return each Worker field.',
+        'Check the case’s data source includes terminated workers. Some sources show active workers only.'
+      ],
+      check:subjectCheck+' Priya left in 2023, returned in 2024 and left again on 31 Dec 2026. Expect 31 Dec 2026 with reason Resignation. Last day of work (28 Dec) and pay through date (15 Jan 2027) are different fields.',
+      source:termination+' '+esi+noCase,link:'#r-worker-termination'},
+
+    {id:'o-case-contacts',title:'Work contact details for the worker on a case',from:'Case',conditional:true,
+      aliases:'case contact case worker email case phone number reach employee on a case work phone work email contact details',
+      goal:'Show the primary work email and work phone of the person each case concerns.',
+      path:['Case','Subject worker (candidate)','Email - Primary Work'],
+      steps:[
+        subjectStep,
+        'Pick Email - Primary Work and Phone - Primary Work from Worker. Through LRV if the case columns do not offer them.',
+        'Home address, personal email and emergency contacts are not covered by the public sources here. Treat them as unverified and ask the data owner before adding them; they are often more restricted.',
+        'Check who can see the report. Contact details are personal data.'
+      ],
+      check:subjectCheck+' Expect priya@example.invalid and a dummy work number. If Priya has no primary work address, leave it blank until the owner agrees on a fallback.',
+      source:provisioning+noCase,link:'#f-people-work-email'},
+
+    {id:'o-case-opener-vs-subject',title:'Opener, subject and assignee on one case',from:'Case',conditional:true,
+      aliases:'case opened by vs about case initiator case assignee who raised case who is case for wrong person on case report',
+      goal:'Tell apart the person who opened the case, the person it is about and the person working on it.',
+      path:['Case','Opened by or initiator (candidate)'],
+      steps:[
+        'In Business Object Details for Case, list every link that returns a person.',
+        'For each link, write one line: what it means and whether it returns one person, a team or a list.',
+        'Build a test report with three columns: opened by, subject worker, assigned to.',
+        'Run it for a case someone else opened about Priya and for one she opened herself.'
+      ],
+      check:'On C-401 expect opened by Daniel (E0420), subject Priya (E1001) and an assignee who may be blank or a team. If two columns always match, you may have picked the same link twice.',
+      source:objects+noCase,link:'#r-case-additional-jobs'},
+
+    {id:'o-case-bp-approval',title:'Business process status and approvals on a case',from:'Case',conditional:true,
+      aliases:'case business process case approval case event status awaiting approval approver case workflow step',
+      goal:'Show where a case is in its approval process and who it is waiting for.',
+      path:['Case','Business process event (candidate)','Approval steps or awaiting persons (candidate)'],
+      steps:[
+        'First ask whether cases in your setup run through a business process (a set of steps such as submit, review and approve). Not every case does.',
+        'If Case has an event link, check whether it returns one event or several. Pick the current one with an agreed rule.',
+        'Approval steps are a list. List all steps for one test case before choosing one approver.',
+        'If no event link exists, stop. Report case status from Case itself instead.'
+      ],
+      check:'For a test case awaiting approval, expect one open step and the person named in the inbox. A completed case should show no open step. Every link here is unverified until you see it in your tenant.',
+      source:objects+' Business process and approval links on Case are unverified in the public sources.',link:'#g-foundations'},
+
+    {id:'o-case-job-history',title:'Recent job changes for the worker on a case',from:'Case',conditional:true,
+      aliases:'case job history case promotion case transfer recent change case worker history what changed',
+      goal:'Show the most recent job change for the person each case concerns.',
+      path:['Case','Subject worker (candidate)','Job History','Process'],
+      steps:[
+        subjectStep,
+        'Job History is a list of changes. Show Process and Effective Date for every row first.',
+        'To keep one change, on Worker create ESI over Job History sorted by Effective Date newest first, then LRV to read Process. Then LRV from Case.',
+        'Compare Effective Date (when it took effect) with Entry Date (when someone typed it in).'
+      ],
+      check:subjectCheck+' If Priya was promoted on 1 June 2026, entered on 20 May, expect Promotion with 1 June. A same-day team move must not be counted as a second promotion.',
+      source:jobHistory+' '+esi+noCase,link:'#f-people-change-process'},
+
+    {id:'o-case-dependents',title:'Dependents of the worker on a case',from:'Case',conditional:true,
+      aliases:'case dependents case family case children spouse on a case case worker kids',
+      goal:'List the dependents of the person each case concerns, for example on a family leave case.',
+      path:['Case','Subject worker (candidate)','Dependents','Relationship'],
+      steps:[
+        subjectStep,
+        'Dependents are a list. On Worker, create EMI over Dependents. Add a condition on Relationship if only children are needed.',
+        'On Case, create LRV with the subject worker link to return that EMI.',
+        'Check the exact relationship values in your tenant, such as Child, Stepchild or Foster Child.'
+      ],
+      check:subjectCheck+' With a fictional spouse and two children, expect three with no filter and two with Child. Use made-up names only.',
+      source:emi+' '+lrv+noCase,link:'#r-child-names'},
+
+    {id:'o-case-benefits',title:'Benefit elections and covered dependents for the worker on a case',from:'Case',conditional:true,
+      aliases:'case benefits case insurance case coverage benefit provider covered dependents case enrollment',
+      goal:'Show the benefit plans and covered family members for the person each case concerns.',
+      path:['Case','Subject worker (candidate)','Benefit Elections','Benefit Provider'],
+      steps:[
+        subjectStep,
+        'Benefit Elections are a list, one per coverage choice. Show Benefit Type beside every provider.',
+        'For “who is covered”, start at each election and follow its Dependents, not the worker’s full dependent list.',
+        'On Worker, use EMI to keep the elections you need, then LRV from Case.'
+      ],
+      check:subjectCheck+' If Priya has medical and dental, expect two elections. If she lists three dependents but covers two on medical, the medical election shows two.',
+      source:benefits+' '+emi+noCase,link:'#f-benefit-provider'},
+
+    {id:'o-case-active',title:'Is the worker on a case still active?',from:'Case',conditional:true,
+      aliases:'case active status case worker employed case terminated worker still working',
+      goal:'Show whether the person each case concerns is active on the report date.',
+      path:['Case','Subject worker (candidate)','Active Status'],
+      steps:[
+        subjectStep,
+        'Read Active Status from Worker, through LRV if needed.',
+        'Use this as a filter when the case team only works with current employees.'
+      ],
+      check:subjectCheck+' Expect Active for Priya today. A worker on leave can still be active. A terminated test worker should show not active.',
+      source:provisioning+noCase,link:'#f-people-active'},
+
+    {id:'o-staffing-event-worker',title:'Worker affected by a termination event',from:'Staffing Event',conditional:true,
+      aliases:'staffing event worker termination employee id affected worker who left event subject',
+      goal:'Show the employee ID of the worker each termination event affects.',
+      path:['Staffing Event','Affected worker','Employee ID'],
+      steps:[
+        'Start from a data source where one row is one staffing event.',
+        'Follow the affected worker link, not the person who submitted the event.',
+        'Filter to completed terminations. A rehired worker can appear once per departure.'
+      ],
+      check:'An HR partner entered Priya’s termination. Expect E1001. Priya left twice, so expect two rows across all years.',
+      source:termination,link:'#r-termination'},
+
+    {id:'o-time-off-position',title:'Position on a time off request',from:'Time Off Event',conditional:true,
+      aliases:'time off position absence request job leave approval primary position second job',
+      goal:'Show which of the worker’s jobs each time off entry belongs to.',
+      path:['Time Off Event','Time Off Entry','Position'],
+      steps:[
+        'Start from the time off request. Its Worker link is the person taking time off, which can differ from who entered it.',
+        'Entries are a list. Check the position on each entry.',
+        'Do not assume the primary position. Approval may route by the entry’s position.'
+      ],
+      check:'Priya requests two days off on her second job, P-204. Both entries should show P-204, not her primary P-201.',
+      source:timeOff,link:'#f-ops-absence-job'}
+  ]);
+})(BOOK);
+
+/* ---- content/objects-pay.js ---- */
+// Money paths: payroll results, payments, payslips, expenses, compensation and time.
+// Edges and cases reuse page-verified evidence already published in this book
+// (field-paths.js, fields-operations.js, report-examples.js, functional-navigator.js).
+// Anything not confirmed on a cited page is marked conditional:true and must be
+// checked in Business Object Details in a test tenant before anyone relies on it.
+// A screen or view name (for example Payment History) is not proof of a business object.
+// Shared Worker History and Staffing Event edges live in objects-staffing.js.
+(function(B){
+  const calc = 'Calculated Fields v28, ';
+  const hcm = 'HCM Admin Guide, October 2026, ';
+  const pay = calc+'pp. 96, 104–105, Payroll Result and Activity 5.1, Lookup Related Value and Extract Single Instance.';
+  const expDates = calc+'pp. 44–46, Activity 2.1, Date Functions, expense report examples.';
+  const expLines = calc+'pp. 79, 85–87, Expense Report Related Instances.';
+  const expList = calc+'pp. 100–103, Extract Single Instance, expense report example. The Worker list label is not confirmed.';
+  const time = hcm+'pp. 2997–2998, Calculate Location-Based Overtime.';
+  const project = hcm+'p. 2905, Normalized Project Labor Costing. Project Time Blocks is a data source; its primary object is not confirmed.';
+  const balances = hcm+'pp. 2736–2738, Time Off Results by Period Reporting and View Time Off Balance. These are report concepts, not confirmed object names.';
+  const bought = hcm+'p. 2630, Buy Time Off Event report fields.';
+  const wage = hcm+'pp. 1146–1147, Report Fields for Minimum Wage.';
+  const payRange = hcm+'pp. 1047 and 1063–1064, Compensation Grades and Worker Compensation Data. Verify assignment and field names locally.';
+  const ledger = 'Reporting and Analytics, June 2024, pp. 129–130, Ledger Account Details and Summary matrix reports.';
+  const inbound = 'Integrations Admin Guide, January 2026, pp. 1833–1836, External Payroll Results Inbound File Schema. File columns, not confirmed report fields.';
+  const elections = 'Public lesson only: Functional Navigator, Payment Elections. No guide page is cited for this link; treat as unverified.';
+  const settlement = 'Public lesson only: Report plan Expense Report to Payment Date (#r-expense-payment). The payment link is a candidate; no guide page confirms it.';
+  const noPage = 'Unverified: no page-verified source in this book. Treat Payment History as a screen or view label until Business Object Details in your tenant shows what it really is.';
+  const workflow = 'Public lesson: Report workflow, Draw the Chain and Tag Every Arrow, and Business Object Details. Tenant link shapes must be checked.';
+
+  B.objectEdges = (B.objectEdges||[]).concat([
+    {from:'Worker', via:'Payroll Results (Completed)', to:'Payroll Result', kind:'many', conditional:false,
+      check:'A list. Priya (E1001) can have one completed result per pay period plus extra off-cycle results. Sort by Payment Date newest first and pick one result before reading Net Pay or Gross Pay.', source:pay},
+    {from:'Payroll Result', via:'Worker (inferred reverse link)', to:'Worker', kind:'one', conditional:true,
+      check:'Inferred from the Worker list above. Confirm the reverse link exists on Payroll Result in Business Object Details before starting a report from Payroll Result.', source:workflow},
+    {from:'Payment History', via:'Underlying rows (unknown)', to:'Payroll Result', kind:'unknown', conditional:true,
+      check:'Payment History may be a screen or view, not a business object. Open one row for a test worker and check which object and fields it shows before building anything.', source:noPage},
+    {from:'Worker', via:'Payment History (screen or view label)', to:'Payment History', kind:'unknown', conditional:true,
+      check:'Do not assume a report field with this name exists. Search Report Fields for the label and compare with the Pay tab on a test worker.', source:noPage},
+    {from:'Worker', via:'Payment Elections', to:'Payment Election', kind:'many', conditional:true,
+      check:'Bank instructions that decide how net pay is split. A fixed amount to one account and the balance to another gives two payment lines for one payroll result. Strict private data.', source:elections},
+    {from:'Payroll Result', via:'Payment lines by election (inferred)', to:'Payment Election', kind:'unknown', conditional:true,
+      check:'Inferred. One net pay amount can be split across accounts. Confirm whether your tenant exposes the split on the result, on a payment record, or only on the payslip.', source:elections},
+    {from:'Worker', via:'Expense reports (label to confirm)', to:'Expense Report', kind:'many', conditional:true,
+      check:'A list. Priya can have two approved reports and one draft. Confirm the exact list label in your tenant.', source:expList},
+    {from:'Expense Report', via:'Expense Report Lines', to:'Expense Report Line', kind:'many', conditional:false,
+      check:'One report holds several lines, for example a 12 meal, an 18 meal and a taxi. Sum lines only in one currency.', source:expLines},
+    {from:'Expense Report', via:'Worker (inferred)', to:'Worker', kind:'one', conditional:true,
+      check:'Inferred. Confirm whose report it is, not who typed it, before matching to payroll or bank data.', source:workflow},
+    {from:'Expense Report', via:'Payment or settlement link (candidate)', to:'Settlement Run', kind:'unknown', conditional:true,
+      check:'Expenses may be paid by a finance settlement run or through payroll. Ask Finance and Payroll which channel applies before reading any payment date.', source:settlement},
+    {from:'Expense Report', via:'Reimbursement through payroll (only if configured)', to:'Payroll Result', kind:'unknown', conditional:true,
+      check:'Only some companies pay expenses inside payroll. If they do, the reimbursement appears on a payroll result, not as a separate bank payment. Confirm the setup.', source:settlement},
+    {from:'Time Block', via:'Worker', to:'Worker', kind:'one', conditional:false,
+      check:'Whose hours these are, even if someone else entered them.', source:time},
+    {from:'Time Block', via:'Location', to:'Location', kind:'one', conditional:true,
+      check:'A time block may or may not specify a location. Keep missing overrides apart from confirmed locations.', source:time},
+    {from:'Worker', via:'Time blocks (inferred list)', to:'Time Block', kind:'many', conditional:true,
+      check:'Inferred reverse of Time Block to Worker. Confirm the list exists on Worker before starting from Worker.', source:time},
+    {from:'Time Block', via:'Feeds payroll calculation (inferred)', to:'Payroll Result', kind:'unknown', conditional:true,
+      check:'Inferred. Approved time is input; the payroll result is output. Confirm the cut-off date that decides which period a late block lands in.', source:time},
+    {from:'Worker', via:'Time off plans (report concept)', to:'Time Off Plan', kind:'many', conditional:true,
+      check:'Balance and taken figures come from report concepts. Confirm the object and field names locally.', source:balances},
+    {from:'Buy Time Off Event', via:'Worker (inferred)', to:'Worker', kind:'one', conditional:true,
+      check:'Inferred. Confirm the worker on the purchase, then compare Pay Rate for Adjustments with the payroll deduction.', source:bought},
+    {from:'Worker', via:'Compensation Plan Assignments (inferred list)', to:'Compensation Plan Assignment', kind:'many', conditional:true,
+      check:'Minimum Wage Amount is documented on Compensation Plan Assignment. The list from Worker is inferred. A worker can hold several plans.', source:wage},
+    {from:'Worker', via:'Compensation Grade', to:'Compensation Grade', kind:'one', conditional:true,
+      check:'Verify the assigned grade for the intended job on the report date. A job profile default can differ.', source:payRange},
+    {from:'Payroll Result', via:'Accounting results (inferred)', to:'Journal Line', kind:'unknown', conditional:true,
+      check:'Inferred. Payroll costs can post to the ledger, but the accounting date and payment date are different questions. Confirm with Finance.', source:ledger},
+    {from:'External payroll result line (file)', via:'Inbound file load (inferred)', to:'Payroll Result', kind:'unknown', conditional:true,
+      check:'A row in a provider file is not a Workday payroll result until it is loaded. Confirm the imported object and field in Report Fields.', source:inbound}
+  ]);
+
+  B.objectCases = (B.objectCases||[]).concat([
+    {id:'o-payment-history', title:'Payment History: is it a view or a real object?', from:'Payment History',
+      aliases:'payment history pay history screen view payslips paid list where did the payment history come from',
+      goal:'Decide what Payment History actually shows before you build a report on it.',
+      path:['Payment History','Underlying rows (unknown)','Payroll Result (candidate)'],
+      steps:[
+        'A view is a screen that arranges data for reading. It is not proof that a business object (a kind of record you can report on) of that name exists.',
+        'In a test tenant, open the Pay area for a fictional worker such as Priya, E1001, and find the payment history list.',
+        'Open one row. Write down what it shows: a payment date, a net amount, a currency, and perhaps an account.',
+        'Search Report Fields for the words Payment History. If nothing matches, the screen is a view.',
+        'Compare the row with the Payroll Results (Completed) list on Worker for the same date. If the amount matches Net Pay, the view probably reads from the payroll result.',
+        'If one row shows a smaller amount, check payment elections. A split payment can show two rows for one payroll result.',
+        'Record your finding as tenant-specific. Do not publish Payment History as a delivered object.'],
+      check:'Same payment date, same net amount and same currency on the view row and on one completed payroll result for E1001.',
+      source:noPage, link:'#r-net-pay', conditional:true},
+
+    {id:'o-worker-payment-history', title:'From Priya to her list of past payments', from:'Worker',
+      aliases:'worker payment history all payments pay dates paid history list of paychecks payroll history',
+      goal:'Show every completed payment for one worker with its date and amount.',
+      path:['Worker','Payroll Results (Completed)','Payment Date'],
+      steps:[
+        'Start on Worker because one row per person is easiest to check. Priya, E1001, is the test worker.',
+        'Payroll Results (Completed) is a list. Each item is one finished payroll calculation.',
+        'Show Payment Date, Gross Pay and Net Pay from the same list so they stay together.',
+        'Expect 30 June and 31 July 2026 for two monthly runs. An off-cycle bonus adds another item.',
+        'If you need one row per payment instead, ask whether a report can start from Payroll Result in your tenant. That reverse link is not confirmed.',
+        'Do not call this a bank statement. It shows what payroll calculated and when it was due to be paid.'],
+      check:'Count of items equals the number of payslips Priya received in the test period.',
+      source:pay, link:'#f-ops-worker-paid', conditional:false},
+
+    {id:'o-worker-net-pay', title:'Priya’s latest net pay, one value', from:'Worker',
+      aliases:'latest net pay take home pay last paycheck most recent payslip net amount after deductions',
+      goal:'Return a single latest net pay amount for E1001.',
+      path:['Worker','Payroll Results (Completed)','Net Pay'],
+      steps:[
+        'Net pay is the amount left after tax and other deductions.',
+        'Payroll Results (Completed) is a list, so first choose one result.',
+        'Build a True/False rule on Payroll Result that keeps only completed, not canceled or reversed, results.',
+        'Use Extract Single Instance on Worker: sort by Payment Date, newest first, and take the first item.',
+        'Use Lookup Related Value to read Net Pay and its currency from that one picked result.',
+        'Test a tie: a regular payment and a bonus on the same date. Agree which one counts, or show both.',
+        'Run as a normal report user. A blank can mean no access, not zero pay.'],
+      check:'3,200 Singapore dollars on the report matches net pay on Priya’s newest test payslip, same date and currency.',
+      source:pay, link:'#r-net-pay', conditional:false},
+
+    {id:'o-worker-gross-vs-net', title:'Gross pay versus net pay on the same result', from:'Worker',
+      aliases:'gross versus net before deductions after deductions salary vs take home difference deductions',
+      goal:'Show gross and net side by side without mixing results.',
+      path:['Worker','Payroll Results (Completed)','Gross Pay'],
+      steps:[
+        'Gross pay is the total before deductions. Net pay is what remains after them.',
+        'Pick one completed result first, exactly as for net pay.',
+        'Read Gross Pay and Net Pay from the same picked result. Never take them from two different picks.',
+        'Example: 4,000 gross and 3,200 net means 800 of deductions in that result.',
+        'If the bank received less than net pay, look at payment elections and split payments, not at gross.'],
+      check:'Gross minus net equals the deductions shown on the same test payslip.',
+      source:pay, link:'#f-ops-worker-gross', conditional:false},
+
+    {id:'o-payroll-dates', title:'Payment date versus period end versus bank arrival', from:'Payroll Result',
+      aliases:'payment date period end date pay day check date when was I paid bank date settlement payroll dates',
+      goal:'Use the right date for the question being asked.',
+      path:['Payroll Result','Payment Date'],
+      steps:[
+        'Period end is the last day the pay run covers, for example 28 June 2026.',
+        'Payment date is the day money was due to be paid, for example 30 June 2026.',
+        'Bank arrival is when the bank credits the account. Payroll does not calculate that date; the bank and payment process decide it.',
+        'Approval or completion of the run is another date again. Do not use it to choose the latest payment.',
+        'Write the question down: covered period, due date, or arrival. Then choose one date field and label the column.'],
+      check:'For E1001, the June result shows period end 28 June and payment date 30 June; bank arrival is confirmed separately with Payroll or Treasury.',
+      source:pay, link:'#f-ops-payment', conditional:false},
+
+    {id:'o-payslip-check', title:'Matching a report to a payslip', from:'Payroll Result',
+      aliases:'payslip pay slip check pay statement verify amount report matches payslip',
+      goal:'Prove a report figure is right using one test payslip.',
+      path:['Payroll Result','Net Pay'],
+      steps:[
+        'A payslip is the worker’s statement of one payroll result.',
+        'Open one test payslip for Priya, E1001. Note payment date, gross, net and currency.',
+        'Find the same payroll result in your report by payment date.',
+        'Compare all four values. A wrong date usually means the wrong result was picked.',
+        'Use only fictional test data. Never paste a real payslip into a ticket or chat.'],
+      check:'All four values match on one result.',
+      source:pay, link:'#f-ops-result-net', conditional:false},
+
+    {id:'o-missing-payment', title:'Tracing a payment Priya says she never received', from:'Worker',
+      aliases:'missing payment not paid did not get paid missing paycheck salary not received payment missing trace',
+      goal:'Find the last step that worked, without assuming access, and without mixing payroll with the bank.',
+      path:['Worker','Payroll Results (Completed)','Payment Date'],
+      steps:[
+        'Step 1, access: run the check as an account allowed to see payroll. A blank list for a normal user can mean missing security, not missing pay. Do not grant yourself access; ask the security administrator.',
+        'Step 2, was pay calculated: look for a completed payroll result for E1001 in the expected period. None means the problem is before payment, for example a hire date, a leave of absence, a termination or missing time.',
+        'Step 3, status: check whether the result was canceled or reversed. A reversal undoes an earlier result; the replacement may have a different date.',
+        'Step 4, dates: compare period end with payment date. A late change may have moved pay into the next period or into an off-cycle run.',
+        'Step 5, amount: compare gross and net. A net of zero after deductions is a payroll result, not a lost payment.',
+        'Step 6, split payments: check payment elections. A fixed amount to savings and the balance to checking gives two credits; Priya may have checked only one account.',
+        'Step 7, hand-off: if payroll shows a completed, non-reversed result with net pay and a due date, the open question is bank settlement. Payroll calculated it; the bank file and bank decide whether money arrived. Pass the payment date and amount to Payroll or Treasury.',
+        'Step 8, retry rule: never rerun or resend anything until you have confirmed what already posted.'],
+      check:'You can name the last confirmed step: no access, no result, reversed, moved date, zero net, split, or handed to bank settlement.',
+      source:pay+' Payment election and settlement steps are unverified public lessons.', link:'#playbooks', conditional:true},
+
+    {id:'o-split-payment', title:'One net pay, two bank accounts', from:'Worker',
+      aliases:'split payment direct deposit two accounts payment elections balance savings checking',
+      goal:'Explain why one payroll result shows up as two bank credits.',
+      path:['Worker','Payment Elections'],
+      steps:[
+        'A payment election is the worker’s instruction for where pay goes.',
+        'Example: Priya sends 500 to savings and the balance to checking. With net pay of 3,200, checking gets 2,700.',
+        'The payroll result still shows one net pay of 3,200. The split happens when paying, not when calculating.',
+        'Bank details are strictly private. Use dummy account numbers in tests.',
+        'Loading elections by EIB can replace all existing accounts. Include every account in the file.'],
+      check:'Sum of the split credits equals net pay on the same payroll result.',
+      source:elections, link:'#labs', conditional:true},
+
+    {id:'o-expense-reimbursement', title:'From an expense report to the day it was paid', from:'Expense Report',
+      aliases:'expense reimbursement paid date when was my expense paid claim payout settlement approval to payment',
+      goal:'Show approval and payment dates for one expense report.',
+      path:['Expense Report','Paid Date'],
+      steps:[
+        'An expense report is one claim, possibly with several lines.',
+        'Add Approval Date and Paid Date side by side. Approval is the manager’s yes; paid is when money was sent.',
+        'Example: approved 5 June, paid 8 June, so three days.',
+        'A blank Paid Date can mean unpaid, a voided payment, or no access to the payment record.',
+        'Ask whether expenses are paid by a finance settlement run or through payroll. The payment record differs.'],
+      check:'For Priya’s test claim, approval 5 June and paid 8 June; an unpaid approved claim shows a blank.',
+      source:expDates+' Payment channel is a candidate: '+settlement, link:'#r-expense-payment', conditional:true},
+
+    {id:'o-worker-expense-total', title:'Total approved expenses per worker', from:'Worker',
+      aliases:'expense total sum approved expenses per worker reimbursement total count expense reports',
+      goal:'One row for Priya with a total of approved expense reports.',
+      path:['Worker','Expense reports (label to confirm)','Amount'],
+      steps:[
+        'Confirm the expense list label on Worker in your tenant.',
+        'Build a True/False rule on Expense Report that keeps approved reports in your date window.',
+        'Use Sum Related Instances for the total and Count Related Instances for the count.',
+        'Never add amounts in different currencies.',
+        'Check that drafts and canceled reports are excluded.'],
+      check:'Two approved reports and one draft give a count of two and a hand-calculated total.',
+      source:expList, link:'#r-expense-amount', conditional:true},
+
+    {id:'o-expense-lines', title:'Meals-only total from expense lines', from:'Expense Report',
+      aliases:'expense lines meals total line items category expense item amount company currency',
+      goal:'Add only meal lines on one report.',
+      path:['Expense Report','Expense Report Lines','Extended Amount in Company Base Currency'],
+      steps:[
+        'Lines are the individual items on a claim.',
+        'Check the expense item on each line, then keep only meals.',
+        'Example: meals 12 and 18 give 30; the taxi line is excluded.',
+        'Use the company base currency amount so lines can be added.'],
+      check:'Meals-only total of 30 Singapore dollars for the test report.',
+      source:expLines, link:'#f-ops-expense-line-amount', conditional:false},
+
+    {id:'o-compensation-vs-pay', title:'Salary on record versus pay actually calculated', from:'Worker',
+      aliases:'compensation versus payroll salary vs paid base pay annual salary monthly pay mismatch',
+      goal:'Explain why annual compensation does not equal one payslip.',
+      path:['Worker','Total Base Pay Annualized in USD – Amount'],
+      steps:[
+        'Compensation is what the worker is entitled to, often as a yearly figure.',
+        'A payroll result is what was calculated for one period, after deductions and adjustments.',
+        'Example: 60,000 US dollars a year is not 5,000 net per month; tax, unpaid leave and a mid-month pay rise change it.',
+        'Check the effective date of the latest compensation change in Worker History.',
+        'Compare currencies before comparing amounts.'],
+      check:'Annual base pay divided by periods roughly matches gross pay on a normal month without changes.',
+      source:'Simple Integrations v31, p. 26, Create a Custom RaaS Report, Columns. '+pay, link:'#f-ops-base-pay', conditional:true},
+
+    {id:'o-time-to-pay', title:'From recorded hours to the pay they feed', from:'Time Block',
+      aliases:'time blocks hours worked overtime timesheet to payroll time to pay calculated date',
+      goal:'Check which day and worker a time block belongs to before blaming payroll.',
+      path:['Time Block','Worker'],
+      steps:[
+        'A time block is one stretch of recorded time.',
+        'Confirm the worker on the block and its calculated date.',
+        'Test an overnight shift: the calculated date decides which day the hours count on.',
+        'If a location is given, compare its state with the worker’s default state; overtime rules can differ.',
+        'The link from time to a payroll result is inferred. Ask Payroll for the cut-off date that decides the pay period.'],
+      check:'Hours for 7 July 2026 belong to E1001 and fall inside the expected pay period.',
+      source:time, link:'#f-ops-time-day', conditional:true},
+
+    {id:'o-time-off-pay', title:'Time off taken and its effect on pay', from:'Worker',
+      aliases:'time off taken leave unpaid leave absence balance pay impact accrual vacation',
+      goal:'Separate paid from unpaid time off before explaining a lower payslip.',
+      path:['Worker','Time off plans (report concept)','Time off taken'],
+      steps:[
+        'Time off taken is leave used in a period, for example 4 days in June.',
+        'Check paid and unpaid time separately. Only unpaid time normally lowers gross pay.',
+        'Compare approved entries with the period of the payroll result.',
+        'Bought leave has its own rate and unit; read Unit of Time before adding.',
+        'These are report concepts; confirm the object names locally.'],
+      check:'Unpaid days in the period explain the gross difference on the test payslip.',
+      source:balances+' '+bought, link:'#f-ops-taken', conditional:true},
+
+    {id:'o-external-payroll-file', title:'Payroll from an outside provider', from:'External payroll result line (file)',
+      aliases:'external payroll third party provider inbound results file pay group not workday payroll',
+      goal:'Know when payroll results are not calculated in Workday at all.',
+      path:['External payroll result line (file)','Pay_Group'],
+      steps:[
+        'Some companies calculate payroll outside Workday and send results back in a file.',
+        'Each column, such as Pay_Group or Period_End_Date, is a file column until loaded.',
+        'Check the code translation table; REG may mean regular wages.',
+        'After load, confirm the imported field and object in Report Fields before reporting.'],
+      check:'The loaded value for E1001 matches the file row for the same period.',
+      source:inbound, link:'#f-ops-group', conditional:true},
+
+    {id:'o-payroll-to-ledger', title:'Payroll cost versus the accounting entry', from:'Payroll Result',
+      aliases:'payroll accounting journal ledger posting cost gl payroll journal accounting date',
+      goal:'Keep the payroll calculation, the payment and the accounting entry apart.',
+      path:['Payroll Result','Accounting results (inferred)','Journal Line'],
+      steps:[
+        'A journal line is one side of an accounting entry.',
+        'The accounting date decides the period in the books; the payment date decides when pay is due.',
+        'The link from a payroll result to journal lines is inferred. Ask Finance how payroll posts.',
+        'Compare debit and credit for the same company, ledger and currency.'],
+      check:'June payroll cost appears in the June accounting period on a balanced test journal.',
+      source:ledger, link:'#f-ops-accounting-date', conditional:true}
+  ]);
+})(BOOK);
+
+/* ---- assets/object-engine.js ---- */
+/* Object explorer engine.
+   Reads BOOK.objectEdges, BOOK.objectCases and BOOK.fieldPaths. Loaded after the data files
+   and before assets/objects.js.
+   Routes follow only explicit, directed edges. Nothing is inferred from similar words.
+   Views, screens and file labels may end a route but never carry it further. */
+(function(B){
+  'use strict';
+  const MAX_HOPS=3, MAX_ROUTES=400;
+  const arr=x=>Array.isArray(x)?x:[];
+  const key=s=>String(s||'').toLowerCase().replace(/[’‘`]/g,"'").replace(/\s+/g,' ').trim();
+
+  /* ---------- words ---------- */
+  // Plain filler. Removed from topics but kept while reading starting-object phrases.
+  const STOP=new Set(('a an the of to for in on at by with and or is are was be been my me i we you your our it its this that these those '+
+    'how do does did can could would should will get got getting find finding show showing give pull fetch bring want wanted need needs '+
+    'from into via what which where who whom when there their as all any some please use using data value values field fields info information '+
+    'detail details report reports build building create make each per like about also just only then than so if way ways bo pbo rbo business object objects '+
+    'tenant workday custom calculated cf').split(' '));
+  // Topic words too general to prove a specific intent on their own.
+  const GENERIC=new Set('list lists record records row rows column columns thing things one two many latest current all every'.split(' '));
+  // A compact synonym table. Applied to the query and the index in the same way.
+  const SYN={extra:'additional',secondary:'additional',concurrent:'additional',multiple:'additional',addl:'additional',
+    terminate:'termination',terminated:'termination',terminating:'termination',leaver:'termination',separation:'termination',
+    departure:'termination',offboarding:'termination',employee:'worker',emp:'worker',ee:'worker',wrkr:'worker',
+    mail:'email',boss:'manager',supervisor:'manager',salary:'pay',paycheck:'pay',payslip:'pay',
+    dependant:'dependent',kid:'child',children:'child',reimbursement:'reimburse',reimbursed:'reimburse'};
+  // Object names and short aliases. Single generic words only count after a starting phrase.
+  const ALIAS={
+    'Worker':['worker','employee'],
+    'Staffing Event':['staffing event','staffing transaction','staffing process','staffing bp'],
+    'Case':['case','hr case','help case'],
+    'Payroll Result':['payroll result','pay result','payroll run result'],
+    'Payment History':['payment history'],
+    'Worker History':['worker history','employee history'],
+    'Expense Report':['expense report'],
+    'Position':['position'],
+    'Job':['job']
+  };
+  const ANYWHERE=new Set(['worker','case']); // distinctive single words that name an object without a cue
+  const NOT_CASE=new Set(['use','test','in','edge','worst','best','upper','lower','camel','just','any','each','this','that','which']);
+  const HEAD=new Set(['history','event','result','report','line','plan','profile','entry','block','election','assignment','organization','requisition','application','family','classification']);
+  // Starting-object phrases. 3 = stated as the business object, 2 = plain "from".
+  const CUES=[
+    [['primary','business','object','is'],3],[['primary','business','object'],3],[['from','business','object'],3],
+    [['my','pbo','is'],3],[['my','bo','is'],3],[['pbo','is'],3],[['bo','is'],3],[['from','pbo'],3],[['from','bo'],3],[['on','bo'],3],[['on','pbo'],3],
+    [['starting','on'],3],[['starting','from'],3],[['starting','at'],3],[['start','on'],3],[['start','from'],3],[['start','at'],3],
+    [['standing','on'],3],[['pbo'],3],[['from'],2]
+  ];
+  const FILL=new Set(['the','a','an','my','is','bo','pbo','business','object','primary','of','as','called','named','with','this','that','our','your','each']);
+  const CUEWORDS=new Set(['from','bo','pbo','rbo','starting','start','standing','primary','business','object','is','my','on','at']);
+
+  function stem(w){
+    if(w.length>4&&/ies$/.test(w))return w.slice(0,-3)+'y';
+    if(w.length>4&&/(ss|x|ch|sh)es$/.test(w))return w.slice(0,-2);
+    if(w.length>3&&/s$/.test(w)&&!/(ss|us|is)$/.test(w))return w.slice(0,-1);
+    return w;
+  }
+  function words(s){
+    return key(s).replace(/e-mail/g,'email').replace(/'s\b/g,'').replace(/([a-z])\1{2,}/g,'$1$1')
+      .split(/[^a-z0-9]+/).filter(Boolean);
+  }
+  const norm=w=>{const s=stem(w);return SYN[w]||SYN[s]||s};
+  const toks=s=>words(s).map(norm);
+
+  // Optimal string alignment distance with an early cut-off.
+  function dist(a,b,max){
+    if(Math.abs(a.length-b.length)>max)return max+1;
+    const m=a.length,n=b.length;let p2=null,p=[],c;
+    for(let j=0;j<=n;j++)p[j]=j;
+    for(let i=1;i<=m;i++){
+      c=[i];let low=i;
+      for(let j=1;j<=n;j++){
+        const cost=a[i-1]===b[j-1]?0:1;
+        let v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+cost);
+        if(p2&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,p2[j-2]+1);
+        c[j]=v;if(v<low)low=v;
+      }
+      if(low>max)return max+1;
+      p2=p;p=c;
+    }
+    return p[n];
+  }
+
+  // Deduplicate exact (from, via, to) edges contributed by separate object data files.
+  if(Array.isArray(B.objectEdges)){
+    const seen=new Set();
+    B.objectEdges=B.objectEdges.filter(e=>{
+      if(!e||!e.from||!e.to||!e.via)return true;
+      const s=e.from+'|'+e.via+'|'+e.to;
+      if(seen.has(s))return false;
+      seen.add(s);return true;
+    });
+  }
+
+  /* ---------- index (rebuilt only when the data changes) ---------- */
+  let IX=null, SIG='';
+  const ORIGINS=[];
+  B.objectOrigins=ORIGINS;
+
+  const labelName=s=>/\((file|view|screen)\)|\bview\b|\bscreen\b|\bfile\b/i.test(String(s||''));
+  const labelEdge=e=>labelName(e.to)||/\bview\b|\bscreen\b|\(file\)|\bfile\b/i.test(String(e.via||''));
+
+  function weigh(map,text,w){
+    for(const t of toks(text)){if(t.length<2||STOP.has(t))continue;if((map.get(t)||0)<w)map.set(t,w)}
+  }
+  function index(){
+    const edges=arr(B.objectEdges).filter(e=>e&&e.from&&e.to);
+    const cases=arr(B.objectCases).filter(c=>c&&c.id&&c.from);
+    const fields=arr(B.fieldPaths).filter(f=>f&&f.id&&f.from&&Array.isArray(f.path));
+    const sig=edges.length+'|'+cases.length+'|'+fields.length;
+    if(IX&&sig===SIG)return IX;
+    SIG=sig;
+    // Canonical names: every edge end, case start and field start.
+    const canon=new Map();
+    const add=n=>{const k=key(n);if(k&&!canon.has(k))canon.set(k,String(n).trim())};
+    edges.forEach(e=>{add(e.from);add(e.to)});cases.forEach(c=>add(c.from));fields.forEach(f=>add(f.from));
+    ORIGINS.length=0;
+    ORIGINS.push(...[...canon.values()].sort((a,b)=>a==='Worker'?-1:b==='Worker'?1:a.localeCompare(b)));
+    // Object aliases as token sequences.
+    const aliases=[];
+    const alias=(name,phrase)=>{
+      const t=toks(phrase);if(!t.length)return;
+      aliases.push({name,t,anywhere:t.length>1||ANYWHERE.has(t[0])});
+    };
+    for(const name of ORIGINS){alias(name,name);for(const a of ALIAS[name]||[])alias(name,a)}
+    for(const name in ALIAS)if(!canon.has(key(name)))for(const a of ALIAS[name])alias(name,a);
+    aliases.sort((a,b)=>b.t.length-a.t.length);
+    // Outgoing edges by origin.
+    const out=new Map();
+    edges.forEach(e=>{const k=key(e.from);if(!out.has(k))out.set(k,[]);out.get(k).push(e)});
+    // Fields by origin.
+    const byFrom=new Map();
+    fields.forEach(f=>{const k=key(f.from);if(!byFrom.has(k))byFrom.set(k,[]);byFrom.get(k).push(f)});
+    // Weighted words for cases and fields.
+    const caseIx=new Map(cases.map(c=>{
+      const m=new Map();
+      weigh(m,String(c.id).replace(/^o-/,''),3);weigh(m,c.title,3);weigh(m,c.aliases,3);weigh(m,c.goal,2);
+      weigh(m,arr(c.path).slice(1).join(' '),2);weigh(m,c.from,2);
+      return [c,m];
+    }));
+    const fieldIx=new Map(fields.map(f=>{
+      const m=new Map();
+      weigh(m,String(f.id).replace(/^f-(people-|ops-)?/,''),2);weigh(m,f.title,3);weigh(m,f.aliases,2);weigh(m,f.path.slice(1).join(' '),3);
+      return [f,m];
+    }));
+    // Vocabulary for typo repair.
+    const vocab=new Set([...STOP,...CUEWORDS,...Object.keys(SYN),...Object.values(SYN)]);
+    const learn=s=>toks(s).forEach(t=>vocab.add(t));
+    aliases.forEach(a=>a.t.forEach(t=>vocab.add(t)));
+    caseIx.forEach(m=>m.forEach((_,t)=>vocab.add(t)));
+    fieldIx.forEach(m=>m.forEach((_,t)=>vocab.add(t)));
+    edges.forEach(e=>learn(e.via));
+    arr(B.reports).forEach(r=>{if(r){learn(r.title);learn(r.aliases)}});
+    // Title words per case, used to prefer the case the question describes most closely.
+    const titleIx=new Map(cases.map(c=>[c,[...new Set(toks(c.title).filter(t=>t.length>1&&!STOP.has(t)))]]));
+    const caseOrigins=new Set(cases.map(c=>key(c.from)));
+    const aliasWords=new Set();aliases.forEach(a=>a.t.forEach(t=>aliasWords.add(t)));
+    IX={edges,cases,fields,canon,aliases,out,byFrom,caseIx,fieldIx,titleIx,caseOrigins,aliasWords,vocab:[...vocab],vset:vocab,fix:new Map()};
+    return IX;
+  }
+
+  function repair(t,ix){
+    if(t.length<5||/\d/.test(t)||ix.vset.has(t))return t; // short words such as "cash" stay as typed
+    if(ix.fix.has(t))return ix.fix.get(t);
+    // Closest word wins. On equal distance an object-name word wins; any other tie leaves the word alone.
+    const max=t.length>=7?2:1;let best=t,bd=max+1,bp=2,tie=false;
+    for(const v of ix.vocab){
+      if(v.length<3)continue;
+      const d=dist(t,v,max);
+      if(d>max)continue;
+      const p=ix.aliasWords.has(v)?0:1;
+      if(d<bd||(d===bd&&p<bp)){bd=d;bp=p;best=v;tie=false}
+      else if(d===bd&&p===bp&&v!==best)tie=true;
+    }
+    const r=bd<=max&&!tie?best:t;
+    ix.fix.set(t,r);return r;
+  }
+
+  /* ---------- query reading ---------- */
+  function canonical(name,ix){
+    if(!name)return '';
+    const k=key(name);
+    if(ix.canon.has(k))return ix.canon.get(k);
+    for(const a of ix.aliases)if(a.t.join(' ')===toks(name).join(' '))return a.name;
+    return '';
+  }
+  function aliasAt(t,i,ix,cued){
+    for(const a of ix.aliases){
+      if(!cued&&!a.anywhere)continue;
+      let ok=true;for(let j=0;j<a.t.length;j++)if(t[i+j]!==a.t[j]){ok=false;break}
+      if(!ok)continue;
+      if(a.t.length===1&&a.t[0]==='case'&&!cued&&i>0&&NOT_CASE.has(t[i-1]))continue;
+      if(a.t.length===1&&a.t[0]==='job'&&i>0&&t[i-1]==='additional')continue;
+      return a;
+    }
+    return null;
+  }
+  function parse(query){
+    const ix=index();
+    const raw=words(query);
+    const t=raw.map(w=>norm(repair(norm(w),ix)));
+    const used=new Array(t.length).fill(false);
+    const mentions=[];let unknown=false;
+    // 1. Starting-object phrases.
+    for(let i=0;i<t.length;i++){
+      if(used[i])continue;
+      const cue=CUES.find(([c])=>c.every((w,j)=>t[i+j]===w));
+      if(!cue)continue;
+      let j=i+cue[0].length;
+      while(j<t.length&&FILL.has(t[j]))j++;
+      if(j>=t.length)continue;
+      const a=aliasAt(t,j,ix,true);
+      if(a&&!(a.t.length===1&&HEAD.has(t[j+1])&&!ix.canon.has(key(a.t[0]+' '+t[j+1])))){
+        for(let k=i;k<j+a.t.length;k++)used[k]=true;
+        mentions.push({name:a.name,strength:cue[1],at:i});
+        i=j+a.t.length-1;
+      }else if(cue[0].some(w=>w==='bo'||w==='pbo'||w==='object')){
+        // "from bo <something unknown>": remember it so no other object is silently chosen.
+        unknown=true;for(let k=i;k<j;k++)used[k]=true;
+      }
+    }
+    // 2. Bare object names.
+    for(let i=0;i<t.length;i++){
+      if(used[i])continue;
+      const a=aliasAt(t,i,ix,false);
+      if(!a)continue;
+      for(let k=i;k<i+a.t.length;k++)used[k]=true;
+      mentions.push({name:a.name,strength:1,at:i});
+      i+=a.t.length-1;
+    }
+    // 3. Decide the starting object. Ties between different objects stay ambiguous.
+    let origin='',strength=0,ambiguous=false;
+    const top=Math.max(0,...mentions.map(m=>m.strength));
+    if(top>=2){
+      const names=[...new Set(mentions.filter(m=>m.strength===top).map(m=>m.name))];
+      if(names.length===1){origin=names[0];strength=top}else ambiguous=true;
+    }else if(top===1){
+      const names=[...new Set(mentions.map(m=>m.name))];
+      const other=names.filter(n=>n!=='Worker');
+      if(names.length===1){origin=names[0];strength=1}
+      else if(other.length===1){origin=other[0];strength=1}
+      else ambiguous=true;
+    }
+    if(unknown&&strength<3){origin='';strength=0;ambiguous=true}
+    const topic=[...new Set(t.filter((w,i)=>!used[i]&&w.length>1&&!STOP.has(w)&&!mentions.some(m=>m.at===i)))];
+    const objectWords=new Set();
+    mentions.forEach(m=>toks(m.name).forEach(w=>objectWords.add(w)));
+    const topicOnly=topic.filter(w=>!objectWords.has(w));
+    return {tokens:t,origin,strength,ambiguous,unknownOrigin:unknown,mentions:[...new Set(mentions.map(m=>m.name))],
+      topic:topicOnly,specific:topicOnly.filter(w=>!GENERIC.has(w))};
+  }
+  B.parseObjectQuery=q=>{const p=parse(q||'');return Object.assign({},p,{tokens:p.tokens.slice(),mentions:p.mentions.slice(),topic:p.topic.slice()})};
+
+  function hit(m,w){
+    if(m.has(w))return m.get(w);
+    if(w.length<4)return 0;
+    let best=0;
+    m.forEach((v,k)=>{if(k.length>=4&&(k.startsWith(w)||w.startsWith(k))&&v*0.6>best)best=v*0.6});
+    return best;
+  }
+  function score(m,words){
+    let s=0,n=0;
+    for(const w of words){const h=hit(m,w);if(h){s+=h;n++}}
+    return {s,n};
+  }
+
+  /* ---------- cases ---------- */
+  function rankCases(query,from){
+    const ix=index();
+    const q=parse(query||'');
+    const pick=canonical(from,ix)||(from?String(from).trim():'');
+    let list=ix.cases;
+    if(q.unknownOrigin)return {q,list:[]}; // "from bo <unknown>" never falls back to another object
+    // Plain "from <sub-object>" where no case starts from that object (e.g. "from job history")
+    // is a topic phrase rather than a conflicting starting-object filter.
+    const hasCasesForOrigin=!!(q.origin&&ix.caseOrigins.has(key(q.origin)));
+    const hardOrigin=!!(q.origin&&(q.strength>=3||(q.strength===2&&hasCasesForOrigin)));
+    if(pick){
+      if(hardOrigin&&key(q.origin)!==key(pick))return {q,list:[]};
+      list=list.filter(c=>key(c.from)===key(pick));
+    }else if(hardOrigin){
+      list=list.filter(c=>key(c.from)===key(q.origin));
+    }
+    const activeOrigin=pick||(hardOrigin?q.origin:'');
+    let words=q.topic.slice();
+    // Non-case-origin mentions (e.g. "job history") and mentions when no topic words remain
+    // (e.g. "payment history" from Worker) belong to the search topic.
+    if(q.mentions.length){
+      const extra=q.mentions.filter(n=>!ix.caseOrigins.has(key(n))||(!words.length&&(!activeOrigin||key(n)!==key(activeOrigin))))
+        .flatMap(n=>toks(n)).filter(w=>w.length>1&&!STOP.has(w));
+      for(const w of extra)if(!words.includes(w))words.push(w);
+    }
+    // A bare object name such as "payment history" is itself the topic.
+    if(!words.length&&q.mentions.length&&(!hardOrigin||pick)){
+      words=[...new Set(q.mentions.flatMap(n=>toks(n)).filter(w=>w.length>1&&!STOP.has(w)))];
+    }
+    if(!words.length){
+      if(!String(query||'').trim())return {q,list:pick?list.map(c=>({c,s:0,n:0})):[]};
+      if(pick||hardOrigin||q.origin)return {q,list:list.filter(c=>pick||key(c.from)===key(q.origin)).map(c=>({c,s:0,n:0}))};
+      if(q.mentions.length)return {q,list:list.filter(c=>q.mentions.some(n=>key(n)===key(c.from))).map(c=>({c,s:0,n:0}))};
+      return {q,list:[]};
+    }
+    const need=Math.max(1,Math.ceil(words.length/2));
+    const qset=new Set(q.tokens);
+    const out=[];
+    list.forEach((c,i)=>{
+      const m=ix.caseIx.get(c);
+      const r=score(m,words);
+      if(r.n<need)return;
+      let s=r.s+r.n*2;
+      if(r.n===words.length)s+=4;
+      const tw=ix.titleIx.get(c)||[];
+      if(tw.length)s+=4*tw.filter(w=>qset.has(w)).length/tw.length;
+      if(!pick&&q.origin&&key(c.from)===key(q.origin))s+=q.strength===1?(q.origin==='Worker'?2:4):0;
+      if(!pick&&!q.origin&&q.mentions.some(n=>key(n)===key(c.from)))s+=2;
+      out.push({c,s,n:r.n,i});
+    });
+    out.sort((a,b)=>b.s-a.s||a.i-b.i);
+    return {q,list:out};
+  }
+  B.findObjectCases=function(query,from){
+    return rankCases(query||'',from||'').list.map(x=>x.c);
+  };
+
+  /* ---------- routes to fields ---------- */
+  function routes(from,ix){
+    const start=key(from);
+    const done=[{node:start,edges:[]}];
+    let level=[{node:start,edges:[],seen:new Set([start])}];
+    for(let hop=0;hop<MAX_HOPS&&level.length&&done.length<MAX_ROUTES;hop++){
+      const next=[];
+      for(const r of level){
+        if(r.edges.length&&labelEdge(r.edges[r.edges.length-1]))continue; // a view or file ends the route
+        for(const e of ix.out.get(r.node)||[]){
+          const to=key(e.to);
+          if(r.seen.has(to))continue; // no cycles, including self links
+          const nr={node:to,edges:r.edges.concat([e]),seen:new Set(r.seen).add(to)};
+          done.push(nr);next.push(nr);
+          if(done.length>=MAX_ROUTES)break;
+        }
+        if(done.length>=MAX_ROUTES)break;
+      }
+      level=next;
+    }
+    return done;
+  }
+  B.findObjectPaths=function(from,query){
+    const ix=index();
+    const q=parse(query||'');
+    let start=canonical(from,ix)||(from?String(from).trim():'');
+    // A stated starting object never gets silently swapped for another one.
+    if(start&&q.strength>=2&&q.origin&&key(q.origin)!==key(start))return [];
+    if(start&&q.unknownOrigin)return [];
+    if(!start&&q.origin&&q.strength>=2)start=q.origin;
+    const words=q.topic.length?q.topic:[];
+    const extra=q.mentions.filter(n=>!start||key(n)!==key(start)).flatMap(n=>toks(n));
+    const res=[];
+    const consider=(edges,f,hops)=>{
+      const unknown=edges.some(e=>e.kind==='unknown');
+      const conditional=!!f.conditional||unknown||edges.some(e=>e.conditional||labelEdge(e));
+      if(!words.length){
+        if(!String(query||'').trim()&&hops===0)res.push({edges,field:f,conditional,unknown,s:0,n:0,hops});
+        return;
+      }
+      const m=ix.fieldIx.get(f);const r=score(m,words);
+      const need=Math.max(1,Math.ceil(words.length/2));
+      if(r.n<need)return;
+      const b=score(m,extra).s;
+      res.push({edges,field:f,conditional,unknown,s:r.s+b*0.5+(r.n===words.length?4:0),n:r.n,hops});
+    };
+    if(!start){
+      if(!words.length||q.unknownOrigin||q.ambiguous)return [];
+      ix.fields.forEach(f=>consider([],f,0));
+    }else{
+      for(const r of routes(start,ix))
+        for(const f of ix.byFrom.get(r.node)||[])consider(r.edges,f,r.edges.length);
+      if(!words.length&&String(query||'').trim()&&q.origin&&key(q.origin)===key(start))
+        for(const f of ix.byFrom.get(key(start))||[])res.push({edges:[],field:f,conditional:!!f.conditional,unknown:false,s:0,n:0,hops:0});
+    }
+    res.sort((a,b)=>b.n-a.n||b.s-a.s||a.hops-b.hops||(a.conditional-b.conditional));
+    return res.map(x=>({edges:x.edges,field:x.field,conditional:x.conditional,unknown:x.unknown}));
+  };
+
+  /* ---------- confident intent ---------- */
+  B.objectIntent=function(query){
+    if(!String(query||'').trim())return null;
+    const ix=index();
+    const {q,list}=rankCases(query,'');
+    if(!q.origin||q.ambiguous||q.unknownOrigin||!q.specific.length||!list.length)return null;
+    const top=list[0];
+    if(key(top.c.from)!==key(q.origin))return null;
+    if(top.n<q.topic.length)return null; // every topic word must be explained by the case
+    if(list[1]&&list[1].s===top.s&&key(list[1].c.from)===key(top.c.from))return null;
+    // Every object the reader named must sit on the case's path.
+    const onPath=new Set(arr(top.c.path).map(key));
+    if(q.mentions.some(n=>key(n)!==key(q.origin)&&!onPath.has(key(n))&&!arr(top.c.path).some(p=>key(p).includes(key(n)))))return null;
+    // A bare mention without a starting phrase is only enough when nothing else competes.
+    if(q.strength===1&&list.some(x=>x!==top&&x.s>=top.s-1))return null;
+    // Paired termination report plans keep first place over object walkthroughs,
+    // while generic field-catalog reports must not override hand-crafted object walkthroughs.
+    if(typeof B.matchReport==='function'){
+      for(const r of arr(B.reports)){
+        if(!r||!r.other||key(r.from)!==key(q.origin))continue;
+        let ok=false;try{ok=B.matchReport(r,query)}catch(e){ok=false}
+        if(ok)return null;
+      }
+    }
+    return top.c;
+  };
+
+  index();
+})(BOOK);
+
+/* ---- assets/objects.js ---- */
+/* Object map: walk from one Workday business object to another.
+   Data comes from BOOK.objectEdges, BOOK.objectCases and BOOK.fieldPaths through the engine in assets/object-engine.js.
+   Never show a link as definite unless the data says it is. Every piece of text passes through esc(). */
+(function(B){
+  const FEATURED=['o-staffing-jobs','o-case-jobs','o-history-jobs','o-payment-history','o-worker-jobs'];
+  const COMMON=['Worker','Staffing Event','Case','Worker History','Payroll Result','Payment History','Position','Job','Expense Report'];
+  const FIRST=5;
+  const state={q:'',from:''};
+  const arr=x=>Array.isArray(x)?x:[];
+  const cases=()=>arr(B.objectCases);
+  const edges=()=>arr(B.objectEdges);
+  const fieldsData=()=>arr(B.fieldPaths);
+  function origins(){
+    if(arr(B.objectOrigins).length)return B.objectOrigins.slice();
+    const s=new Set();
+    edges().forEach(e=>{s.add(e.from);s.add(e.to)});
+    cases().forEach(c=>s.add(c.from));
+    fieldsData().forEach(f=>s.add(f.from));
+    return [...s].filter(Boolean).sort();
+  }
+  function safe(fn,fallback){try{const r=fn();return r==null?fallback:r}catch(e){return fallback}}
+  function findCases(q,from){
+    if(typeof B.findObjectCases==='function')return arr(safe(()=>B.findObjectCases(q,from),[]));
+    return [];
+  }
+  function findPaths(from,q){
+    if(typeof B.findObjectPaths==='function')return arr(safe(()=>B.findObjectPaths(from,q),[]));
+    return [];
+  }
+  const KIND={one:'One record',many:'List · zero or more'};
+  function badge(kind){
+    return KIND[kind]?'<span class="om-b om-'+(kind==='many'?'many':'one')+'">'+KIND[kind]+'</span>':'';
+  }
+  const confirmTag='<span class="om-b om-cond">Confirm in your tenant</span>';
+  function edgeFor(a,b){
+    return edges().find(e=>e.from===a&&(e.to===b||e.via===b));
+  }
+  function nextLabel(link){
+    if(/^#r-/.test(link))return 'Open the report plan';
+    if(/^#f-/.test(link))return 'Open the field path';
+    if(/^#g-/.test(link))return 'Open the lesson';
+    if(/^#l-/.test(link))return 'Open the lab';
+    if(/^#p-/.test(link))return 'Open the playbook';
+    return 'Go to the next step';
+  }
+  function safeLink(link){
+    return typeof link==='string'&&/^#[A-Za-z0-9_-]+$/.test(link)?link:'';
+  }
+
+  /* A route is an ordered list. Each step may carry a "via" label and a one/list badge, only when known. */
+  function route(nodes,esc){
+    return '<ol class="om-route">'+nodes.map((n,i)=>
+      '<li'+(n.field?' class="om-field"':'')+'>'+
+      (i&&n.via?'<span class="om-via">via '+esc(n.via)+'</span>':'')+
+      '<strong>'+esc(n.label)+'</strong>'+
+      '<span class="om-tags">'+(i?'':'<span class="om-b om-start">Start here</span>')+(n.badge||'')+(n.cond?confirmTag:'')+(n.field?'<span class="om-b om-val">Field</span>':'')+'</span></li>'
+    ).join('')+'</ol>';
+  }
+  /* A case path mixes records and link labels, e.g. Staffing Event, Worker, Additional Jobs, Job.
+     Track the current record so a link label (via) and the record it leads to are matched to one edge. */
+  function caseNodes(c){
+    const p=arr(c.path);let obj=p[0],pending=null;
+    return p.map((label,i)=>{
+      if(!i)return {label};
+      if(pending&&pending.to===label){obj=label;pending=null;return {label}}
+      pending=null;
+      const e=edgeFor(obj,label);
+      if(!e)return {label};
+      if(e.to===label)obj=label;else{obj=e.to;pending=e}
+      return {label,badge:badge(e.kind),cond:!!e.conditional};
+    });
+  }
+  function shortAnswer(c){
+    const p=arr(c.path);
+    return 'Start from '+c.from+(p.length>1?'. Follow '+p.slice(1).join(' → ')+'.':'.')+
+      (c.conditional?' At least one link is not confirmed in the guides, so check each one in Business Object Details before you build.':' The guides document this route. Still test it with Priya (E1001).');
+  }
+  function pathNodes(p){
+    const es=arr(p.edges),f=p.field||{};
+    const nodes=[{label:es.length?es[0].from:f.from}];
+    es.forEach(e=>nodes.push({label:e.to,via:e.via,badge:badge(e.kind),cond:!!e.conditional}));
+    const fp=arr(f.path),li=f.listIndex||1;
+    fp.slice(1).forEach((label,k)=>{
+      const i=k+1,last=i===fp.length-1;
+      let b='';
+      if(f.many&&i===li)b=badge('many');
+      else if(!f.many)b=last?'<span class="om-b om-one">Single value</span>':badge('one');
+      nodes.push({label,badge:b,field:last,cond:last&&!!f.conditional});
+    });
+    return nodes;
+  }
+
+  function article(c,esc){
+    const link=safeLink(c.link),steps=arr(c.steps);
+    return '<article class="card om-case" id="'+esc(c.id)+'" aria-labelledby="'+esc(c.id)+'-h">'+
+      '<p class="om-back"><a href="#objects">← All object examples</a></p>'+
+      '<p class="om-kick'+(c.conditional?' om-kick-cond':'')+'">'+(c.conditional?'Possible route · confirm each link':'Known example')+' · starts from '+esc(c.from)+'</p>'+
+      '<h2 id="'+esc(c.id)+'-h" tabindex="-1">'+esc(c.title)+'</h2>'+
+      (c.goal?'<p class="om-goal"><span>You want</span> '+esc(c.goal)+'</p>':'')+
+      '<p class="om-answer">'+esc(shortAnswer(c))+'</p>'+
+      (link?'<p><a class="om-go" href="'+esc(link)+'">'+nextLabel(link)+' →</a></p>':'')+
+      '<details class="om-more" open><summary>The path, link by link</summary>'+route(caseNodes(c),esc)+
+      '<p class="note">“One record” means the link returns a single record. “List” means it can return none, one or several. No badge means the guides do not settle it, so check it yourself.</p></details>'+
+      (steps.length?'<details class="om-more"><summary>Short steps ('+steps.length+')</summary><ol class="om-steps">'+steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol></details>':'')+
+      (c.check?'<div class="om-check'+(c.conditional?' om-check-cond':'')+'"><strong>Check before you rely on it</strong><p>'+esc(c.check)+'</p></div>':'')+
+      (c.source?'<details class="om-more"><summary>Source</summary><p class="note">'+esc(c.source)+'</p></details>':'')+
+      '<div class="row om-actions">'+(link?'<a href="'+esc(link)+'">'+nextLabel(link)+'</a>':'')+
+      '<button type="button" class="om-change">Change the starting object</button>'+
+      '<a href="#fields">Find a field instead</a></div></article>';
+  }
+
+  function caseItem(c,esc,best){
+    return '<li><a class="om-item'+(best?' om-best':'')+'" href="#'+esc(c.id)+'">'+
+      (best?'<span class="om-b om-one">Best match</span>':'')+
+      '<strong>'+esc(c.title)+'</strong><span>Starts from '+esc(c.from)+' · '+(c.conditional?'Possible route, confirm each link':'Known example')+'</span></a></li>';
+  }
+  function edgeItem(e,esc,dir){
+    const other=dir==='out'?e.to:e.from;
+    return '<li class="om-edge"><div><strong>'+esc(dir==='out'?e.via+' → '+e.to:e.from+' → '+e.via)+'</strong>'+
+      '<span class="om-tags">'+badge(e.kind)+(e.conditional?confirmTag:'<span class="om-b om-ok">Documented link</span>')+'</span></div>'+
+      (e.check?'<details><summary>What to check</summary><p>'+esc(e.check)+'</p>'+(e.source?'<p class="note">'+esc(e.source)+'</p>':'')+'</details>':'')+
+      '<button type="button" class="om-walk" data-from="'+esc(other)+'">Start from '+esc(other)+'</button></li>';
+  }
+  function pathItem(p,esc){
+    const f=p.field||{},cond=!!(p.conditional||f.conditional);
+    const id=typeof f.id==='string'&&/^[A-Za-z0-9_-]+$/.test(f.id)?f.id:'';
+    const rep=typeof f.reportId==='string'&&/^[A-Za-z0-9_-]+$/.test(f.reportId)?f.reportId:'';
+    return '<li class="card om-path'+(cond?' om-path-cond':'')+'"><p class="om-kick'+(cond?' om-kick-cond':'')+'">'+(cond?'Possible path · confirm each link':'Path from the guides')+'</p>'+
+      '<h3>'+esc(f.title)+'</h3>'+route(pathNodes(p),esc)+
+      (f.check?'<details><summary>What to check</summary><p>'+esc(f.check)+'</p>'+(f.source?'<p class="note">'+esc(f.source)+'</p>':'')+'</details>':'')+
+      '<div class="row">'+(id?'<a href="#'+esc(id)+'">Field details</a>':'')+(rep?'<a href="#'+esc(rep)+'">Build this report →</a>':'')+'</div></li>';
+  }
+  function capped(items,render,key,label){
+    if(!items.length)return '';
+    const more=items.length-FIRST;
+    return '<ul class="om-list" data-key="'+key+'">'+items.map((x,i)=>render(x).replace(/^<li/,'<li'+(i>=FIRST?' hidden':''))).join('')+'</ul>'+
+      (more>0?'<button type="button" class="om-showmore" data-key="'+key+'">Show '+more+' more '+label+'</button>':'');
+  }
+  function dedupe(paths){
+    const seen=new Set();
+    return paths.filter(p=>{
+      const k=(p.field&&p.field.id)+'|'+arr(p.edges).map(e=>e.from+'>'+e.via+'>'+e.to).join(',');
+      if(seen.has(k))return false;seen.add(k);return true;
+    }).sort((a,b)=>(!!a.conditional-!!b.conditional)||(arr(a.edges).length-arr(b.edges).length));
+  }
+
+  function results(esc){
+    const q=state.q.trim().slice(0,200),from=state.from;
+    let html='',status='';
+    if(!q&&!from){
+      const list=cases();
+      status=list.length+' example'+(list.length===1?'':'s')+'. Type a question or choose a starting object.';
+      html=list.length?'<section aria-labelledby="omAllH"><h2 id="omAllH">All examples</h2>'+capped(list,c=>caseItem(c,esc),'all','examples')+'</section>':'';
+      return {html,status,empty:!list.length};
+    }
+    const found=findCases(q,from);
+    const rawBest=q&&typeof B.objectIntent==='function'?safe(()=>B.objectIntent(q),null):null;
+    const best=rawBest&&(!from||rawBest.from===from)?rawBest:null;
+    const shownCases=best&&found.indexOf(best)<0?[best].concat(found):found;
+    let paths=[];
+    if(from)paths=findPaths(from,q);
+    else if(q)origins().forEach(o=>{paths=paths.concat(findPaths(o,q))});
+    paths=dedupe(paths);
+    const out=from?edges().filter(e=>e.from===from):[],inn=from?edges().filter(e=>e.to===from):[];
+    if(shownCases.length)html+='<section aria-labelledby="omCaseH"><h2 id="omCaseH">Examples</h2><p class="note">Walkthroughs with steps, checks and sources.</p>'+
+      capped(shownCases,c=>caseItem(c,esc,c===best),'cases','examples')+'</section>';
+    if(paths.length)html+='<section aria-labelledby="omPathH"><h2 id="omPathH">'+(q?'Paths to matching fields':'Fields you can reach from '+esc(from))+'</h2>'+
+      '<p class="note">Built from the field paths in this book. A path marked “confirm” is a route to investigate, not a confirmed field.</p>'+
+      capped(paths,p=>pathItem(p,esc),'paths','paths')+'</section>';
+    if(out.length||inn.length)html+='<section aria-labelledby="omEdgeH"><h2 id="omEdgeH">Records linked to '+esc(from)+'</h2>'+
+      (out.length?'<h3>Where you can go next</h3>'+capped(out,e=>edgeItem(e,esc,'out'),'out','links'):'')+
+      (inn.length?'<h3>Where you can come from</h3>'+capped(inn,e=>edgeItem(e,esc,'in'),'in','links'):'')+'</section>';
+    const n=shownCases.length,m=paths.length,k=out.length+inn.length;
+    status=n+' example'+(n===1?'':'s')+', '+m+' field path'+(m===1?'':'s')+(from?', '+k+' linked record'+(k===1?'':'s')+' from '+from:'')+(q?' for “'+q+'”.':'.');
+    return {html,status,empty:!(n||m||k)};
+  }
+
+  function recovery(esc){
+    const q=state.q.trim(),from=state.from;
+    return '<section class="card om-empty" aria-labelledby="omNoH"><h2 id="omNoH">No example matches yet</h2>'+
+      '<p>That does not mean Workday lacks the data. It means this book has not checked that route.</p><ol>'+
+      (q?'<li>Try fewer or simpler words, such as “jobs” or “manager”.</li>':'')+
+      (from?'<li><button type="button" class="om-clearfrom">Search every starting object</button> instead of only '+esc(from)+'.</li>':'')+
+      '<li>Try a nearby record. A Staffing Event or a Case usually leads to a Worker first.</li>'+
+      '<li><a href="#fields">Find which object holds a value</a> or <a href="#g-foundations-1">learn how business objects link</a>.</li>'+
+      '<li>In your test tenant, open Business Object Details on the starting object and follow one link at a time.</li></ol></section>';
+  }
+
+  B.showObjects=function(focus,esc){
+    const root=document.getElementById('v-objects');if(!root)return;
+    const all=cases(),hit=focus?all.find(c=>c.id===focus):null;
+    if(hit){state.q='';state.from=hit.from||''}
+    const og=origins();
+    if(state.from&&og.indexOf(state.from)<0)state.from='';
+    const common=COMMON.filter(o=>og.indexOf(o)>=0);
+    const feat=FEATURED.map(id=>all.find(c=>c.id===id)).filter(Boolean);
+    root.innerHTML='<div class="om">'+
+      '<header class="om-head"><h1>Object map</h1><p class="om-lead">A business object is a kind of record, such as a Worker or a Staffing Event. To reach a value, you start on one record and follow links to others. Pick an example, or type what you need. We use Priya (E1001) as the test worker.</p></header>'+
+      (focus&&!hit?'<p class="card om-empty" role="alert">That example is not in the map. Choose one below.</p>':'')+
+      (hit?article(hit,esc):'')+
+      (feat.length?'<section class="om-feat" aria-labelledby="omFeatH"><h2 id="omFeatH">'+(hit?'Other common questions':'Common questions')+'</h2><ul>'+
+        feat.map(c=>'<li><a href="#'+esc(c.id)+'"'+(c===hit?' aria-current="page"':'')+'><span class="om-from">'+esc(c.from)+'</span><strong>'+esc(c.title)+'</strong></a></li>').join('')+'</ul></section>':'')+
+      '<form class="card om-controls" role="search" aria-label="Search the object map">'+
+        '<label for="objectQuery">What do you need?</label>'+
+        '<input type="search" id="objectQuery" autocomplete="off" maxlength="200" placeholder="Additional jobs, payment history…">'+
+        '<label for="objectFrom">Starting object (optional)</label>'+
+        '<select id="objectFrom"><option value="">Any starting object</option>'+og.map(o=>'<option value="'+esc(o)+'">'+esc(o)+'</option>').join('')+'</select>'+
+        '<button type="button" id="objectReset">Clear</button></form>'+
+      (common.length?'<section class="om-browse" aria-labelledby="omBrowseH"><h2 id="omBrowseH">Or browse by where you start</h2>'+
+        '<p class="note">Pick a record to see what links to it and which fields you can reach. More starting objects are in the list above.</p><div class="chips">'+
+        common.map(o=>'<button type="button" class="chip om-origin" data-from="'+esc(o)+'">'+esc(o)+'</button>').join('')+'</div></section>':'')+
+      '<p id="objectStatus" class="om-status" role="status" aria-live="polite"></p>'+
+      '<div id="objectResults"></div></div>';
+    const q=root.querySelector('#objectQuery'),f=root.querySelector('#objectFrom'),res=root.querySelector('#objectResults'),st=root.querySelector('#objectStatus');
+    q.value=state.q;f.value=state.from;
+    function draw(){
+      state.q=q.value;state.from=f.value;
+      const r=results(esc);
+      res.innerHTML=r.html+(r.empty?recovery(esc):'');
+      st.textContent=r.empty?'No match. Suggestions below.':r.status;
+      root.querySelectorAll('.om-origin').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.from===state.from)));
+    }
+    function setFrom(v){if(v&&![...f.options].some(o=>o.value===v)){const o=document.createElement('option');o.value=o.textContent=v;f.appendChild(o)}f.value=v;draw();const h=res.querySelector('h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true});h.scrollIntoView({block:'start'})}}
+    q.oninput=draw;f.onchange=draw;
+    root.querySelector('form').onsubmit=ev=>{ev.preventDefault();draw();const h=res.querySelector('h2');if(h)h.scrollIntoView({block:'start'})};
+    root.querySelector('#objectReset').onclick=()=>{q.value='';f.value='';draw();q.focus()};
+    root.onclick=ev=>{
+      const t=ev.target.closest('button');if(!t||!root.contains(t))return;
+      if(t.classList.contains('om-origin'))setFrom(t.dataset.from===state.from?'':t.dataset.from);
+      else if(t.classList.contains('om-walk')){q.value='';setFrom(t.dataset.from)}
+      else if(t.classList.contains('om-clearfrom')){f.value='';draw();f.focus()}
+      else if(t.classList.contains('om-change')){f.focus();f.scrollIntoView({block:'center'})}
+      else if(t.classList.contains('om-showmore')){
+        const ul=root.querySelector('.om-list[data-key="'+t.dataset.key+'"]');
+        if(ul){const first=ul.querySelector('li[hidden]');ul.querySelectorAll('li[hidden]').forEach(li=>li.hidden=false);t.remove();
+          const a=first&&first.querySelector('a,button,summary');if(a)a.focus()}
+      }
+    };
+    draw();
+    if(hit){
+      const h=document.getElementById(hit.id+'-h');
+      if(h){h.focus({preventScroll:true});h.scrollIntoView({block:'start'})}
+    }else window.scrollTo(0,0);
+  };
+})(BOOK);
+
 /* ---- assets/reports.js ---- */
 (function () {
   var A = function (x) { return x || []; };
@@ -7502,6 +9144,28 @@ BOOK.makeFieldReport = function(f) {
         A(r.steps).map(function (s, i) { return (i + 1) + ". " + s; }), ["", "Filters:"], A(r.filters).map(function (s) { return "- " + s; }),
         ["", "Tests:"], A(r.tests).map(function (s) { return "- " + s; }), ["", "Confirm in your tenant: " + r.warning, "Source: " + r.source],
         r.fieldId ? ["Field: #" + r.fieldId] : [], r.other ? ["Alternative: #" + r.other] : []).join("\n");
+  }
+  var okCase = function (c) { return c && /^o-[a-z0-9-]+$/.test(c.id || "") && c.title; };
+  /* Object walkthroughs whose next step is this report plan. */
+  function cases(r) { return A(BOOK.objectCases).filter(function (c) { return okCase(c) && c.link === "#" + r.id; }).slice(0, 3); }
+  /* A strong object intent first, then other ranked walkthroughs for the catalog search. */
+  function objectHits(q, from) {
+    q = String(q || "").trim(); if (!q) return [];
+    var out = [], seen = {};
+    function add(c, strong) { if (okCase(c) && !seen[c.id]) { seen[c.id] = 1; out.push({ c: c, strong: strong }); } }
+    try {
+      if (typeof BOOK.objectIntent === "function") {
+        var intent = BOOK.objectIntent(q);
+        if (intent && (!from || intent.from === from)) add(intent, true);
+      }
+    } catch (e) {}
+    try {
+      if (typeof BOOK.findObjectCases === "function") {
+        var origins = A(BOOK.objectOrigins);
+        A(BOOK.findObjectCases(q, origins.indexOf(from) > -1 ? from : "")).forEach(function (c) { add(c, false); });
+      }
+    } catch (e) {}
+    return out.slice(0, 3);
   }
   function article(r, esc) {
     var li = function (a) { return A(a).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join(""); };
@@ -7517,7 +9181,9 @@ BOOK.makeFieldReport = function(f) {
       '<section aria-labelledby="rs5"><h3 id="rs5">5. Tests</h3><ul>' + li(r.tests) + "</ul></section>" +
       '<section class="note rp-warn" aria-labelledby="rs6"><h3 id="rs6">6. Warning: confirm in your tenant</h3><p>' + esc(r.warning) + "</p></section>" +
       '<section aria-labelledby="rs7"><h3 id="rs7">7. References</h3><ul><li>' + esc(r.source) + "</li>" +
-      (r.fieldId ? '<li>Field: <a href="#' + esc(r.fieldId) + '">' + 'Inspect the field path' + "</a></li>"  : "") + '<li><a href="#fields">Find which object holds a value</a></li></ul></section>' +
+      (r.fieldId ? '<li>Field: <a href="#' + esc(r.fieldId) + '">' + 'Inspect the field path' + "</a></li>"  : "") + '<li><a href="#fields">Find which object holds a value</a></li>' +
+      cases(r).map(function (c) { return '<li>Object walkthrough: <a href="#' + esc(c.id) + '">' + esc(c.title) + "</a></li>"; }).join("") +
+      '<li><a href="#objects">Trace how the objects link in the Object map</a></li></ul></section>' +
       '<button type="button" id="copyPlan">Copy full plan</button></article>';
   }
   BOOK.showReports = function (focus, esc) {
@@ -7529,15 +9195,22 @@ BOOK.makeFieldReport = function(f) {
       '<label class="field">Starting object<select id="reportFrom"><option value="">Any starting object</option>' +
       froms.map(function (f) { return '<option value="' + esc(f) + '">' + esc(f) + "</option>"; }).join("") + "</select></label>" +
       '<button type="button" id="reportReset">Reset</button></div><p id="reportStatus" class="row" role="status" aria-live="polite"></p>' +
+      '<div id="reportObjects" class="rp-objects" hidden></div>' +
+      '<p class="note">Not sure which object to start from? <a href="#objects">Open the Object map</a> to see how one record links to the next.</p>' +
       '<nav id="reportList" aria-label="Report catalog"></nav><p id="reportEmpty" class="note" hidden>No report matches. Try fewer words or choose “Any starting object”.</p></section>';
     v.innerHTML = hit ? article(hit, esc) + '<details><summary>Browse all reports</summary>' + cat + "</details>" : cat;
     var q = v.querySelector("#reportQuery"), f = v.querySelector("#reportFrom"), list = v.querySelector("#reportList"),
-      empty = v.querySelector("#reportEmpty"), st = v.querySelector("#reportStatus"), cp = v.querySelector("#copyPlan");
+      empty = v.querySelector("#reportEmpty"), st = v.querySelector("#reportStatus"), ob = v.querySelector("#reportObjects"), cp = v.querySelector("#copyPlan");
     function draw() {
       var s = R.filter(function (r) { return (!f.value || r.from === f.value) && BOOK.matchReport(r, q.value); });
       list.innerHTML = s.length ? "<ul>" + s.map(function (r) {
         return '<li><a href="#' + esc(r.id) + '"' + (r === hit ? ' aria-current="page"' : "") + "><strong>" + esc(r.title) + "</strong><span>" + esc(r.from) + " · " + esc(r.row) + "</span></a></li>";
       }).join("") + "</ul>" : "";
+      var oh = objectHits(q.value, f.value);
+      ob.innerHTML = oh.length ? "<p><strong>" + (oh[0].strong ? "Direct answer from the object map" : "Object walkthroughs") + "</strong></p><ul>" + oh.map(function (h) {
+        return '<li><a href="#' + esc(h.c.id) + '">' + esc(h.c.title) + " →</a> <span class=\"note\">" + esc(A(h.c.path).join(" → ")) + (h.c.conditional ? " · Confirm this route" : "") + "</span></li>";
+      }).join("") + "</ul>" : "";
+      ob.hidden = !oh.length;
       empty.hidden = s.length > 0; st.textContent = s.length + " of " + R.length + " report" + (R.length === 1 ? "" : "s") + " shown";
     }
     q.oninput = draw; f.onchange = draw;
@@ -7669,7 +9342,34 @@ BOOK.mountDirectory=function(root,esc){
   };
   const words=s=>s.toLowerCase().replace(/e-mail/g,'email').replace(/[’']s\b/g,'').split(/[^a-z0-9]+/).filter(Boolean);
   const records=B.fieldPaths.map(f=>({f,terms:words([f.title,f.aliases,...f.path].join(' '))}));
-  const origins=[...new Set(records.map(r=>r.f.from))].sort();
+  const fieldOrigins=new Set(records.map(r=>r.f.from));
+  /* Starting objects also include object-map origins, such as Staffing Event, when loaded. */
+  const origins=()=>[...new Set([...fieldOrigins,...(Array.isArray(B.objectOrigins)?B.objectOrigins:[]).filter(o=>typeof o==='string'&&o.trim())])].sort();
+  const safe=fn=>{try{return fn()||[]}catch(e){return []}};
+  /* Hand-crafted object walkthroughs and object routes for the current query and starting object. */
+  function objectAnswers(q,o,esc){
+    let cases=[],paths=[];
+    if(q&&typeof B.findObjectCases==='function')cases=safe(()=>B.findObjectCases(q,o));
+    else if(!q&&o&&!fieldOrigins.has(o))cases=(B.objectCases||[]).filter(c=>c&&c.from===o);
+    cases=cases.filter(c=>c&&/^o-[a-z0-9-]+$/.test(c.id||'')).slice(0,3);
+    if(q&&o&&typeof B.findObjectPaths==='function')
+      paths=safe(()=>B.findObjectPaths(o,q)).filter(p=>p&&p.field&&p.field.id&&Array.isArray(p.edges)&&p.edges.length).slice(0,4);
+    if(!cases.length&&!paths.length)return '';
+    const route=p=>{
+      const hops=[esc(p.edges[0].from)];
+      p.edges.forEach(e=>hops.push(esc(e.to)+'<small>'+(e.via&&e.via!==e.to?'via '+esc(e.via)+' · ':'')+
+        (e.kind==='many'?'list':e.kind==='one'?'one record':'confirm one or many')+'</small>'));
+      p.field.path.slice(1).forEach(x=>hops.push(esc(x)));
+      return hops.join(' → ');
+    };
+    return (cases.length?'<h2>Direct answer'+(cases.length>1?'s':'')+' from the object map</h2><ul>'+cases.map(c=>
+      '<li><a href="#'+esc(c.id)+'"><strong>'+esc(c.title)+' →</strong></a><br><span class="note">'+
+      esc((c.path||[]).join(' → '))+(c.conditional?' · Confirm this route':'')+'</span></li>').join('')+'</ul>':'')+
+      (paths.length?'<h2>Routes from '+esc(o)+'</h2><ul>'+paths.map(p=>
+      '<li><a href="#'+esc(p.field.id)+'">'+esc(p.field.title)+'</a><br><span class="note">'+route(p)+
+      (p.conditional?' · Possible route. Confirm each link in your Workday environment.':'')+'</span></li>').join('')+'</ul>':'')+
+      '<p class="note">Object routes are learning examples. Test each link with Priya (E1001) in a test tenant before you build.</p>';
+  }
   function card(f,esc){
     const listIndex=f.listIndex||1;
     const path=f.path.map((label,i)=>'<span>'+esc(label)+'<small>'+
@@ -7699,8 +9399,9 @@ BOOK.mountDirectory=function(root,esc){
     }
     root.innerHTML='<div><h1>Find a Workday field</h1><p>What do you need to show? A business object is a kind of record. Your report’s primary business object is where you start. Leave it blank to compare starting points.</p></div>'+
       '<div class="card field-controls"><label>Information you need<input type="search" id="fieldQuery" placeholder="Manager email, hire date, additional jobs…"></label>'+
-      '<label>Starting object (optional)<select id="fieldFrom"><option value="">All starting points</option>'+origins.map(o=>'<option>'+esc(o)+'</option>').join('')+'</select></label><button id="fieldReset">Clear</button></div>'+
-      '<div class="row"><span id="fieldCount" role="status"></span><a href="#g-foundations-1">Business objects and data sources</a></div>'+
+      '<label>Starting object (optional)<select id="fieldFrom"><option value="">All starting points</option>'+origins().map(o=>'<option>'+esc(o)+'</option>').join('')+'</select></label><button id="fieldReset">Clear</button></div>'+
+      '<div class="row"><span id="fieldCount" role="status"></span><a href="#g-foundations-1">Business objects and data sources</a><a href="#objects">Object map: how records link</a></div>'+
+      '<section class="card" id="fieldObjects" aria-live="polite" hidden></section>'+
       '<section class="card" id="fieldEmpty" hidden><h2>No matching example</h2><p>Try fewer words or clear the starting object. Use “Trace your own fields” below to search your own directory. A missing example does not mean the field is unavailable.</p></section>'+
       '<div class="field-results">'+records.map(r=>card(r.f,esc)).join('')+'</div>'+
       '<section class="card"><h2>How to trace any field</h2><ol>'+
@@ -7719,8 +9420,10 @@ BOOK.mountDirectory=function(root,esc){
         el.hidden=!match;
         if(match)count++;
       });
+      const box=root.querySelector('#fieldObjects'),html=objectAnswers(query.value.trim(),from.value,esc);
+      box.innerHTML=html;box.hidden=!html;
       root.querySelector('#fieldCount').textContent=count+' of '+records.length+' paths';
-      root.querySelector('#fieldEmpty').hidden=count!==0;
+      root.querySelector('#fieldEmpty').hidden=count!==0||!!html;
     }
     query.oninput=from.onchange=filter;
     root.querySelector('#fieldReset').onclick=()=>{query.value=from.value='';filter();query.focus()};
@@ -8107,6 +9810,27 @@ function resolve(t,C){
   return best;
 }
 function natural(q){return /\?\s*$/.test(String(q))||words(q).length>=4}
+/* A hand-crafted object walkthrough (BOOK.objectIntent) shown with the quick card schema. */
+function objectCard(q){
+  if(typeof B.objectIntent!=='function')return null;
+  var c=null;try{c=B.objectIntent(q)}catch(e){c=null}
+  if(!c||typeof c.id!=='string'||!/^o-[a-z0-9-]+$/.test(c.id)||!str(c.title))return null;
+  var path=(Array.isArray(c.path)?c.path:[]).map(str).filter(Boolean);
+  var steps=(Array.isArray(c.steps)?c.steps:[]).map(str).filter(Boolean);
+  if(str(c.check))steps.push('Check: '+str(c.check));
+  var also=/^#[A-Za-z0-9_-]+$/.test(str(c.link))&&str(c.link)!=='#'+c.id?str(c.link):'';
+  return {id:c.id,question:str(c.title),group:'find',object:true,conditional:!!c.conditional,
+    answer:[str(c.goal),path.length?'Path: '+path.join(' → ')+'.':'',c.conditional?'Confirm each link in your Workday environment before using it.':''].filter(Boolean).join(' '),
+    steps:steps,link:'#'+c.id,action:'Open the object walkthrough',also:also,source:str(c.source)};
+}
+/* A specific object walkthrough wins unless the reader typed an exact quick-answer question. */
+function choose(q){
+  var m=match(q),oc=objectCard(q),lead=m.length&&m[0].strong?m[0]:null;
+  var exact=lead&&lead.item.question.toLowerCase()===String(q||'').trim().toLowerCase();
+  if(oc&&!exact)return {top:oc,legacy:false,rest:m};
+  if(lead)return {top:lead.item,legacy:true,rest:m.slice(1)};
+  return {top:null,legacy:false,rest:m};
+}
 function match(q){
   var C=items(),qt=toks(q);
   if(!qt.length||!C.list.length)return [];
@@ -8151,6 +9875,7 @@ function home(){
     '<div id="quickIntents" class="qintents" role="group" aria-label="Or choose what you want to do">'+
       GROUPS.map(function(g){return '<button type="button" class="qi" data-intent="'+g[0]+'" aria-pressed="false"><b>'+esc(g[1])+'</b><span>'+esc(g[2])+'</span></button>'}).join('')+
     '</div>'+
+    '<p class="note qmap"><a href="#objects"><b>Object map</b></a>: see how one record leads to another, for example from a staffing event to Priya (E1001) and her additional jobs.</p>'+
     '<p id="quickStatus" class="note qstatus" role="status" aria-live="polite"></p>'+
     '<div id="quickResults">'+
       '<div id="quickAnswer" hidden></div>'+
@@ -8186,6 +9911,8 @@ function card(it,kicker){
     '<h2 id="quickTitle" tabindex="-1">'+esc(it.question)+'</h2>'+
     (it.answer?'<p class="qans">'+esc(it.answer)+'</p>':'')+
     '<div class="qnext"><span class="qnl">Your next step</span><a id="quickNext" class="qbtn" href="'+esc(link)+'">'+esc(action)+' <span aria-hidden="true">→</span></a></div>'+
+    (it.also?'<p class="note">Then build it: <a href="'+esc(it.also)+'">open the matching lesson</a>.</p>':'')+
+    (it.object&&it.source?'<p class="note">Source: '+esc(it.source)+'</p>':'')+
     (it.steps.length?'<details id="quickSteps" class="qsteps"><summary>Show the steps ('+it.steps.length+')</summary><ol>'+it.steps.map(function(s){return '<li>'+esc(s)+'</li>'}).join('')+'</ol></details>':'')+
     '<div class="row qctl"><button type="button" id="quickBack">← Back to questions</button><button type="button" id="quickCopy">Copy link</button><button type="button" id="quickReset">Start over</button></div>'+
   '</article>';
@@ -8211,8 +9938,9 @@ function paint(root){
     if(it){top=it;kicker='Quick answer'}
     else status='That quick answer is not available here yet. Ask in your own words or choose an option below.';
   }else if(QS.q){
-    var m=match(QS.q);
-    if(m.length&&m[0].strong&&!QS.hideTop){top=m[0].item;kicker='Best match for your question';m=m.slice(1)}
+    var ch=choose(QS.q),m=ch.rest;
+    if(ch.top&&!QS.hideTop){top=ch.top;kicker=ch.legacy?'Best match for your question':'Best match: object walkthrough'}
+    else m=match(QS.q);
     list=m.map(function(x){return x.item});
     heading=top?'Other close questions':'Did you mean one of these?';
     if(!top&&!list.length){fb.innerHTML=fallback(QS.q);fb.hidden=false;status=status||'No close quick answer. Showing other ways to search.'}
@@ -8269,9 +9997,11 @@ function bind(root,opts){
     ev.preventDefault();clearTimeout(timer);
     var v=$('#quickQuery',root).value.trim();QS.q=v;QS.hideTop=false;
     if(!v){$('#quickQuery',root).focus();return}
-    var m=match(v);
-    if(m.length&&m[0].strong){setHash('#'+m[0].item.id);return}
+    var ch=choose(v);
+    if(ch.top&&ch.legacy){setHash('#'+ch.top.id);return}
+    if(QS.sel&&/^#q-/.test(location.hash))history.replaceState(null,'','#start');
     QS.sel='';paint(root);
+    if(ch.top){var tt=$('#quickTitle',root);if(tt){tt.focus();return}}
     var f=$('#quickList .qitem',root)||$('#quickFallback a,#quickSearchAll',root);
     if(f)f.focus();
   });
@@ -8328,7 +10058,7 @@ function focusAfter(root){
   if(el){el.focus({preventScroll:f!=='title'});if(f==='title')el.scrollIntoView({block:'start'})}
 }
 
-B.quick={groups:GROUPS,items:function(){return items().list},match:match,natural:natural,tokens:toks,home:home,bind:bind,afterShow:function(){focusAfter()}};
+B.quick={groups:GROUPS,items:function(){return items().list},match:match,natural:natural,choose:choose,tokens:toks,home:home,bind:bind,afterShow:function(){focusAfter()}};
 })(BOOK);
 
 /* ---- assets/app.js ---- */
@@ -8360,7 +10090,7 @@ function hl(text,toks){
 }
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
 
-var TABS=[['start','Start'],['reports','Report catalog'],['fields','Field finder'],['guides','Guides'],['library','Glossary'],['movie','Movie'],['animations','Animations'],['playbooks','Playbooks'],['meetings','Meetings and email'],['labs','Labs'],['jobmap','Job map'],['quiz','Quiz']];
+var TABS=[['start','Start'],['reports','Report catalog'],['fields','Field finder'],['objects','Object map'],['guides','Guides'],['library','Glossary'],['movie','Movie'],['animations','Animations'],['playbooks','Playbooks'],['meetings','Meetings and email'],['labs','Labs'],['jobmap','Job map'],['quiz','Quiz']];
 var cur='start',rendered={};
 var S={q:'',part:'',lv:0,kd:'',hide:false,open:false,sort:'chapter',known:new Set(store.get('known',[]))};
 var PN={},PI={};
@@ -8548,7 +10278,7 @@ function renderStart(qid){
   /* The calm question-first home comes first; the earlier home lives under More resources. */
   root.innerHTML=(Qk?Qk.home()+'<details class="fold qmore" id="moreResources"'+(moreOpen?' open':'')+'><summary>More resources: guides, glossary, learning path and progress</summary><div class="foldb">':'')+
    B.home(esc)+
-   '<div class="row"><button id="goSearch">Search all notes</button><a href="#l-report-hunter">Build a report</a> · <a href="#l-cf-picker">Choose a calculated field</a> · <a href="#l-error-decoder">Decode an error</a></div>'+
+   '<div class="row"><button id="goSearch">Search all notes</button><a href="#l-report-hunter">Build a report</a> · <a href="#objects">Trace object links</a> · <a href="#l-cf-picker">Choose a calculated field</a> · <a href="#l-error-decoder">Decode an error</a></div>'+
    '<div class="card curio" id="curioBox"></div>'+
    '<details class="fold"><summary>New to IT or computers? 4 everyday ideas (1-minute read)</summary><div class="foldb">'+
     '<div class="grid2">'+
@@ -8904,23 +10634,36 @@ function renderQuiz(){
 
 /* ---------- search box ---------- */
 var qEl=$('#q'),sr=$('#sr'),timer=null;
-var LBL={report:'Report build guides',field:'Field paths',guide:'Guides',term:'Glossary',pb:'Playbooks',phrase:'Meeting phrases',tpl:'Templates and checklists',anim:'Animations',lab:'Labs',jd:'Job map'};
+var LBL={object:'Object map',report:'Report build guides',field:'Field paths',guide:'Guides',term:'Glossary',pb:'Playbooks',phrase:'Meeting phrases',tpl:'Templates and checklists',anim:'Animations',lab:'Labs',jd:'Job map'};
 /* Quick answers rank first only for a natural question with a confident match.
    An exact title or a matching report plan keeps its existing first place. */
 function quickGroup(q,res){
   var qm=B.quick?B.quick.match(q).slice(0,3):[];
   if(!qm.length)return {html:'',first:false};
-  var top=res[0],keep=top&&(top.tl===q.toLowerCase()||(top.type==='report'&&B.matchReport(top.ref,q)));
+  var top=res[0],oc=typeof B.objectIntent==='function'?B.objectIntent(q):null;
+  var keep=top&&(top.tl===q.toLowerCase()||(top.type==='report'&&B.matchReport(top.ref,q))||(oc&&top.id===oc.id));
   return {first:B.quick.natural(q)&&qm[0].strong&&!keep,
     html:'<div class="g">Quick answers ('+qm.length+')</div>'+qm.map(function(m){
       return '<a class="qa" href="#'+esc(m.item.id)+'"><span class="t">'+esc(m.item.question)+'</span><span class="s">'+esc(m.item.answer.slice(0,100))+'</span></a>';
     }).join('')};
 }
+/* A hand-crafted object walkthrough becomes the first result only on a strong, specific intent.
+   An exact title or the staffing-event termination plan keeps first place. */
+function objectGroup(q,res){
+  if(typeof B.objectIntent!=='function')return {html:'',id:''};
+  var c=null;try{c=B.objectIntent(q)}catch(e){c=null}
+  if(!c||!/^o-[a-z0-9-]+$/.test(c.id||''))return {html:'',id:''};
+  var top=res[0];
+  if(top&&(top.tl===q.toLowerCase()||(top.id==='r-termination'&&B.intent(q).indexOf('termination')>-1)))return {html:'',id:''};
+  return {id:c.id,html:'<div class="g">Object walkthrough</div><a class="r" href="#'+esc(c.id)+'"><span class="t">'+esc(c.title)+'</span><span class="s">'+
+    esc((c.path||[]).join(' → ').slice(0,100))+(c.conditional?' · Confirm this route':'')+'</span></a>'};
+}
 function dropdown(q){
-  var res=B.search(q),qg=quickGroup(q,res);
-  if(!res.length&&!qg.html){sr.innerHTML='<div class="none">No match. Try a shorter word.</div>';sr.hidden=false;return}
-  var g={};res.forEach(function(d){(g[d.type]=g[d.type]||[]).push(d)});
-  var h=qg.first?qg.html:'';
+  var res=B.search(q),qg=quickGroup(q,res),og=objectGroup(q,res);
+  if(!res.length&&!qg.html&&!og.html){sr.innerHTML='<div class="none">No match. Try a shorter word.</div>';sr.hidden=false;return}
+  var g={};res.forEach(function(d){if(og.id&&d.id===og.id)return;(g[d.type]=g[d.type]||[]).push(d)});
+  var qFirst=qg.first&&!og.html;
+  var h=og.html+(qFirst?qg.html:'');
   if(res.partial)h+='<div class="none">No exact match. Showing results for some of your words.</div>';
   Object.keys(g).forEach(function(k){
     if(!g[k])return;
@@ -8928,7 +10671,7 @@ function dropdown(q){
       return '<a class="r" href="#'+d.id+'"><span class="t">'+esc(d.title.length>70?d.title.slice(0,70)+'...':d.title)+'</span><span class="s">'+esc((d.sn||'').slice(0,100))+'</span></a>';
     }).join('');
   });
-  if(!qg.first)h+=qg.html;
+  if(!qFirst)h+=qg.html;
   if(g.term&&g.term.length>5)h+='<button type="button" class="all" data-all="1">See all '+g.term.length+' terms in the glossary</button>';
   sr.innerHTML=h;sr.hidden=false;sr.scrollTop=0;
 }
@@ -8994,6 +10737,12 @@ function show(tab,focus){
     renderLibrary();
   }else if(tab==='reports'){B.showReports(focus,esc);focus=null}
   else if(tab==='fields'){B.showFields(esc)}
+  else if(tab==='objects'){
+    if(typeof B.showObjects==='function')B.showObjects(focus,esc);
+    else $('#v-objects').innerHTML='<div class="card"><h1>Object map</h1><p>The object map is not loaded. Use the <a href="#fields">field finder</a> or the <a href="#reports">report catalog</a>.</p></div>';
+    var oc=focus&&(B.objectCases||[]).filter(function(c){return c.id===focus})[0];
+    if(oc)crumb.innerHTML='<a href="#start">Start</a> / <a href="#objects">Object map</a> / '+esc(oc.title);
+  }
   else if(tab==='start'){renderStart(focus);focus=null}
   else if(tab!=='guides'&&!rendered[tab]){R[tab]();rendered[tab]=1}
   if(tab==='guides'){
@@ -9022,6 +10771,7 @@ function route(){
   if(TABS.some(function(t){return t[0]===h}))tab=h;
   else if(/^r-/.test(h)){tab='reports';focus=h}
   else if(/^f-/.test(h)){tab='fields';focus=h}
+  else if(/^o-/.test(h)){tab='objects';focus=h}
   else if(/^g-/.test(h)){tab='guides';focus=h}
   else if(/^t-/.test(h)){tab='library';focus=h}
   else if(/^a-/.test(h)){tab='animations';focus=h}

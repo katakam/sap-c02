@@ -7,6 +7,28 @@
         ["", "Tests:"], A(r.tests).map(function (s) { return "- " + s; }), ["", "Confirm in your tenant: " + r.warning, "Source: " + r.source],
         r.fieldId ? ["Field: #" + r.fieldId] : [], r.other ? ["Alternative: #" + r.other] : []).join("\n");
   }
+  var okCase = function (c) { return c && /^o-[a-z0-9-]+$/.test(c.id || "") && c.title; };
+  /* Object walkthroughs whose next step is this report plan. */
+  function cases(r) { return A(BOOK.objectCases).filter(function (c) { return okCase(c) && c.link === "#" + r.id; }).slice(0, 3); }
+  /* A strong object intent first, then other ranked walkthroughs for the catalog search. */
+  function objectHits(q, from) {
+    q = String(q || "").trim(); if (!q) return [];
+    var out = [], seen = {};
+    function add(c, strong) { if (okCase(c) && !seen[c.id]) { seen[c.id] = 1; out.push({ c: c, strong: strong }); } }
+    try {
+      if (typeof BOOK.objectIntent === "function") {
+        var intent = BOOK.objectIntent(q);
+        if (intent && (!from || intent.from === from)) add(intent, true);
+      }
+    } catch (e) {}
+    try {
+      if (typeof BOOK.findObjectCases === "function") {
+        var origins = A(BOOK.objectOrigins);
+        A(BOOK.findObjectCases(q, origins.indexOf(from) > -1 ? from : "")).forEach(function (c) { add(c, false); });
+      }
+    } catch (e) {}
+    return out.slice(0, 3);
+  }
   function article(r, esc) {
     var li = function (a) { return A(a).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join(""); };
     var alt = r.other && BOOK.reports.find(function (x) { return x.id === r.other; });
@@ -21,7 +43,9 @@
       '<section aria-labelledby="rs5"><h3 id="rs5">5. Tests</h3><ul>' + li(r.tests) + "</ul></section>" +
       '<section class="note rp-warn" aria-labelledby="rs6"><h3 id="rs6">6. Warning: confirm in your tenant</h3><p>' + esc(r.warning) + "</p></section>" +
       '<section aria-labelledby="rs7"><h3 id="rs7">7. References</h3><ul><li>' + esc(r.source) + "</li>" +
-      (r.fieldId ? '<li>Field: <a href="#' + esc(r.fieldId) + '">' + 'Inspect the field path' + "</a></li>"  : "") + '<li><a href="#fields">Find which object holds a value</a></li></ul></section>' +
+      (r.fieldId ? '<li>Field: <a href="#' + esc(r.fieldId) + '">' + 'Inspect the field path' + "</a></li>"  : "") + '<li><a href="#fields">Find which object holds a value</a></li>' +
+      cases(r).map(function (c) { return '<li>Object walkthrough: <a href="#' + esc(c.id) + '">' + esc(c.title) + "</a></li>"; }).join("") +
+      '<li><a href="#objects">Trace how the objects link in the Object map</a></li></ul></section>' +
       '<button type="button" id="copyPlan">Copy full plan</button></article>';
   }
   BOOK.showReports = function (focus, esc) {
@@ -33,15 +57,22 @@
       '<label class="field">Starting object<select id="reportFrom"><option value="">Any starting object</option>' +
       froms.map(function (f) { return '<option value="' + esc(f) + '">' + esc(f) + "</option>"; }).join("") + "</select></label>" +
       '<button type="button" id="reportReset">Reset</button></div><p id="reportStatus" class="row" role="status" aria-live="polite"></p>' +
+      '<div id="reportObjects" class="rp-objects" hidden></div>' +
+      '<p class="note">Not sure which object to start from? <a href="#objects">Open the Object map</a> to see how one record links to the next.</p>' +
       '<nav id="reportList" aria-label="Report catalog"></nav><p id="reportEmpty" class="note" hidden>No report matches. Try fewer words or choose “Any starting object”.</p></section>';
     v.innerHTML = hit ? article(hit, esc) + '<details><summary>Browse all reports</summary>' + cat + "</details>" : cat;
     var q = v.querySelector("#reportQuery"), f = v.querySelector("#reportFrom"), list = v.querySelector("#reportList"),
-      empty = v.querySelector("#reportEmpty"), st = v.querySelector("#reportStatus"), cp = v.querySelector("#copyPlan");
+      empty = v.querySelector("#reportEmpty"), st = v.querySelector("#reportStatus"), ob = v.querySelector("#reportObjects"), cp = v.querySelector("#copyPlan");
     function draw() {
       var s = R.filter(function (r) { return (!f.value || r.from === f.value) && BOOK.matchReport(r, q.value); });
       list.innerHTML = s.length ? "<ul>" + s.map(function (r) {
         return '<li><a href="#' + esc(r.id) + '"' + (r === hit ? ' aria-current="page"' : "") + "><strong>" + esc(r.title) + "</strong><span>" + esc(r.from) + " · " + esc(r.row) + "</span></a></li>";
       }).join("") + "</ul>" : "";
+      var oh = objectHits(q.value, f.value);
+      ob.innerHTML = oh.length ? "<p><strong>" + (oh[0].strong ? "Direct answer from the object map" : "Object walkthroughs") + "</strong></p><ul>" + oh.map(function (h) {
+        return '<li><a href="#' + esc(h.c.id) + '">' + esc(h.c.title) + " →</a> <span class=\"note\">" + esc(A(h.c.path).join(" → ")) + (h.c.conditional ? " · Confirm this route" : "") + "</span></li>";
+      }).join("") + "</ul>" : "";
+      ob.hidden = !oh.length;
       empty.hidden = s.length > 0; st.textContent = s.length + " of " + R.length + " report" + (R.length === 1 ? "" : "s") + " shown";
     }
     q.oninput = draw; f.onchange = draw;

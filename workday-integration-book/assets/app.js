@@ -26,7 +26,7 @@ function hl(text,toks){
 }
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
 
-var TABS=[['start','Start'],['reports','Report catalog'],['fields','Field finder'],['guides','Guides'],['library','Glossary'],['movie','Movie'],['animations','Animations'],['playbooks','Playbooks'],['meetings','Meetings and email'],['labs','Labs'],['jobmap','Job map'],['quiz','Quiz']];
+var TABS=[['start','Start'],['reports','Report catalog'],['fields','Field finder'],['objects','Object map'],['guides','Guides'],['library','Glossary'],['movie','Movie'],['animations','Animations'],['playbooks','Playbooks'],['meetings','Meetings and email'],['labs','Labs'],['jobmap','Job map'],['quiz','Quiz']];
 var cur='start',rendered={};
 var S={q:'',part:'',lv:0,kd:'',hide:false,open:false,sort:'chapter',known:new Set(store.get('known',[]))};
 var PN={},PI={};
@@ -214,7 +214,7 @@ function renderStart(qid){
   /* The calm question-first home comes first; the earlier home lives under More resources. */
   root.innerHTML=(Qk?Qk.home()+'<details class="fold qmore" id="moreResources"'+(moreOpen?' open':'')+'><summary>More resources: guides, glossary, learning path and progress</summary><div class="foldb">':'')+
    B.home(esc)+
-   '<div class="row"><button id="goSearch">Search all notes</button><a href="#l-report-hunter">Build a report</a> · <a href="#l-cf-picker">Choose a calculated field</a> · <a href="#l-error-decoder">Decode an error</a></div>'+
+   '<div class="row"><button id="goSearch">Search all notes</button><a href="#l-report-hunter">Build a report</a> · <a href="#objects">Trace object links</a> · <a href="#l-cf-picker">Choose a calculated field</a> · <a href="#l-error-decoder">Decode an error</a></div>'+
    '<div class="card curio" id="curioBox"></div>'+
    '<details class="fold"><summary>New to IT or computers? 4 everyday ideas (1-minute read)</summary><div class="foldb">'+
     '<div class="grid2">'+
@@ -570,23 +570,36 @@ function renderQuiz(){
 
 /* ---------- search box ---------- */
 var qEl=$('#q'),sr=$('#sr'),timer=null;
-var LBL={report:'Report build guides',field:'Field paths',guide:'Guides',term:'Glossary',pb:'Playbooks',phrase:'Meeting phrases',tpl:'Templates and checklists',anim:'Animations',lab:'Labs',jd:'Job map'};
+var LBL={object:'Object map',report:'Report build guides',field:'Field paths',guide:'Guides',term:'Glossary',pb:'Playbooks',phrase:'Meeting phrases',tpl:'Templates and checklists',anim:'Animations',lab:'Labs',jd:'Job map'};
 /* Quick answers rank first only for a natural question with a confident match.
    An exact title or a matching report plan keeps its existing first place. */
 function quickGroup(q,res){
   var qm=B.quick?B.quick.match(q).slice(0,3):[];
   if(!qm.length)return {html:'',first:false};
-  var top=res[0],keep=top&&(top.tl===q.toLowerCase()||(top.type==='report'&&B.matchReport(top.ref,q)));
+  var top=res[0],oc=typeof B.objectIntent==='function'?B.objectIntent(q):null;
+  var keep=top&&(top.tl===q.toLowerCase()||(top.type==='report'&&B.matchReport(top.ref,q))||(oc&&top.id===oc.id));
   return {first:B.quick.natural(q)&&qm[0].strong&&!keep,
     html:'<div class="g">Quick answers ('+qm.length+')</div>'+qm.map(function(m){
       return '<a class="qa" href="#'+esc(m.item.id)+'"><span class="t">'+esc(m.item.question)+'</span><span class="s">'+esc(m.item.answer.slice(0,100))+'</span></a>';
     }).join('')};
 }
+/* A hand-crafted object walkthrough becomes the first result only on a strong, specific intent.
+   An exact title or the staffing-event termination plan keeps first place. */
+function objectGroup(q,res){
+  if(typeof B.objectIntent!=='function')return {html:'',id:''};
+  var c=null;try{c=B.objectIntent(q)}catch(e){c=null}
+  if(!c||!/^o-[a-z0-9-]+$/.test(c.id||''))return {html:'',id:''};
+  var top=res[0];
+  if(top&&(top.tl===q.toLowerCase()||(top.id==='r-termination'&&B.intent(q).indexOf('termination')>-1)))return {html:'',id:''};
+  return {id:c.id,html:'<div class="g">Object walkthrough</div><a class="r" href="#'+esc(c.id)+'"><span class="t">'+esc(c.title)+'</span><span class="s">'+
+    esc((c.path||[]).join(' → ').slice(0,100))+(c.conditional?' · Confirm this route':'')+'</span></a>'};
+}
 function dropdown(q){
-  var res=B.search(q),qg=quickGroup(q,res);
-  if(!res.length&&!qg.html){sr.innerHTML='<div class="none">No match. Try a shorter word.</div>';sr.hidden=false;return}
-  var g={};res.forEach(function(d){(g[d.type]=g[d.type]||[]).push(d)});
-  var h=qg.first?qg.html:'';
+  var res=B.search(q),qg=quickGroup(q,res),og=objectGroup(q,res);
+  if(!res.length&&!qg.html&&!og.html){sr.innerHTML='<div class="none">No match. Try a shorter word.</div>';sr.hidden=false;return}
+  var g={};res.forEach(function(d){if(og.id&&d.id===og.id)return;(g[d.type]=g[d.type]||[]).push(d)});
+  var qFirst=qg.first&&!og.html;
+  var h=og.html+(qFirst?qg.html:'');
   if(res.partial)h+='<div class="none">No exact match. Showing results for some of your words.</div>';
   Object.keys(g).forEach(function(k){
     if(!g[k])return;
@@ -594,7 +607,7 @@ function dropdown(q){
       return '<a class="r" href="#'+d.id+'"><span class="t">'+esc(d.title.length>70?d.title.slice(0,70)+'...':d.title)+'</span><span class="s">'+esc((d.sn||'').slice(0,100))+'</span></a>';
     }).join('');
   });
-  if(!qg.first)h+=qg.html;
+  if(!qFirst)h+=qg.html;
   if(g.term&&g.term.length>5)h+='<button type="button" class="all" data-all="1">See all '+g.term.length+' terms in the glossary</button>';
   sr.innerHTML=h;sr.hidden=false;sr.scrollTop=0;
 }
@@ -660,6 +673,12 @@ function show(tab,focus){
     renderLibrary();
   }else if(tab==='reports'){B.showReports(focus,esc);focus=null}
   else if(tab==='fields'){B.showFields(esc)}
+  else if(tab==='objects'){
+    if(typeof B.showObjects==='function')B.showObjects(focus,esc);
+    else $('#v-objects').innerHTML='<div class="card"><h1>Object map</h1><p>The object map is not loaded. Use the <a href="#fields">field finder</a> or the <a href="#reports">report catalog</a>.</p></div>';
+    var oc=focus&&(B.objectCases||[]).filter(function(c){return c.id===focus})[0];
+    if(oc)crumb.innerHTML='<a href="#start">Start</a> / <a href="#objects">Object map</a> / '+esc(oc.title);
+  }
   else if(tab==='start'){renderStart(focus);focus=null}
   else if(tab!=='guides'&&!rendered[tab]){R[tab]();rendered[tab]=1}
   if(tab==='guides'){
@@ -688,6 +707,7 @@ function route(){
   if(TABS.some(function(t){return t[0]===h}))tab=h;
   else if(/^r-/.test(h)){tab='reports';focus=h}
   else if(/^f-/.test(h)){tab='fields';focus=h}
+  else if(/^o-/.test(h)){tab='objects';focus=h}
   else if(/^g-/.test(h)){tab='guides';focus=h}
   else if(/^t-/.test(h)){tab='library';focus=h}
   else if(/^a-/.test(h)){tab='animations';focus=h}

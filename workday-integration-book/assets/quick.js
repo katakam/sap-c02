@@ -111,6 +111,27 @@ function resolve(t,C){
   return best;
 }
 function natural(q){return /\?\s*$/.test(String(q))||words(q).length>=4}
+/* A hand-crafted object walkthrough (BOOK.objectIntent) shown with the quick card schema. */
+function objectCard(q){
+  if(typeof B.objectIntent!=='function')return null;
+  var c=null;try{c=B.objectIntent(q)}catch(e){c=null}
+  if(!c||typeof c.id!=='string'||!/^o-[a-z0-9-]+$/.test(c.id)||!str(c.title))return null;
+  var path=(Array.isArray(c.path)?c.path:[]).map(str).filter(Boolean);
+  var steps=(Array.isArray(c.steps)?c.steps:[]).map(str).filter(Boolean);
+  if(str(c.check))steps.push('Check: '+str(c.check));
+  var also=/^#[A-Za-z0-9_-]+$/.test(str(c.link))&&str(c.link)!=='#'+c.id?str(c.link):'';
+  return {id:c.id,question:str(c.title),group:'find',object:true,conditional:!!c.conditional,
+    answer:[str(c.goal),path.length?'Path: '+path.join(' → ')+'.':'',c.conditional?'Confirm each link in your Workday environment before using it.':''].filter(Boolean).join(' '),
+    steps:steps,link:'#'+c.id,action:'Open the object walkthrough',also:also,source:str(c.source)};
+}
+/* A specific object walkthrough wins unless the reader typed an exact quick-answer question. */
+function choose(q){
+  var m=match(q),oc=objectCard(q),lead=m.length&&m[0].strong?m[0]:null;
+  var exact=lead&&lead.item.question.toLowerCase()===String(q||'').trim().toLowerCase();
+  if(oc&&!exact)return {top:oc,legacy:false,rest:m};
+  if(lead)return {top:lead.item,legacy:true,rest:m.slice(1)};
+  return {top:null,legacy:false,rest:m};
+}
 function match(q){
   var C=items(),qt=toks(q);
   if(!qt.length||!C.list.length)return [];
@@ -155,6 +176,7 @@ function home(){
     '<div id="quickIntents" class="qintents" role="group" aria-label="Or choose what you want to do">'+
       GROUPS.map(function(g){return '<button type="button" class="qi" data-intent="'+g[0]+'" aria-pressed="false"><b>'+esc(g[1])+'</b><span>'+esc(g[2])+'</span></button>'}).join('')+
     '</div>'+
+    '<p class="note qmap"><a href="#objects"><b>Object map</b></a>: see how one record leads to another, for example from a staffing event to Priya (E1001) and her additional jobs.</p>'+
     '<p id="quickStatus" class="note qstatus" role="status" aria-live="polite"></p>'+
     '<div id="quickResults">'+
       '<div id="quickAnswer" hidden></div>'+
@@ -190,6 +212,8 @@ function card(it,kicker){
     '<h2 id="quickTitle" tabindex="-1">'+esc(it.question)+'</h2>'+
     (it.answer?'<p class="qans">'+esc(it.answer)+'</p>':'')+
     '<div class="qnext"><span class="qnl">Your next step</span><a id="quickNext" class="qbtn" href="'+esc(link)+'">'+esc(action)+' <span aria-hidden="true">→</span></a></div>'+
+    (it.also?'<p class="note">Then build it: <a href="'+esc(it.also)+'">open the matching lesson</a>.</p>':'')+
+    (it.object&&it.source?'<p class="note">Source: '+esc(it.source)+'</p>':'')+
     (it.steps.length?'<details id="quickSteps" class="qsteps"><summary>Show the steps ('+it.steps.length+')</summary><ol>'+it.steps.map(function(s){return '<li>'+esc(s)+'</li>'}).join('')+'</ol></details>':'')+
     '<div class="row qctl"><button type="button" id="quickBack">← Back to questions</button><button type="button" id="quickCopy">Copy link</button><button type="button" id="quickReset">Start over</button></div>'+
   '</article>';
@@ -215,8 +239,9 @@ function paint(root){
     if(it){top=it;kicker='Quick answer'}
     else status='That quick answer is not available here yet. Ask in your own words or choose an option below.';
   }else if(QS.q){
-    var m=match(QS.q);
-    if(m.length&&m[0].strong&&!QS.hideTop){top=m[0].item;kicker='Best match for your question';m=m.slice(1)}
+    var ch=choose(QS.q),m=ch.rest;
+    if(ch.top&&!QS.hideTop){top=ch.top;kicker=ch.legacy?'Best match for your question':'Best match: object walkthrough'}
+    else m=match(QS.q);
     list=m.map(function(x){return x.item});
     heading=top?'Other close questions':'Did you mean one of these?';
     if(!top&&!list.length){fb.innerHTML=fallback(QS.q);fb.hidden=false;status=status||'No close quick answer. Showing other ways to search.'}
@@ -273,9 +298,11 @@ function bind(root,opts){
     ev.preventDefault();clearTimeout(timer);
     var v=$('#quickQuery',root).value.trim();QS.q=v;QS.hideTop=false;
     if(!v){$('#quickQuery',root).focus();return}
-    var m=match(v);
-    if(m.length&&m[0].strong){setHash('#'+m[0].item.id);return}
+    var ch=choose(v);
+    if(ch.top&&ch.legacy){setHash('#'+ch.top.id);return}
+    if(QS.sel&&/^#q-/.test(location.hash))history.replaceState(null,'','#start');
     QS.sel='';paint(root);
+    if(ch.top){var tt=$('#quickTitle',root);if(tt){tt.focus();return}}
     var f=$('#quickList .qitem',root)||$('#quickFallback a,#quickSearchAll',root);
     if(f)f.focus();
   });
@@ -332,5 +359,5 @@ function focusAfter(root){
   if(el){el.focus({preventScroll:f!=='title'});if(f==='title')el.scrollIntoView({block:'start'})}
 }
 
-B.quick={groups:GROUPS,items:function(){return items().list},match:match,natural:natural,tokens:toks,home:home,bind:bind,afterShow:function(){focusAfter()}};
+B.quick={groups:GROUPS,items:function(){return items().list},match:match,natural:natural,choose:choose,tokens:toks,home:home,bind:bind,afterShow:function(){focusAfter()}};
 })(BOOK);

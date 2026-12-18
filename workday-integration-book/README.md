@@ -31,12 +31,18 @@ To look beyond the examples, open **Field finder → Trace your own fields**. Pa
 
 Open the [Field finder](https://katakam.github.io/sap-c02/workday-integration-book/#fields) and type “manager email” or “additional jobs”. Leave the starting object open to compare routes. For a list, choose whether to keep, filter, select, count or total the results. Conditional routes need verification in your own environment.
 
+## Map business objects
+
+Open the [Object map](https://katakam.github.io/sap-c02/workday-integration-book/#objects) when you know which business object each row starts from. Compare worked examples such as [additional jobs from a staffing event](https://katakam.github.io/sap-c02/workday-integration-book/#o-staffing-jobs), [additional jobs from a case](https://katakam.github.io/sap-c02/workday-integration-book/#o-case-jobs), [Worker History](https://katakam.github.io/sap-c02/workday-integration-book/#o-history-jobs) and [Payment History](https://katakam.github.io/sap-c02/workday-integration-book/#o-payment-history).
+
+Links are directed (`from` → `via` → `to`) and marked `one`, `many` or `unknown` with their conditional status and source. Reverse links are never invented, screen or view labels are not assumed to be report objects, and each route includes cardinality and row-count checks to confirm in your own tenant before building.
+
 ## Learning paths
 
 [Start with IT](https://katakam.github.io/sap-c02/workday-integration-book/#g-it) or choose [Workday foundations](https://katakam.github.io/sap-c02/workday-integration-book/#g-foundations), [reports and calculated fields](https://katakam.github.io/sap-c02/workday-integration-book/#g-reports), [integration delivery](https://katakam.github.io/sap-c02/workday-integration-book/#g-delivery) or [troubleshooting](https://katakam.github.io/sap-c02/workday-integration-book/#g-fixes). Each lesson has a shareable address. The Glossary includes the original Library.
 
 ## Check a release
 
-Run `python3 build.py` then `uv run --no-project --with playwright python verify.py` with Chromium installed. The verifier checks the source site and downloaded book without network access. The original Markdown reference links in the downloaded book require a connection.
+Run `python3 build.py`, then `uv run --no-project --with playwright python verify.py` and `uv run --no-project --with playwright python verify_objects.py` with Chromium installed. Both verifiers check the source site and downloaded book without network access. The original Markdown reference links in the downloaded book require a connection.
 
 The four offline diagrams are generated from the flow definitions in `render_diagrams.py`. To change them, download [Mermaid 11.12.2](https://cdn.jsdelivr.net/npm/mermaid@11.12.2/dist/mermaid.min.js) outside this repository. Run `uv run --no-project --with playwright python render_diagrams.py /path/to/mermaid.min.js` before rebuilding. The script verifies the renderer checksum.

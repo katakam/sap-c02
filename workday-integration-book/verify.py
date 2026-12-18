@@ -32,9 +32,10 @@ CHECK = r"""async () => {
   unique(B.guides.map(g=>g.id), 'guides')
   unique(B.fieldPaths.map(f=>f.id), 'field paths')
   unique(B.reports.map(r=>r.id), 'reports')
+  unique((B.objectCases||[]).map(c=>c.id), 'object cases')
   for (const item of [...B.entries,...B.anims,...B.playbooks,...B.templates,
                       ...B.checks,...B.phrases,...B.jd,...B.labs,...lessons,
-                      ...B.fieldPaths,...B.reports]) {
+                      ...B.fieldPaths,...B.reports,...(B.objectCases||[])]) {
     if (!indexed.has(item.id)) errors.push('Missing search result '+item.id)
   }
   for (const l of lessons) {
@@ -122,6 +123,15 @@ CHECK = r"""async () => {
     if (!copied?.includes(report.title) || !copied.includes(report.from))
       errors.push('Incomplete copied report plan '+report.id)
   }
+  for (const oc of (B.objectCases||[])) {
+    const view=await visit(oc.id)
+    const article=view.querySelector('article#'+oc.id)
+    if (view.id!=='v-objects' || !article?.offsetWidth ||
+        !article.textContent.includes(oc.title))
+      errors.push('Wrong object case '+oc.id)
+    if (!B.search(oc.title).some(d=>d.id===oc.id))
+      errors.push('Unsearchable object case '+oc.id)
+  }
   for (const lesson of lessons) {
     const view=await visit(lesson.id)
     if (view.querySelector('article')?.id!==lesson.id ||
@@ -167,7 +177,8 @@ CHECK = r"""async () => {
   }
   await visit('start')
   return {errors, links:[...links], docs:indexed.size, lessons:lessons.length,
-          diagrams:diagrams.size, fields:B.fieldPaths.length, reports:B.reports.length, seeAlso}
+          diagrams:diagrams.size, fields:B.fieldPaths.length, reports:B.reports.length,
+          objects:(B.objectCases||[]).length, seeAlso}
 }"""
 
 
